@@ -7,6 +7,8 @@ const post=async(what,o={})=>{const c=new AbortController,t=setTimeout(()=>c.abo
 const signed=q=>{if(!q.token)return false;keepKey(q.token);cloud.user=q.user??'';cloud.state='new';dispatchEvent(new Event('signed'));return true};
 let first=null;
 export const link={app,get on(){return app&&!!key()},
+ // signed in one way or the other: with a code, or because Websim itself already knows who is playing
+ get known(){return !!key()&&app||cloud.state==='ok'},
  // on websim.com: a code for "Play full screen" to take along
  async ready(){if(app)return;try{const q=await post('give');pass.give=q.code??''}catch(e){console.warn(String(e))}},
  // on the game's own page: a code that came along signs this device in, once
@@ -16,7 +18,7 @@ export const link={app,get on(){return app&&!!key()},
 addEventListener('gave',()=>link.ready());
 const ask=async(path,o={})=>{await first;const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('/api/saves'+path,{cache:'no-store',...o,headers:{...o.headers,...(link.on?{'x-game-key':key()}:{})},signal:c.signal});if(q.status===401){if(link.on)keepKey('');return{out:true}};if(!q.ok)throw Error('cloud '+q.status);return await q.json()}finally{clearTimeout(t)}};
 let going=null;
-export const load=()=>going??=(async()=>{cloud.state='wait';try{const q=await ask('');if(q.out){cloud.state='out';cloud.files={}}else if(q.files){cloud.user=q.user;cloud.files=q.files;cloud.state='ok'}else throw Error('cloud answer')}catch(e){console.warn(String(e));cloud.state='bad'}finally{going=null}})();
+export const load=()=>going??=(async()=>{cloud.state='wait';try{const q=await ask('');if(q.out){cloud.state='out';cloud.files={}}else if(q.files){cloud.user=q.user;cloud.files=q.files;cloud.state='ok'}else throw Error('cloud answer')}catch(e){console.warn(String(e));cloud.state='bad'}finally{going=null;dispatchEvent(new Event('cloudy'))}})();
 export const send=async(n,o)=>{const data=JSON.stringify(o);try{const q=await ask('/'+n,{method:'PUT',headers:{'content-type':'application/json'},body:data});if(q.out){cloud.state='out';return false}if(!q.ok)return false;cloud.files[n]=data;return true}catch(e){console.warn(String(e));return false}};
 export const note=()=>({wait:'Looking for your cloud saves…',new:'Looking for your cloud saves…',out:app?'Sign in with Websim to use cloud saves here.':'Sign in to Websim to use cloud saves, then open the game on websim.com again.',bad:navigator.onLine?'Cloud saves can’t be reached right now.':'You are offline. Cloud saves need internet.'}[cloud.state]??(cloud.user?`Signed in as ${cloud.user}. You can load these on any device.`:'You can load these on any device.'));
 link.use();
