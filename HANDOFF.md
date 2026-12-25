@@ -42,3 +42,10 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Giant: 1100 HP, `scythe` (low sweep, about 60 each, timed press ducks), a perfect parry of its other hits = `reel` (thrown back, one turn lost).
 - No voices during fights. Phone buttons Jump and Slide have icons.
 - Offline copy: Websim rewrites index.html, so its hash is not checked any more (before, the copy never finished: "Getting ready" for ever).
+
+## Draft 19 (parent 18; 18 was published)
+- `F.slept` (castle.js `tired`): slept at an inn before meeting the king. Then `quiet()` replaces the stairs scene, `MORE` adds four patrols, no clock, `under()` replaces the rescue, no scroll, no sword.
+- `lives()` / `danger()`: fled from the giant and it still stands. Outside the castle the king has ten walking minutes (`F.away`), back inside resets it. The giant waits behind the great doors (`DEN`); beating it sets `F.slain`, and the king gives his sword.
+- `dawn()`: every bed must call it. `F.kday` = the king moves to the castle entrance. `battle/royal.js`: `F.esc` 1 walking along, 2 living in the village. 3000 gold.
+- Quest: nothing about the desert key before the lever is pulled (`F.sdoor`). `been()` = the party knows Sunwell already.
+- The king is solid (world.js `walk`), except while he walks with them.
