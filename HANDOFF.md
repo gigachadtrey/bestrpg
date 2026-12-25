@@ -1,8 +1,8 @@
 # Handoff: "Unnamed" (FF8-inspired original fangame)
-Everything here is working material. `battle/` is the game (plain files, no build step), `source/` makes the models, worlds, sounds and voices.
+Everything here is working material. `battle/` is the game (plain files; only `old.js` for old computers is built, see draft 20), `source/` makes the models, worlds, sounds and voices.
 
 ## Where it stands
-- Live on Websim: version 16. Everything new goes to **draft 17** (parent 16). Publish or merge to `main` only when the owner asks. GitHub branch for the work in progress: `claude/draft-17-wip`.
+- Live on Websim: version 19. Everything new goes to **draft 20** (parent 19). Publish or merge to `main` only when the owner asks. GitHub branch for the work in progress: `claude/draft-20-wip`.
 - Names in code: `hero` = Owen, `dax` = Max, `sable` = Zaria (model kind `mage`).
 
 ## How to work
@@ -50,3 +50,12 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Quest: nothing about the desert key before the lever is pulled (`F.sdoor`). `been()` = the party knows Sunwell already.
 - The king is solid (world.js `walk`), except while he walks with them.
 - Fernwick (home village) stands on the world map (`battle/hamlet.js`, west of the forest road). Walk in: town west street. Out: town x < -30.6 near z 16.
+
+## Draft 20 (parent 19, rev 01a2af80-a90c-7651-9edd-d1a757f1fc53, site nKh0qUrObsNIb94qM). NOT published; wait for the user to ask
+- Preview https://websim.com/p/a8m33siz63ella1553o6/20
+- Home village is off the world map again (`hamlet.js` deleted). It is reached from the crystal dungeon: `F.home`. The king is escorted to Sunwell (`royal.js`).
+- `cave` = crystal dungeon (`source/cave.py`, `battle/cavern.js`): goblin bands `F.gk`, golem (`battle/golem.js`: spikes, shards, unparryable fist, 10 s of lasers), `F.golem`, `F.prism` = who learned Prism (magic hits do 25% for 3 turns), floating crystal -> shrine on `trail` -> village.
+- Graphics levels in `battle/quality.js` (0..3, Auto/High/Low/Lowest in Options, `?gfx=low`), `pace_` in game.js lowers them when it lags.
+- Old computers: index.html picks `old.js` (three r162, WebGL 1, ES2017) when WebGL 2, import maps or newer JavaScript are missing, and `oldcss.js` when `:has`/`translate` are. `?forcegl=1` = no WebGL 2, `?old=1` = old build. After ANY change to battle/*.js: `MODULES=<node_modules with esbuild, three@0.162.0, fflate> node source/old/build.mjs`, THEN `source/offline.py`, then upload.
+- Tested in real Firefox 78 (`tests/firefox78/drive.py`), with and without WebGL 2. Never on a real 2009 iMac.
+- Cloud saves load ahead (`ahead()` in cloud.js: title screen, opening the menu), Refresh button in `cloudNote`.

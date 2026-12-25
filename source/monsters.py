@@ -529,6 +529,119 @@ def worm():
     clip('Raise',56,[(0,q(0,0,0,6)),(12,q(.05,.05,-10,56,0,-18)),(42,q(.05,.05,-10,56,0,-18)),(56,q(0,0,0,6))],False,lambda i:{'head':(0,0,7*sin(i*1.8)*(12<i<42)),'s2':(0,0,4*sin(i*1.8-1)*(12<i<42))})
     clip('Hurt',32,[(0,q(0,0,0,6)),(4,q(.08,-.06,-13,40,8,-12)),(13,q(.04,-.08,5,10,-4)),(32,q(0,0,0,6))]); clip('Dodge',36,[(0,q(0,0,0,6)),(7,q(0,-.95,0,0)),(20,q(0,-.98,0,0)),(36,q(0,0,0,6))])
     clip('Die',50,[(0,q(0,0,0,6)),(7,q(.06,.04,-14,58,10,-16)),(18,q(0,-.22,14,30,16,6)),(28,q(0,-.62,20,12,20,10)),(50,q(0,-1.02,20,8,20,10))])
+# ================================================================ the crystal dungeon: goblins, and what guards the crystal
+def rbox(c,h,r=.03,rot=None):      # a block with worn edges
+    c,h=V(*c),V(*h)-r; M=np.array(Euler([radians(x) for x in rot]).to_matrix()) if rot else None
+    def f(P): q=(P-c)@M if M is not None else P-c; q=np.abs(q)-h; return np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(q.max(-1),0)-r
+    return f
+def crys(a,b,r,tip=.42,foot=.8):      # a six sided crystal from a to b, pointed at b
+    a,b=V(*a),V(*b); L=np.linalg.norm(b-a); w=(b-a)/L; u=nz(np.cross(w,V(.31,.83,.47))); v=np.cross(w,u); D=[u*cos(k*pi/3)+v*sin(k*pi/3) for k in range(3)]
+    def f(P): q=P-a; t=(q@w)/L; h=np.maximum.reduce([np.abs(q@d) for d in D]); return np.maximum((h-r*np.minimum(foot+(1-foot)*np.clip(t/.5,0,1),np.clip((1-t)/tip,-1,1)))*.72,-t*L)
+    return f
+def crc(P,N,c0=(.05,.42,.62),c1=(.62,1.,1.)):      # cut faces: every direction gets its own shade
+    k=.5+.5*np.sin(N[:,0]*7.1+N[:,1]*11.3+N[:,2]*5.7); f=np.clip(.30+.42*k+.30*N[:,2]+.16*(fbm(P,6)-.5),0,1)[:,None]; return np.c_[mix(c0,c1,f),np.ones(len(P))]
+def goblin():
+    Z=.50; lit=lambda N:.62+.50*np.clip(N[:,2:3]*.5+.5,0,1); g0,g1=(.20,.34,.10),(.52,.66,.24); lea,led=(.40,.24,.13),(.20,.12,.07)
+    bone('hips',(0,0,Z)); bone('spine',(0,0,.62),'hips'); bone('head',(0,-.05,.93),'spine'); bone('jaw',(0,-.10,.98),'head')
+    for s,n in((1,'L'),(-1,'R')):
+        bone('ear.'+n,(.15*s,-.03,1.12),'head'); bone('upperarm.'+n,(.16*s,-.01,.86),'spine'); bone('forearm.'+n,(.27*s,.0,.66),'upperarm.'+n); bone('hand.'+n,(.31*s,-.09,.47),'forearm.'+n)
+        bone('thigh.'+n,(.085*s,0,.48),'hips'); bone('shin.'+n,(.125*s,-.05,.27),'thigh.'+n); bone('foot.'+n,(.125*s,.01,.07),'shin.'+n)
+    def skin(P,N): n=fbm(P,9); c=mix(g0,g1,ss(.30,.70,n+.14*N[:,2])[:,None]); c=mix(c,(.16,.24,.08),(ss(.60,.72,fbm(P+5,24))*.6)[:,None]); return np.c_[c*lit(N),np.ones(len(P))]
+    ey=[ell((.058*s,-.196,1.105),(.036,.026,.031)) for s in(1,-1)]; pu=[ell((.055*s,-.222,1.103),(.012,.014,.024)) for s in(1,-1)]
+    def face(P,N):
+        c=skin(P,N); nose=ss(.09,.0,np.hypot(P[:,0],(P[:,2]-1.04)))*ss(-.20,-.30,P[:,1]); c[:,:3]=mix(c[:,:3],(.56,.40,.22),(nose*.6)[:,None])
+        mo=np.abs(P[:,2]-(.957+.9*P[:,0]**2)); c[:,:3]=mix(c[:,:3],(.10,.03,.03),(ss(.012,.004,mo)*ss(.105,.085,np.abs(P[:,0]))*ss(-.12,-.16,P[:,1]))[:,None])
+        br=ss(.014,.004,np.abs(P[:,2]-(1.146+.30*np.abs(P[:,0]))))*ss(.10,.08,np.abs(P[:,0]))*ss(.012,.02,np.abs(P[:,0]))*ss(-.13,-.17,P[:,1]); c[:,:3]=mix(c[:,:3],(.08,.10,.04),(br*.8)[:,None])
+        e=np.minimum(ey[0](P),ey[1](P)); q=np.minimum(pu[0](P),pu[1](P)); c[:,:3]=mix((1.,.82,.16),c[:,:3],ss(-.001,.004,e)[:,None]); c[:,:3]=mix((.05,.02,.02),c[:,:3],ss(-.002,.003,q)[:,None]); return c
+    group([(ell((0,-.035,1.09),(.158,.150,.148)),'head'),(ell((0,-.085,.985),(.112,.108,.068)),'head'),(cap((0,-.17,1.065),(0,-.325,1.005),.034,.020),'head'),(ell((0,-.335,1.0),(.027,.025,.023)),'head'),(cap((-.085,-.150,1.142),(.085,-.150,1.142),.026,.026),'head'),(cap((0,.0,.86),(0,-.02,.98),.056,.062),'head')]+[(e,'head') for e in ey],face,k=.026,h=.0105,tris=3000)
+    for s,n in((1,'L'),(-1,'R')):
+        def ear(P,N,s=s): c=skin(P,N); i=ss(.05,.0,np.abs(P[:,2]-(1.115+.22*(np.abs(P[:,0])-.15))))*ss(0,-.4,N[:,1])*ss(.15,.19,np.abs(P[:,0])); c[:,:3]=mix(c[:,:3],(.62,.36,.26),(i*.65)[:,None]); return c
+        group([(ell((.235*s,-.015,1.135),(.105,.018,.058),(0,-14*s,-8*s)),'ear.'+n),(cap((.27*s,-.01,1.142),(.415*s,.035,1.195),.036,.004),'ear.'+n)],ear,k=.03,h=.0085,tris=420)
+        group([(cap((.155*s,-.01,.86),(.27*s,0,.66),.046,.037),'upperarm.'+n),(cap((.27*s,0,.66),(.31*s,-.09,.48),.037,.031),'forearm.'+n)],skin,k=.02,h=.0105,tris=700)
+        H_=V(.315*s,-.105,.435); fi=[(ell(H_,(.040,.044,.048)),'hand.'+n)]+[(cap(H_+V(dx*s,-.03,-.015),H_+V(dx*s,-.052,-.062),.0155,.011),'hand.'+n) for dx in(-.026,.0,.026)]+[(cap(H_+V(-.03*s,-.01,.0),H_+V(-.045*s,-.055,-.03),.014,.011),'hand.'+n)]; group(fi,skin,k=.010,h=.0075,tris=600)
+        def boot(P,N): c=mix(led,lea,ss(.3,.7,fbm(P,14))[:,None])*lit(N); c=mix(c,(.66,.54,.34),(ss(.012,.004,np.abs((P[:,2]*16)%1-.5)/16)*ss(.11,.15,P[:,2]))[:,None]); return np.c_[c,np.ones(len(P))]
+        group([(cap((.085*s,0,.47),(.125*s,-.05,.28),.064,.050),'thigh.'+n)],lambda P,N:np.c_[mix((.26,.22,.17),(.42,.35,.25),ss(.3,.7,fbm(P,18))[:,None])*lit(N),np.ones(len(P))],k=.02,h=.0115,tris=360)
+        group([(cap((.125*s,-.05,.28),(.125*s,.0,.09),.047,.040),'shin.'+n),(cap((.125*s,.01,.05),(.138*s,-.115,.043),.046,.038),'foot.'+n),(cap((.138*s,-.115,.043),(.140*s,-.165,.078),.03,.010),'foot.'+n)],boot,k=.02,h=.0105,tris=620,mod=lambda P:np.maximum(0,.006-P[...,2])*3)
+    def vest(P,N):
+        c=mix(led,lea,ss(.32,.68,fbm(P,12))[:,None])*lit(N); st=ss(.007,.002,np.abs(np.abs(P[:,0])-.030))*(((P[:,2]*30)%1)<.55)*ss(0,-.5,N[:,1]); c=mix(c,(.80,.70,.46),st[:,None]); b=ss(.020,.014,np.abs(P[:,2]-.555)); c=mix(c,(.13,.08,.05),b[:,None]); k=ss(.024,.018,np.maximum(np.abs(P[:,0]),np.abs(P[:,2]-.555)))*ss(0,-.4,N[:,1]); c=mix(c,(.86,.66,.26),k[:,None]); return np.c_[c,np.ones(len(P))]
+    group([(ell((0,-.02,.63),(.150,.138,.125)),'spine'),(ell((0,0,.79),(.148,.108,.115)),'spine'),(ell((0,0,.50),(.128,.108,.075)),'hips')],vest,k=.05,mod=lambda P:.006*np.sin(P[...,0]*46+P[...,1]*30)*ss(.55,.45,P[...,2]),h=.0125,tris=1500)
+    group([(ell((.165*s,0,.875),(.075,.085,.045)),'upperarm.'+n) for s,n in((1,'L'),(-1,'R'))],lambda P,N:np.c_[mix((.34,.33,.34),(.74,.72,.70),np.clip(.4+.5*N[:,2]+.6*(fbm(P,16)-.5),0,1)[:,None]),np.ones(len(P))],k=.004,h=.0105,tris=500)
+    # a chipped blade in the right hand
+    B=V(-.315,-.125,.425)
+    group([(cap(B+V(0,.085,.0),B+V(0,-.055,.0),.017,.017),'hand.R'),(rbox(B+V(0,-.068,0),(.018,.013,.052),.006),'hand.R')],lambda P,N:np.c_[np.tile(V(.24,.14,.08),(len(P),1))*lit(N),np.ones(len(P))],k=.004,h=.0065,tris=260)
+    bl=lambda P:np.maximum(np.abs(P[...,0]-B[0])-.0085,np.maximum(np.abs(P[...,2]-B[2]-.02-.10*np.clip(-(P[...,1]-B[1])-.10,0,1))-.040*np.clip((P[...,1]-B[1]+.44)/.13,-.2,1)+.010*(np.sin(P[...,1]*71)>.80),np.abs(P[...,1]-B[1]+.26)-.185))*.8
+    group([(bl,'hand.R')],lambda P,N:np.c_[mix((.42,.40,.40),(.90,.92,.94),np.clip(.35+.5*fbm(P,20)+.5*ss(.0,.05,np.abs(P[:,2]-B[2]-.03)),0,1)[:,None]),np.ones(len(P))],k=.004,h=.0062,tris=420)
+    F0={'upperarm.L':(-14,-4,0),'forearm.L':(-22,0,0),'thigh.L':(-6,0,0),'shin.L':(8,0,0)}; P=lambda **k:lr({**F0,**{a.replace('_','.'):b for a,b in k.items()}})
+    def A(base,**k): q=dict(base); q.update({a.replace('_','.'):b for a,b in k.items()}); return q
+    ea=lambda w,a:(lambda i:{'ear.L':(0,a*sin(w*i),0),'ear.R':(0,-a*sin(w*i+.5),0)})
+    clip('Idle',64,[(0,P(hips=(6,0,0),head=(-6,0,0))),(16,P(hips=(8,3,4,.01,0,-.022),head=(-8,0,-14),upperarm_L=(-20,-6,0))),(32,P(hips=(6,0,0),head=(-6,0,0))),(48,P(hips=(8,-3,-4,-.01,0,-.022),head=(-8,0,14),upperarm_L=(-20,-6,0))),(64,P(hips=(6,0,0),head=(-6,0,0)))],True,ea(2*pi/32,6))
+    def step(k,s,d=0): q=P(hips=(10+6*k,0,6*s*k,0,0,d),head=(-10-5*k,0,-6*s*k)); m={'L':s,'R':-s}
+    def step(k,s,d=0):
+        q=P(hips=(10+8*k,0,7*s*k,0,0,d),head=(-10-7*k,0,-7*s*k))
+        for n,m in(('L',s),('R',-s)): q['thigh.'+n]=(-30*k*m-6,0,0); q['shin.'+n]=(10+(38*k if m<0 else 6),0,0); q['upperarm.'+n]=(26*k*m-16,-5 if n=='L' else 5,0); q['forearm.'+n]=(-40*k-10,0,0)
+        return q
+    for n,L,k in(('Walk',26,.75),('Run',16,1.35)): clip(n,L,[(0,step(k,1,-.02*k)),(L//4,P(hips=(10+8*k,0,0,0,0,.035*k),head=(-10-7*k,0,0),shin_R=(50*k,0,0))),(L//2,step(k,-1,-.02*k)),(3*L//4,P(hips=(10+8*k,0,0,0,0,.035*k),head=(-10-7*k,0,0),shin_L=(50*k,0,0))),(L,step(k,1,-.02*k))],True)
+    w=A(P(hips=(-8,0,-26,0,.10,-.05),spine=(-6,0,-16),head=(8,0,34)),upperarm_R=(-140,0,-26),forearm_R=(-46,0,0),hand_R=(-30,0,0),upperarm_L=(-50,-8,0)); h=A(P(hips=(24,0,24,0,-.24,-.09),spine=(20,0,20),head=(-30,0,-34)),upperarm_R=(-44,0,20),forearm_R=(-6,0,0),hand_R=(22,0,0),upperarm_L=(30,-20,0),thigh_L=(-46,0,0),shin_L=(34,0,0),thigh_R=(24,0,0),shin_R=(16,0,0))
+    clip('Hit',48,[(0,P()),(12,w),(17,w),(22,h),(29,h),(48,P())])
+    w2=A(P(hips=(4,0,46,0,.06,-.08),spine=(4,0,20),head=(0,0,-54)),upperarm_R=(-70,0,74),forearm_R=(-40,0,0)); h2=A(P(hips=(16,0,-40,0,-.24,-.09),spine=(10,0,-24),head=(-16,0,54)),upperarm_R=(-74,0,-60),forearm_R=(-4,0,0),thigh_R=(-40,0,0),shin_R=(30,0,0),thigh_L=(20,0,0))
+    clip('Sweep',50,[(0,P()),(12,w2),(17,w2),(22,h2),(29,h2),(50,P())])
+    r=A(P(hips=(-10,0,0,0,0,.02),spine=(-10,0,0),head=(-16,0,0)),upperarm_R=(-160,0,-14),forearm_R=(-16,0,0),upperarm_L=(-60,-40,0),forearm_L=(-70,0,0)); clip('Raise',52,[(0,P()),(8,P(hips=(18,0,0,0,0,-.10),head=(14,0,0))),(16,r),(22,A(r,hips=(-10,0,6,0,0,.10))),(28,r),(34,A(r,hips=(-10,0,-6,0,0,.10))),(40,r),(52,P())],False,ea(1.2,10))
+    t0=A(P(hips=(-14,0,34,0,.10,-.04),spine=(-10,0,18),head=(8,0,-46)),upperarm_L=(-150,-10,20),forearm_L=(-64,0,0)); t1=A(P(hips=(18,0,-26,0,-.12,-.05),spine=(16,0,-16),head=(-22,0,36)),upperarm_L=(-60,10,-10),forearm_L=(-6,0,0)); clip('Throw',46,[(0,P()),(9,P(hips=(30,0,0,0,0,-.16),upperarm_L=(-10,0,0),thigh_L=(-40,0,0),shin_L=(60,0,0))),(19,t0),(25,t1),(31,t1),(46,P())])
+    u=P(hips=(-22,6,14,0,.20,-.03),spine=(-14,0,8),head=(-18,8,12),upperarm_L=(-60,-34,0)); clip('Hurt',28,[(0,P()),(4,u),(13,P(hips=(10,0,-6,0,.10,-.05),head=(10,0,0))),(28,P())]); clip('Dodge',34,[(0,P()),(5,P(hips=(16,0,0,0,0,-.12),thigh_L=(-44,0,0),shin_L=(70,0,0))),(13,P(hips=(-8,0,0,0,.42,.16),thigh_L=(-50,0,0),shin_L=(60,0,0))),(21,P(hips=(12,0,0,0,.40,-.08),thigh_L=(-36,0,0),shin_L=(56,0,0))),(34,P())])
+    clip('Die',46,[(0,P()),(6,u),(18,P(hips=(-62,0,30,0,.22,-.16),head=(-20,0,0),upperarm_L=(-110,-40,0),thigh_L=(-50,0,0))),(26,P(hips=(-88,0,40,0,.28,-.385),head=(14,0,10),upperarm_L=(-150,-50,0),thigh_L=(-20,-16,0),shin_L=(24,0,0))),(46,P(hips=(-88,0,40,0,.28,-.385),head=(6,0,30),upperarm_L=(-160,-60,0),thigh_L=(-6,-18,0),shin_L=(8,0,0)))])
+def golem():
+    """blocks of grey blue rock that hold on to one another, crystals growing out of the back and shoulders, a crystal for a heart, and hands as big as the head"""
+    lit=lambda N:.58+.52*np.clip(N[:,2:3]*.5+.5,0,1); d0,d1,d2=(.15,.17,.25),(.36,.40,.52),(.58,.62,.74); HT=V(0,-.30,1.24)
+    bone('hips',(0,0,.76)); bone('spine',(0,0,.94),'hips'); bone('head',(0,-.10,1.60),'spine')
+    for s,n in((1,'L'),(-1,'R')):
+        bone('upperarm.'+n,(.50*s,0,1.46),'spine'); bone('forearm.'+n,(.70*s,.0,1.04),'upperarm.'+n); bone('hand.'+n,(.76*s,-.06,.66),'forearm.'+n); bone('fing.'+n,(.76*s,-.14,.40),'hand.'+n); bone('thumb.'+n,(.58*s,-.12,.52),'hand.'+n)
+        bone('thigh.'+n,(.25*s,0,.72),'hips'); bone('shin.'+n,(.30*s,-.03,.42),'thigh.'+n); bone('foot.'+n,(.31*s,0,.13),'shin.'+n)
+    rough=lambda P:.030*(fbm(P,5.)-.5)+.014*(fbm(P+9,15)-.5)
+    def rock(P,N):
+        n=fbm(P,4.5); c=mix(d1,d2,ss(.40,.72,n+.16*N[:,2])[:,None]); c=mix(c,d0,(ss(.56,.70,fbm(P+3,10))*.55)[:,None]); v=np.abs(fbm(P+17,3.4,3)-.5); c=c*lit(N)*(.86+.28*fbm(P,26))[:,None]
+        c=mix(c,(.16,.80,1.),(ss(.012,.003,v)*.95)[:,None]); return np.c_[c,np.ones(len(P))]
+    ht=ell(HT,(.17,.15,.17))
+    def chest(P,N): c=rock(P,N); c[:,:3]=mix(c[:,:3],(.05,.10,.18),(ss(.075,.0,ht(P)))[:,None]*.85); return c
+    group([(rbox((0,.02,1.32),(.44,.27,.27),.10),'spine'),(rbox((0,-.17,1.40),(.33,.12,.14),.07,(-10,0,0)),'spine'),(rbox((0,.02,1.02),(.27,.20,.15),.07),'spine'),(rbox((.25,.14,1.50),(.17,.15,.13),.06,(12,14,0)),'spine'),(rbox((-.25,.14,1.50),(.17,.15,.13),.06,(12,-14,0)),'spine')],chest,k=.035,mod=rough,cut=lambda P:-ell(HT,(.135,.13,.145))(P),h=.0205,tris=4200)
+    group([(crys(HT+V(0,.10,-.12),HT+V(0,-.05,.165),.082),'spine'),(crys(HT+V(.05,.10,-.10),HT+V(.115,-.02,.06),.045),'spine'),(crys(HT+V(-.05,.10,-.10),HT+V(-.105,-.03,.03),.042),'spine'),(crys(HT+V(0,.08,.0),HT+V(.03,-.06,-.12),.036),'spine')],lambda P,N:crc(P,N,(.20,.80,1.),(.92,1.,1.)),k=.002,h=.0105,tris=700)
+    group([(rbox((0,0,.77),(.27,.19,.12),.06),'hips')],rock,k=.03,mod=rough,h=.018,tris=700)
+    ey=[rbox((.082*s,-.335,1.745),(.048,.03,.020),.008,(0,12*s,0)) for s in(1,-1)]
+    def face(P,N): c=rock(P,N); e=np.minimum(ey[0](P),ey[1](P)); c[:,:3]=mix(c[:,:3],(.04,.07,.12),(ss(.045,.012,e)*.9)[:,None]); c[:,:3]=mix((.72,1.,1.),c[:,:3],ss(.0,.007,e)[:,None]); return c
+    group([(rbox((0,-.13,1.76),(.205,.19,.155),.065),'head'),(rbox((0,-.21,1.625),(.165,.13,.080),.04),'head'),(rbox((0,-.30,1.815),(.185,.065,.040),.022,(14,0,0)),'head'),(rbox((0,.0,1.60),(.13,.12,.10),.04),'head')],face,k=.018,cut=lambda P:-np.minimum(rbox((.082,-.365,1.745),(.058,.045,.028),.01,(0,12,0))(P),rbox((-.082,-.365,1.745),(.058,.045,.028),.01,(0,-12,0))(P)),mod=lambda P:rough(P)*.55,h=.0135,tris=2600)
+    group([(e,'head') for e in ey],lambda P,N:np.c_[np.tile(V(.80,1.,1.),(len(P),1)),np.ones(len(P))],k=.002,h=.0075,tris=160)
+    group([(crys((0,-.05,1.85),(0,.02,2.12),.062),'head'),(crys((.09,-.02,1.84),(.19,.05,2.02),.042),'head'),(crys((-.09,-.02,1.84),(-.18,.06,2.00),.040),'head')],crc,k=.002,h=.0115,tris=520)
+    SP=[((.24,.20,1.42),(.40,.62,1.92),.10),((-.22,.20,1.44),(-.46,.58,1.86),.092),((.02,.22,1.36),(.04,.74,1.72),.115),((.12,.20,1.18),(.24,.62,1.30),.075),((-.14,.20,1.16),(-.26,.60,1.24),.07)]
+    group([(crys(a,b,r),'spine') for a,b,r in SP],crc,k=.002,h=.0165,tris=1000)
+    for s,n in((1,'L'),(-1,'R')):
+        group([(rbox((.56*s,0,1.47),(.205,.205,.17),.075,(0,-16*s,0)),'upperarm.'+n),(rbox((.64*s,.0,1.22),(.115,.125,.15),.05,(0,-22*s,0)),'upperarm.'+n)],rock,k=.03,mod=rough,h=.0185,tris=1100)
+        group([(crys((.58*s,.02,1.56),(.76*s,.06,1.92),.078),'upperarm.'+n),(crys((.66*s,-.02,1.54),(.92*s,-.02,1.76),.058),'upperarm.'+n),(crys((.54*s,.10,1.54),(.60*s,.26,1.80),.055),'upperarm.'+n)],crc,k=.002,h=.0135,tris=560)
+        group([(rbox((.725*s,-.01,.88),(.150,.160,.185),.06,(0,-8*s,0)),'forearm.'+n)],rock,k=.03,mod=rough,h=.0175,tris=800)
+        group([(crys((.82*s,.02,.80),(1.00*s,.12,1.06),.05),'forearm.'+n),(crys((.80*s,.08,.92),(.92*s,.26,1.12),.042),'forearm.'+n)],crc,k=.002,h=.012,tris=300)
+        # the hand: palm, three fingers as thick as an arm, a thumb
+        group([(rbox((.76*s,-.075,.52),(.190,.165,.150),.06),'hand.'+n)]+[(rbox(((.76+dx)*s,-.125,.315),(.058,.092,.120),.032,(-14,0,0)),'fing.'+n) for dx in(-.125,.0,.125)]+[(rbox((.545*s,-.155,.43),(.058,.075,.115),.03,(-12,20*s,0)),'thumb.'+n)],rock,k=.012,mod=lambda P:rough(P)*.7,h=.0145,tris=2300,soft=.018)
+        group([(crys((.76*s+dx,-.0,.60),(.76*s+dx*1.6,.12,.76),.034),'hand.'+n) for dx in(-.09,.03,.12)],crc,k=.002,h=.011,tris=240)
+        group([(rbox((.275*s,-.01,.575),(.150,.160,.165),.06),'thigh.'+n)],rock,k=.03,mod=rough,h=.0175,tris=700); group([(rbox((.305*s,-.01,.29),(.155,.165,.150),.055),'shin.'+n)],rock,k=.03,mod=rough,h=.0175,tris=700)
+        group([(rbox((.315*s,-.06,.085),(.185,.240,.085),.04),'foot.'+n)],rock,k=.03,mod=lambda P:rough(P)*.6,h=.0175,tris=700); group([(crys((.32*s,-.12,.32),(.35*s,-.26,.50),.040),'shin.'+n)],crc,k=.002,h=.012,tris=140)
+    F0={'upperarm.L':(-6,0,0),'forearm.L':(-10,0,0),'fing.L':(-14,0,0)}; P=lambda **k:lr({**F0,**{a.replace('_','.'):b for a,b in k.items()}})
+    def A(base,**k): q=dict(base); q.update({a.replace('_','.'):b for a,b in k.items()}); return q
+    fist=lr({'fing.L':(-86,0,0),'thumb.L':(-30,-26,0)}); open_=lr({'fing.L':(22,0,0),'thumb.L':(6,26,0)})
+    clip('Idle',96,[(0,P()),(24,P(hips=(2,0,2,0,0,-.018),spine=(2,0,2),head=(-2,0,-6),upperarm_L=(-9,-4,0))),(48,P(spine=(-2,0,0),upperarm_L=(-4,-2,0))),(72,P(hips=(2,0,-2,0,0,-.018),spine=(2,0,-2),head=(-2,0,6),upperarm_L=(-9,-4,0))),(96,P())],True)
+    def step(k,s):
+        q=P(hips=(5*k,4*s,9*s*k,.03*s,0,-.02),spine=(3,-3*s,-12*s*k),head=(-6*k,0,5*s*k))
+        for n,m in(('L',s),('R',-s)): q['thigh.'+n]=(-25*k*m,0,0); q['shin.'+n]=((26*k if m<0 else 4),0,0); q['foot.'+n]=((8 if m>0 else -8)*k,0,0); q['upperarm.'+n]=(24*k*m-6,0,0); q['forearm.'+n]=(-20*k,0,0)
+        return q
+    for n,L,k in(('Walk',44,.8),('Run',28,1.2)): clip(n,L,[(0,step(k,1)),(L//4,P(hips=(5*k,-3,0,-.03,0,.03),shin_R=(34*k,0,0),thigh_R=(-14*k,0,0))),(L//2,step(k,-1)),(3*L//4,P(hips=(5*k,3,0,.03,0,.03),shin_L=(34*k,0,0),thigh_L=(-14*k,0,0))),(L,step(k,1))],True)
+    w=A({**P(hips=(-4,0,-30,0,.10,-.05),spine=(-8,0,-30),head=(4,0,46)),**fist},upperarm_R=(34,30,0),forearm_R=(-100,0,0),upperarm_L=(-62,-10,0),forearm_L=(-50,0,0),thigh_R=(16,0,0),thigh_L=(-14,0,0)); h=A({**P(hips=(16,0,28,0,-.30,-.09),spine=(16,0,34),head=(-24,0,-50)),**fist},upperarm_R=(-92,0,16),forearm_R=(-2,0,0),upperarm_L=(28,-20,0),forearm_L=(-60,0,0),thigh_L=(-42,0,0),shin_L=(34,0,0),thigh_R=(26,0,0),shin_R=(6,0,0))
+    clip('Hit',62,[(0,P()),(12,w),(18,A(w,hips=(-6,0,-34,0,.13,-.06))),(22,h),(32,h),(62,P())])
+    clip('Punch',96,[(0,P()),(16,w),(44,A(w,hips=(-8,0,-42,0,.18,-.08),spine=(-10,0,-38))),(50,A(h,hips=(20,0,34,0,-.42,-.10))),(64,A(h,hips=(20,0,34,0,-.42,-.10))),(96,P())],False,lambda i:{'spine':(1.6*sin(i*2.6)*(18<i<44),0,1.6*sin(i*3.1)*(18<i<44))})
+    s0=A(P(hips=(2,0,40,0,.06,-.06),spine=(2,0,34),head=(0,0,-54)),upperarm_R=(-64,0,70),forearm_R=(-20,0,0)); s1=A(P(hips=(10,0,-36,0,-.20,-.08),spine=(10,0,-40),head=(-10,0,56)),upperarm_R=(-70,0,-66),forearm_R=(-6,0,0)); clip('Sweep',66,[(0,P()),(13,s0),(18,s0),(22,s1),(32,s1),(66,P())])
+    up={**P(hips=(-10,0,0,0,.06,.03),spine=(-14,0,0),head=(-14,0,0),upperarm_L=(-168,-14,0),forearm_L=(-24,0,0)),**fist}; dn={**P(hips=(30,0,0,0,-.18,-.20),spine=(34,0,0),head=(-34,0,0),upperarm_L=(-62,0,0),forearm_L=(-8,0,0),thigh_L=(-44,0,0),shin_L=(44,0,0),foot_L=(-28,0,0)),**fist}
+    clip('Slam',78,[(0,P()),(16,up),(24,up),(30,dn),(46,dn),(78,P())])
+    ro={**P(hips=(-8,0,0,0,.02,-.03),spine=(-14,0,0),head=(-22,0,0),upperarm_L=(-40,-62,0),forearm_L=(-60,0,0)),**fist}; clip('Raise',60,[(0,P()),(9,P(hips=(14,0,0,0,0,-.10),spine=(14,0,0),head=(12,0,0),upperarm_L=(-30,0,0))),(18,ro),(44,ro),(60,P())],False,lambda i:{'head':(0,0,3*sin(i*2.1)*(16<i<44)),'spine':(0,1.4*sin(i*2.7)*(16<i<44),0)})
+    c0={**P(hips=(-4,0,0,0,0,.02),spine=(-12,0,0),head=(-20,0,0),upperarm_L=(-60,-88,0),forearm_L=(-22,0,0)),**open_}; clip('Charge',60,[(0,c0),(30,A(c0,hips=(-5,0,0,0,0,.06),spine=(-15,0,0))),(60,c0)],True,lambda i:{'spine':(.8*sin(i*2*pi*9/60),0,.8*sin(i*2*pi*11/60))})
+    l0={**P(hips=(8,0,0,0,-.04,-.08),spine=(-4,0,0),head=(-6,0,0),upperarm_L=(-34,-46,0),forearm_L=(-44,0,0),thigh_L=(-20,-6,0),shin_L=(26,0,0),foot_L=(-10,0,0)),**open_}; clip('Beam',40,[(0,l0),(20,A(l0,spine=(-6,0,0),head=(-7,0,0))),(40,l0)],True,lambda i:{'spine':(.9*sin(i*2*pi*8/40),0,.7*sin(i*2*pi*7/40))})
+    u=P(hips=(-10,3,10,0,.14,-.02),spine=(-12,0,10),head=(-12,6,10),upperarm_L=(-34,-20,0)); clip('Hurt',34,[(0,P()),(5,u),(16,P(hips=(6,0,-4,0,.06,-.04),head=(8,0,0))),(34,P())]); clip('Dodge',40,[(0,P()),(10,P(hips=(-6,0,14,.04,.20,0),spine=(-8,0,10),upperarm_L=(-60,-10,0),forearm_L=(-70,0,0))),(24,P(hips=(-4,0,10,.03,.18,0))),(40,P())])
+    k0=P(hips=(4,0,0,0,.05,-.30),spine=(18,0,0),head=(24,0,0),upperarm_L=(-16,0,0),thigh_L=(-62,0,0),shin_L=(100,0,0),foot_L=(-30,0,0)); clip('Die',88,[(0,P()),(6,u),(18,u),(34,k0),(52,A(k0,spine=(22,0,3))),(66,P(hips=(76,0,0,0,-.42,-.50),spine=(10,0,0),head=(6,0,20),upperarm_L=(-120,-20,0),thigh_L=(4,0,0),shin_L=(8,0,0))),(88,P(hips=(78,0,0,0,-.42,-.52),spine=(10,0,0),head=(4,0,22),upperarm_L=(-124,-24,0),thigh_L=(6,0,0),shin_L=(6,0,0)))])
 globals()[WHO]()
 # ================================================================ meshes, skin, texture, rig
 def build():

@@ -1,0 +1,7 @@
+[["wait","window.battle&&(document.getElementById('press')||document.getElementById('new'))",40],
+["js","var a=document.getElementById('press');a&&a.click();return 1"],["sleep",1.5],["js","document.getElementById('new').click();return 1"],["sleep",1.5],["pic","name"],["js","document.querySelector('#naming .go').click();return 1"],
+["wait","battle.world.state.at&&battle.world.state.mode=='walk'&&!battle.world.state.busy",40],["pic","house"],
+["js","window.N0=0;(function f(){N0++;requestAnimationFrame(f)})();battle.world.debug.warp('WARP',XX,ZZ,3.14,FLAGS);return 1"],["wait","battle.world.state.area=='WARP'&&battle.world.state.mode=='walk'",40],["sleep",3],["pic","area"],
+["js","return JSON.stringify([battle.world.state.area,N0,document.getElementById('slow').hidden,localStorage['fb-lvl'],localStorage['fb-fine'],battle.rend_().capabilities.isWebGL2])"],
+["js","document.getElementById('o-bag').click();return 1"],["sleep",1.5],["pic","menu"],
+["js","var L=[].slice.call(document.querySelectorAll('#bag .tabs button'));var b=L.filter(function(x){return /Options/.test(x.textContent)})[0];b&&b.click();return L.map(function(x){return x.textContent}).join()"],["sleep",1],["pic","opt"]]
