@@ -1,0 +1,7 @@
+.relay-key
+*.key
+.env
+__pycache__/
+*.blend1
+*.npy
+relay-notes.md

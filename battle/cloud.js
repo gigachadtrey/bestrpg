@@ -1,0 +1,7 @@
+// Cloud saves: the same three files, kept with the player's Websim account by server.js. Every answer comes from there, nothing is guessed on the device.
+export const cloud={state:'new',user:'',files:{}};
+const ask=async(path,o={})=>{const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('/api/saves'+path,{cache:'no-store',...o,signal:c.signal});if(q.status===401)return{out:true};if(!q.ok)throw Error('cloud '+q.status);return await q.json()}finally{clearTimeout(t)}};
+let going=null;
+export const load=()=>going??=(async()=>{cloud.state='wait';try{const q=await ask('');if(q.out){cloud.state='out';cloud.files={}}else if(q.files){cloud.user=q.user;cloud.files=q.files;cloud.state='ok'}else throw Error('cloud answer')}catch(e){console.warn(String(e));cloud.state='bad'}finally{going=null}})();
+export const send=async(n,o)=>{const data=JSON.stringify(o);try{const q=await ask('/'+n,{method:'PUT',headers:{'content-type':'application/json'},body:data});if(q.out){cloud.state='out';return false}if(!q.ok)return false;cloud.files[n]=data;return true}catch(e){console.warn(String(e));return false}};
+export const note=()=>({wait:'Looking for your cloud saves…',new:'Looking for your cloud saves…',out:'Sign in to Websim to use cloud saves, then open the game on websim.com again.',bad:navigator.onLine?'Cloud saves can’t be reached right now.':'You are offline. Cloud saves need internet.'}[cloud.state]??(cloud.user?`Signed in as ${cloud.user}. You can load these on any device.`:'You can load these on any device.'));
