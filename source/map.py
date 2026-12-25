@@ -103,28 +103,94 @@ gx,gy=16.6,31.5
 for q in(-1,1): box((gx+q*1.05,gy,F0(gx+q*1.05,gy)+.55),(.34,.34,1.3),'stone',(.86,.88,.98)); rock(gx+q*1.7,gy+.3,F0(gx+q*1.7,gy)-.05,.5,'rock',False); post(.25,gx+q*1.05,gy)
 with at(gx-1.7,gy-1.3,F0(gx-1.7,gy-1.3),-14): box((0,0,.45),(.09,.09,1.1),'beam'); box((0,-.06,.84),(.72,.06,.36),'plank'); post(.15)
 # --- a town in the desert: flat clay houses round a pool, a low wall, palms
-CL=[(1.30,1.10,.84),(1.24,.98,.74),(1.36,1.20,.98),(1.18,.92,.70)]
-def clay(x,y,w,d,h,rz=0,up=0,dome=False):
-    c=tv(CL[R.integers(4)],.04)
+CL=[(1.22,1.02,.80),(1.16,.93,.72),(1.30,1.14,.94),(1.10,.86,.68)]; WOOD=(.92,.70,.52); BLUE=(.34,.78,1.02); DOORS_=[(.40,.78,1.0),(1.0,.46,.34),(.46,.86,.66),(1.05,.80,.36)]
+def rect(w,d,z0,z1,c,w1=None,d1=None,mat='plaster'):      # four walls that share their corners, nothing sticks into anything. w1, d1: size at the top
+    w1=w if w1 is None else w1; d1=d if d1 is None else d1; a=[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]; b=[(-w1/2,-d1/2),(w1/2,-d1/2),(w1/2,d1/2),(-w1/2,d1/2)]
+    for k in range(4): m=(k+1)%4; quad((*a[k],z0),(*a[m],z0),(*b[m],z1),(*b[k],z1),mat,c)
+def flat_(w,d,W,D,z,c,mat='plaster',down=False):      # a flat frame between two rectangles, mitred at the corners
+    a=[(-W/2,-D/2),(W/2,-D/2),(W/2,D/2),(-W/2,D/2)]; b=[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]
+    for k in range(4): m=(k+1)%4; q=[(*a[k],z),(*a[m],z),(*b[m],z),(*b[k],z)]; quad(*(q[::-1] if down else q),mat,c)
+def band(w,d,z0,z1,o,c,mat='plaster'): flat_(w,d,w+2*o,d+2*o,z0,c,mat,True); rect(w+2*o,d+2*o,z0,z1,c,mat=mat); flat_(w,d,w+2*o,d+2*o,z1,c,mat)
+def mass(w,d,h,c,blue=False,foot=True):      # a clay house: a darker foot, walls that lean in a little, a rounded rim round the roof
+    dk=tuple(.80*q for q in c); lt=tuple(1.08*q for q in c); W,D=w-.07,d-.07; t=.11; r=.17
+    z0=.13 if foot else 0; at_=lambda z:(w-.07*(z-z0)/(h-z0),d-.07*(z-z0)/(h-z0)); b0,b1=h-.10,h-.02
+    if foot: rect(w+.07,d+.07,-.15,.13,dk,w,d)
+    rect(w,d,z0,b0,c,*at_(b0)); rect(*at_(b0),b0,b1,BLUE if blue else lt,*at_(b1)); rect(*at_(b1),b1,h+r,c,W,D); flat_(W-2*t,D-2*t,W,D,h+r,lt)
+    a=[(-W/2+t,-D/2+t),(W/2-t,-D/2+t),(W/2-t,D/2-t),(-W/2+t,D/2-t)]
+    for k in range(4): m=(k+1)%4; quad((*a[m],h+.02),(*a[k],h+.02),(*a[k],h+r),(*a[m],h+r),'plaster',dk)
+    quad(*[(*q,h+.02) for q in a],'plaster',tuple(.90*q for q in c))
+def win(x,y,z,c,s=1.,sh=True):      # on a wall that faces -y: a dark frame, a warm pane set into it, two shutters
+    box((x,y-.006,z),(.17*s,.045,.24*s),'plank',(.40,.27,.22),skip=''); box((x,y-.020,z),(.115*s,.040,.185*s),'glow',(.95,.62,.26),skip='')
+    box((x,y-.028,z+.135*s),(.25*s,.075,.036),'beam',WOOD,skip=''); box((x,y-.026,z-.130*s),(.21*s,.07,.028),'plaster',(1.3,1.15,.95),skip='')
+    if sh: [box((x+k*.128*s,y-.022,z),(.070*s,.022,.235*s),'plank',c,skip='',rot=True) for k in(-1,1)]
+def door_(x,y,c,s=1.):
+    n=8; pts=[(x-.20*s,y-.012,-.02),(x-.20*s,y-.012,.40*s)]+[(x-.20*s*cos(pi*k/n),y-.012,.40*s+.20*s*sin(pi*k/n)) for k in range(1,n)]+[(x+.20*s,y-.012,.40*s),(x+.20*s,y-.012,-.02)]
+    face([(q[0],y-.012,q[2]) for q in pts][::-1][::-1],[(q[0]*1.2,-q[2]*1.2) for q in pts],'plank',c) if False else [quad((x-.20*s,y-.014,-.02),(x,y-.014,-.02),(x,y-.014,.42*s),(x-.20*s,y-.014,.42*s),'plank',c,rot=True),quad((x,y-.014,-.02),(x+.20*s,y-.014,-.02),(x+.20*s,y-.014,.42*s),(x,y-.014,.42*s),'plank',tuple(.9*q for q in c),rot=True)]
+    for k in range(n): a0,a1=pi*k/n,pi*(k+1)/n; o=(x,y-.014,.42*s); face([o,(x+.20*s*cos(a0),y-.014,.42*s+.20*s*sin(a0)),(x+.20*s*cos(a1),y-.014,.42*s+.20*s*sin(a1))],[(0,0),(.1,.05),(.1,.1)],'plank',tuple(.82*q for q in c))
+    pipe(pts,.034*s,'plaster',6,(1.38,1.24,1.02)); box((x,y-.10,.0),(.52*s,.20,.09),'stone',(1.15,1.02,.86)); lathe([(.012,-.01),(.020,0),(0,.012)],'brass',(x+.035*s,y-.020,.30*s),6,ax='y')
+def awning(x,y,z,w,c,l=.62):
+    n=6
+    for k in range(n):
+        x0,x1=x-w/2+w*k/n,x-w/2+w*(k+1)/n; t=c if k%2 else (1.35,1.28,1.12); a,b,e,f=(x0,y-l,z-.20),(x1,y-l,z-.20),(x1,y,z),(x0,y,z); dn=lambda q,k=.035:(q[0],q[1]+.010,q[2]-k); quad(a,b,e,f,'cloth',t); quad(dn(f),dn(e),dn(b),dn(a),'cloth',tuple(.8*q for q in t)); quad((x0,y-l-.004,z-.29),(x1,y-l-.004,z-.29),(x1,y-l-.004,z-.20),(x0,y-l-.004,z-.20),'cloth',t)
+    for k in(-1,1): pipe([(x+k*(w/2-.04),y-l+.03,-.05),(x+k*(w/2-.04),y-l+.03,z-.20)],.022,'beam',5,WOOD)
+def dome_(x,y,z,r):
+    pf=[(r*1.04,0),(r*1.04,.11),(r*.99,.13),(r*.99,.22),(r*1.02,.24),(r*1.0,r*.42+.16),(r*.90,r*.70+.16),(r*.70,r*.96+.16),(r*.42,r*1.15+.16),(r*.16,r*1.26+.16),(0,r*1.31+.16)]; lathe(pf[:3],'plaster',(x,y,z),24,(1.34,1.18,.96)); lathe(pf[2:5],'plaster',(x,y,z),24,(.26,.52,.84)); lathe(pf[4:],'plaster',(x,y,z),24,(.44,.90,1.08))
+    for k in range(8): a=k*pi/4+.2; pipe([(x+q*1.006*cos(a),y+q*1.006*sin(a),z+h_+.004) for q,h_ in pf[4:-1]],.016,'plaster',4,(1.35,1.20,.94))
+    lathe([(.035,0),(.065,.03),(.022,.07),(.05,.13),(.015,.18),(0,.34)],'brass',(x,y,z+r*1.31+.15),8,(1.2,1.0,.7))
+def pot(x,y,z=0,s=1.,c=(1.05,.62,.42)): lathe([(.05*s,0),(.10*s,.06*s),(.115*s,.13*s),(.07*s,.21*s),(.085*s,.235*s)],'plaster',(x,y,z),9,c)
+def clay(x,y,w,d,h,rz=0,up=0,dome=False,awn=None,steps=False):
+    c=tv(CL[R.integers(4)],.04); dc=DOORS_[R.integers(4)]; F=-d/2+.018
     with at(x,y,0,rz):
-        box((0,0,h/2-.1),(w,d,h+.2),'plaster',c); t=.10; [box((0,q*(d/2-t/2),h+.06),(w,t,.20),'plaster',c) for q in(-1,1)]; [box((q*(w/2-t/2),0,h+.06),(t,d,.20),'plaster',c) for q in(-1,1)]; box((0,-d/2-.01,.34),(.34,.05,.68),'plank',[(.55,.80,.95),(.95,.55,.40),(.60,.85,.70)][R.integers(3)])
-        [box((q*w*.30,-d/2-.01,h*.62),(.18,.05,.22),'glow',(1.0,.72,.34)) for q in(-1,1)]; [box((q,-d/2-.10,h-.12),(.07,.22,.07),'beam') for q in np.arange(-w/2+.2,w/2,.32)]
+        mass(w,d,h,c,dome); door_(-.02*w,-d/2+.004,dc,1.12); [win(q*w*.31,F,h*.56,dc) for q in(-1,1)]
+        for a in(90,-90):
+            with at(0,0,0,a): win(R.uniform(-.2,.2)*d,-w/2+.018,h*.60,dc,.9)
+        with at(0,0,0,180): win(-.22*w,F,h*.6,dc,.9,False)
+        [pipe([(q,-d/2+.10,h-.155),(q,-d/2-.10,h-.155)],.030,'beam',6,WOOD) for q in np.linspace(-w/2+.22,w/2-.22,max(4,int(w/.30)))]
+        [pipe([(q,-d/2-.098,h-.155),(q,-d/2-.102,h-.155)],[.030,.001],'beam',6,WOOD) for q in np.linspace(-w/2+.22,w/2-.22,max(4,int(w/.30)))]
+        if awn: awning(awn[0]*w,-d/2-.0,h*.80,awn[1],awn[2])
         if up:
-            with at(-w*.16,d*.12,h): box((0,0,up/2),(w*.58,d*.62,up),'plaster',c); box((0,-d*.31,up*.55),(.20,.04,.24),'glow',(1.0,.72,.34)); [box((0,q*(d*.31-.04),up+.05),(w*.58,.08,.16),'plaster',c) for q in(-1,1)]
-        if dome: lathe([(.62*min(w,d)/1.3,0),(.60*min(w,d)/1.3,.22),(.42*min(w,d)/1.3,.55),(0,.74)],'plaster',(0,0,h),12,(.62,1.00,1.16)); lathe([(.03,0),(.05,.12),(0,.24)],'brass',(0,0,h+.72),6)
-        solid(w,d)
+            with at(-w*.15,d*.10,h+.02): mass(w*.54,d*.56,up,c,True,False); win(0,-d*.28+.016,up*.52,dc,.95); [pipe([(q,-d*.28+.08,up-.13),(q,-d*.28-.07,up-.13)],.022,'beam',5,WOOD) for q in(-w*.17,0,w*.17)]
+            pot(w*.30,-d*.22,h+.02,.9); quad((w*.16,.02,h+.027),(w*.40,.02,h+.027),(w*.40,d*.30,h+.027),(w*.16,d*.30,h+.027),'cloth',(.95,.34,.26))
+        if dome: dome_(0,0,h+.02,.36*min(w,d))
+        if steps: [box((-w/2-.14,d/2-.14-k*.17,(h+.02-k*h/7)/2),(.27,.17,h+.02-k*h/7),'plaster',tuple(1.04*q for q in c)) for k in range(min(7,int(d/.17)))]
+        pot(w*.40,-d/2-.17); pot(w*.40-.20,-d/2-.14,0,.72,(.62,.80,.90)); solid(w,d)
+def minaret(x,y):
+    c=(1.28,1.10,.88)
+    with at(x,y,0,20):
+        mass(.92,.92,2.5,c,True); [win(0,-.46+.025,z,BLUE,.9) for z in(1.0,1.85)]
+        with at(0,0,0,90): win(0,-.46+.025,1.5,BLUE,.9)
+        with at(0,0,2.52): [pipe([(a*.24,b*.24,0),(a*.24,b*.24,.55)],.045,'plaster',7,c) for a in(-1,1) for b in(-1,1)]; band(.52,.52,.55,.64,.06,(1.36,1.2,.98)); quad((-.26,-.26,.55),(-.26,.26,.55),(.26,.26,.55),(.26,-.26,.55),'plaster',c); lathe([(.10,.12),(.13,.16),(.10,.32),(.03,.40)],'brass',n=10,tint=(1.1,.9,.55)); dome_(0,0,.64,.27)
+        solid(.95,.95)
+def arc_wall(a,b,rx,ry,h=.62,t=.20):      # one bent wall, not a row of boxes; low teeth on top
+    c=(1.18,.97,.76); lt=(1.30,1.12,.90); n=max(4,int((b-a)/.10)); P=lambda u,k,z:((rx+k)*cos(u),(ry+k)*sin(u),z)
+    for i in range(n):
+        u,v=a+(b-a)*i/n,a+(b-a)*(i+1)/n; hh=h+(.15 if i%2==0 else 0); o,q=t/2,-t/2
+        quad(P(u,o+.03,-.3),P(v,o+.03,-.3),P(v,o,hh),P(u,o,hh),'plaster',c); quad(P(v,q-.03,-.3),P(u,q-.03,-.3),P(u,q,hh),P(v,q,hh),'plaster',c); quad(P(u,o,hh),P(v,o,hh),P(v,q,hh),P(u,q,hh),'plaster',lt)
+        for w_,s_ in((u,-1),(v,1)):
+            e=[P(w_,q,h),P(w_,o,h),P(w_,o,h+.15),P(w_,q,h+.15)]
+            if i%2==0: quad(*(e if s_>0 else [e[1],e[0],e[3],e[2]])[::-1],'plaster',c)
+    for u in np.arange(a,b+.01,.115): post(.36,rx*cos(u),ry*sin(u))
+    for u in(a,b):
+        with at(rx*cos(u),ry*sin(u),0,degrees_(np.arctan2(ry*sin(u),rx*cos(u)))): mass(.52,.52,.98,(1.22,1.02,.80))
+        post(.42,rx*cos(u),ry*sin(u))
 def palm_(x,y,z,s=1.):
-    a=R.uniform(0,6.28); l=R.uniform(.12,.40)*s; q=lambda t:V(x+cos(a)*l*t*t,y+sin(a)*l*t*t,z-.1+1.5*s*t); pipe([q(t) for t in(0,.35,.7,1)],[.075*s,.06*s,.05*s,.045*s],'bark',5,(1.25,1.1,.95)); c=q(1)
-    for i in range(8):
-        b=2*pi*i/8+R.uniform(-.2,.2); o=V(cos(b),sin(b),0); w=V(-sin(b),cos(b),0)*.13*s; p1=c+o*.38*s+V(0,0,.10*s); p2=c+o*.78*s-V(0,0,.24*s); t_=tv((.85,1.18,.52),.12); n_=[tuple(nz(o*.4+V(0,0,1)))]*4
-        for f_ in(1,-1): face([c,p1-w,p2,p1+w][::f_],[(0,0),(0,.3),(.2,.5),(.3,.3)][::f_],'leaf',t_,('n',n_,c,1),True)
+    a=R.uniform(0,6.28); l=R.uniform(.12,.40)*s; q=lambda t:V(x+cos(a)*l*t*t,y+sin(a)*l*t*t,z-.1+1.5*s*t); T_=np.linspace(0,1,9); pipe([q(t) for t in T_],[(.085-.045*t+(.010 if k%2 else 0))*s for k,t in enumerate(T_)],'bark',7,(1.25,1.1,.95)); c=q(1)+V(0,0,.02*s)
+    for i in range(11):      # fronds that rise, bend over and hang, folded along the middle
+        b=2*pi*i/11+R.uniform(-.16,.16); o=V(cos(b),sin(b),0); w=V(-sin(b),cos(b),0); L=s*R.uniform(.80,1.0); up=.30 if i%2 else .14; sp=lambda t:c+o*L*(t-.10*t*t)+V(0,0,s*(up*2.2*t-(up*2.2+.52)*t*t)); wd=[.03,.13,.17,.15,.10,.012]; t_=tv((.62,.98,.40),.14); tt=np.linspace(0,1,6)
+        for k in range(5):
+            m0,m1=sp(tt[k]),sp(tt[k+1]); dz=V(0,0,-.35)
+            for g_ in(-1,1):
+                e0,e1=m0+(w*g_+dz)*wd[k]*s,m1+(w*g_+dz)*wd[k+1]*s; f=[m0,m1,e1,e0] if g_<0 else [m0,e0,e1,m1]; uv=[(0,tt[k]*.6),(0,tt[k+1]*.6),(.14,tt[k+1]*.6),(.14,tt[k]*.6)] if g_<0 else [(0,tt[k]*.6),(.14,tt[k]*.6),(.14,tt[k+1]*.6),(0,tt[k+1]*.6)]; n_=[tuple(nz(o*.35+V(0,0,1)))]*4
+                for f_ in(1,-1): face(f[::f_],uv[::f_],'leaf',t_,('n',n_,c,1),True)
+    for k in range(4): b=k*1.6+a; lathe([(.0,-.05*s),(.045*s,0),(0,.05*s)],'plaster',(c[0]+cos(b)*.075*s,c[1]+sin(b)*.075*s,c[2]-.08*s),6,(.80,.42,.20))
     post(.14*s,x,y)
 with at(*OASIS,1.35):
-    clay(-3.1,2.5,2.0,1.7,1.15,20,.8); clay(-.3,3.7,2.2,1.6,1.3,2,0,True); clay(2.7,2.9,1.8,1.7,1.1,-24,.7); clay(3.9,.2,1.6,2.0,1.25,-80); clay(-4.1,-.3,1.6,1.9,1.0,78); clay(3.0,-2.5,1.7,1.5,1.05,-140,.6); clay(-2.9,-2.9,1.8,1.5,1.2,130,0,True); clay(1.0,1.9,1.1,1.0,.9,10)
-    lathe([(1.25,.0),(1.32,.12),(1.12,.13),(1.10,.05)],'stone',(0,-.3,0),16,(1.2,1.1,.92)); lathe([(1.12,.07),(0,.075)],'glow',(0,-.3,0),16,(.24,.72,.95)); post(1.3,0,-.3)
+    RD,TE,YL=(1.0,.34,.28),(.30,.74,.82),(1.12,.74,.26)
+    clay(-3.1,2.5,2.0,1.7,1.15,20,.72,steps=True); clay(-.3,3.7,2.2,1.6,1.3,2,0,True); clay(2.7,2.9,1.8,1.7,1.1,-24,.66,awn=(.0,1.1,TE)); clay(3.9,.2,1.6,2.0,1.25,-80,awn=(.0,1.0,RD)); clay(-4.1,-.3,1.6,1.9,1.0,78,awn=(.0,1.1,YL)); clay(3.0,-2.5,1.7,1.5,1.05,-140,.6); clay(-2.9,-2.9,1.8,1.5,1.2,130,0,True); minaret(1.15,2.05)
+    lathe([(2.35,.012),(0,.016)],'stone',(0,-.3,0),28,(1.30,1.14,.90)); lathe([(1.34,.0),(1.34,.15),(1.30,.18),(1.14,.18),(1.10,.15),(1.10,.04)],'stone',(0,-.3,0),28,(1.30,1.18,1.0)); lathe([(1.105,.150),(1.105,.105)][::-1],'plaster',(0,-.3,0),28,(.30,.66,.94)); lathe([(1.12,.10),(0,.10)],'glow',(0,-.3,0),28,(.10,.42,.56)); post(1.36,0,-.3)
+    lathe([(.20,.06),(.17,.22),(.09,.28),(.07,.46),(.24,.52),(.27,.58),(.05,.56)],'stone',(0,-.3,0),14,(1.34,1.22,1.02)); lathe([(.24,.565),(0,.57)],'glow',(0,-.3,0),14,(.16,.52,.64))
     [palm_(x,y,0,s) for x,y,s in((-1.5,.6,1.),(1.6,-.9,1.15),(-1.3,-1.4,.9),(5.2,2.0,1.1),(-5.4,1.6,1.0),(-4.6,-2.6,1.2),(4.8,-3.4,.95),(1.2,5.4,1.05))]
-    for a,b in((2.0,3.1),(3.5,4.3),(5.1,6.1),(.0,1.2)):
-        for t in np.arange(a,b,.115): x,y=6.6*cos(t),6.2*sin(t); box((x,y,.28),(.80,.24,.76),'plaster',(1.22,1.02,.80),rz=degrees_(t)+90); post(.42,x,y)
+    for a,b in((2.0,3.1),(3.5,4.3),(5.1,6.1),(.0,1.2)): arc_wall(a,b,6.6,6.2)
 [palm_(x,y,F0(x,y),R.uniform(.8,1.1)) for x,y in((38,-28),(40,-41),(54,-28),(57,-31))]
 [lathe([(.10,0),(.12,.35),(.11,.62),(0,.74)],'pine',(x,y,F0(x,y)-.03),7,(.42,.78,.34)) for x,y in((45,-8),(49,-14),(56,-10),(66,-14),(72,-18),(38,-18),(54,-20),(68,-30),(72,-26))]
 _r=[.01,.55,1.05,1.6,2.2,2.8]; _p=lambda r,k:(PIT[0]+r*cos(k*pi/12),PIT[1]+r*sin(k*pi/12),F0(PIT[0]+r*cos(k*pi/12),PIT[1]+r*sin(k*pi/12))+.07-(.35 if r<.6 else 0))

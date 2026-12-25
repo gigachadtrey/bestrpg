@@ -5,7 +5,17 @@ C=(.80,.82,.95); DK=(.50,.52,.64); RM={}; DR=[]; PT=[]; AL=[]; FILL=float(os.env
 def room(n,x0,x1,y0,y1,z=4,h=4,floor='stone',ft=(.62,.62,.72),t=C): RM[n]=(x0,x1,y0,y1,z,h,floor,ft,t)
 def door(ax,c,a,w=2.2,z=4,h=2.9): DR.append((ax,c,a,w,z,h))          # ax x: you walk through it along x, at x=c, middle y=a
 room('hall',-9,9,0,24,0,9.6); room('e1',9.6,27,19.5,23.5); room('e2',23,27,0,18.9); room('lib',10,22.4,8,18.9,floor='floor',ft=(.66,.56,.56)); room('arm',10,22.4,-2,7.4); room('din',14,32,24.1,36,h=5,floor='floor',ft=(.70,.58,.56)); room('chap',19,32,36.6,49,h=6); room('gal',-16,18.4,40,46,h=5); room('king',-6,8,46.6,57,h=4.4,floor='floor',ft=(.80,.62,.56),t=(.95,.88,.90))
-room('w1',-27,-9.6,19.5,23.5); room('w2',-27,-23,0,18.9); room('bed',-22.4,-10,8,18.9,floor='floor',ft=(.66,.56,.56)); room('sto',-22.4,-10,-2,7.4); room('set',-10,10,-36,-26,0,5.5); room('set2',-10,10,-52,-42,0,5.5,floor='floor',ft=(.66,.56,.56)); room('set3',-10,10,-68,-58,0,5.5); room('sec',32.6,40,28.3,31.7,t=(.66,.64,.84)); room('tow',40.6,57,19,41,h=7.6,ft=(.44,.42,.60),t=(.66,.62,.86)); door('x',32.3,30,1.9,4,3.0); door('x',40.3,30,2.4)
+room('w1',-27,-9.6,19.5,23.5); room('w2',-27,-23,0,18.9); room('bed',-22.4,-10,8,18.9,floor='floor',ft=(.66,.56,.56)); room('sto',-22.4,-10,-2,7.4); room('set',-10,10,-36,-26,0,5.5); room('set2',-10,10,-52,-42,0,5.5,floor='floor',ft=(.66,.56,.56)); room('set3',-10,10,-68,-58,0,5.5); room('sec',32.6,40,28.3,31.7,t=(.66,.64,.84)); room('tow',40.6,57,19,41,h=7.6,ft=(.44,.42,.60),t=(.66,.62,.86)); door('x',32.3,34.2,2.0,4,2.9)
+# at the far end of the west corridor: a side passage, the locked door at the end of it, a small maze, and the way down to the tower.
+# It was drawn east of the dining hall; WEST turns all of it half way round and puts it on the other side of the castle
+WEST=(5,55.7); D0=len(DR)-1; R0=('sec','tow')
+WM=(.96,.80,.76); room('pas',32.6,35.8,32.6,41.2); door('y',41.5,34.4,1.9,4,3.0)
+MZ=dict(m1=(0,0,0,1),m2=(1,2,1,1),m3=(0,0,2,3),m4=(1,3,3,3),m5=(1,2,2,2),m6=(3,3,1,2),m7=(4,5,3,3),m8=(5,5,1,2),m9=(4,4,1,2),m10=(3,5,0,0),m11=(1,2,0,0))
+for n_,(a_,b_,c_,d_) in MZ.items(): room(n_,32.8+4*a_,36.2+4*b_,41.8+4*c_,45.2+4*d_,ft=(.60,.52,.54),t=WM)
+for ax_,c_,a_ in(('x',36.5,47.5),('y',49.5,34.5),('y',49.5,42.5),('x',36.5,55.5),('x',48.5,55.5),('y',53.5,54.5),('y',53.5,50.5),('y',53.5,46.5),('y',45.5,54.5),('x',44.5,43.5),('x',44.5,51.5)): door(ax_,c_,a_,2.0)
+door('y',41.5,38.4,2.0); room('ret',36.4,40,32.4,41.2,t=(.66,.64,.84)); door('y',32.05,38.2,2.0); door('x',40.3,30,2.4)
+for n_ in(*R0,'pas','ret',*MZ): x0,x1,y0,y1,*q_=RM[n_]; RM[n_]=(WEST[0]-x1,WEST[0]-x0,WEST[1]-y1,WEST[1]-y0,*q_)
+DR[D0:]=[(ax,(WEST[0] if ax=='x' else WEST[1])-c,(WEST[1] if ax=='x' else WEST[0])-a,*q_) for ax,c,a,*q_ in DR[D0:]]
 door('x',9.3,21.5); door('x',-9.3,21.5); door('y',19.2,14,2); door('x',22.7,13,2); door('x',22.7,3,2); door('y',7.7,16,2); door('y',19.2,25,2.4); door('y',23.8,24,2.4); door('y',36.3,26,2.2); door('x',18.7,43,2.6,4,3.3); door('y',46.3,1,1.7,4,2.7)
 door('y',19.2,-14,2); door('x',-22.7,13,2); door('x',-22.7,3,2); door('y',7.7,-16,2); door('y',19.2,-25,2.4); door('y',-.3,0,2.6,0,3.3)
 WL=[]; DECO=[]
@@ -168,8 +178,8 @@ for y in(28.0,32.2):
     [lathe([(.05,0),(.15,.02),(.16,.035),(0,.03)],'copper',(18.8+i*.92,y+R.uniform(-.4,.4),4.855),9) for i in range(8)]
 with at(14.4,30.1,4,-90): box((0,0,.9),(2.9,.8,1.8),'stone'); quad((-1.0,-.41,.05),(1.0,-.41,.05),(1.0,-.41,1.4),(-1.0,-.41,1.4),'iron',(.3,.26,.26)); box((0,-.06,1.95),(3.3,1.0,.18),'beam'); box((0,.1,3.4),(2.2,.6,2.8),'stone'); solid(3,.9)
 for x in(17,23,29): window(x,35.98,5.6,-90,1.1,3,110) if x!=23 else banner(x,35.98,8.2,-90,1.4,3)
-for y in(27,33): torch(31.98,y,6.2,180); torch(14.02,y,6.2,0)
-armor(31.2,35.2,4,-130); armor(15,35.2,4,-50); rubble(29.6,25.4,4,1.0,9,.3); barrel(15.0,24.9,4); barrel(15.9,24.8,4,.9); crate(17.0,24.8,4,.7); torch(20.5,24.12,6.2,90)
+for y in(27,33): torch(31.98,27 if y==27 else 31,6.2,180); torch(14.02,y,6.2,0)
+armor(27.0,35.3,4,-90); armor(15,35.2,4,-50); rubble(29.6,25.4,4,1.0,9,.3); barrel(15.0,24.9,4); barrel(15.9,24.8,4,.9); crate(17.0,24.8,4,.7); torch(20.5,24.12,6.2,90)
 [ringlight(x,30.1,7.1,.95,9,8,90) for x in(19.2,26.2)]; ringlight(0,6.0,6.0,1.5,9.6,12,190); ringlight(16.2,13.4,6.6,.8,8,8,70); ringlight(1,51.6,6.7,.8,8.4,8,70)
 # chapel: a nave between two rows of pillars, ribs overhead, coloured glass behind the altar
 for i in range(5):
@@ -266,17 +276,20 @@ crate(3.0,-59.0,0,.8); crate(3.9,-59.1,0,.6); crate(3.1,-59.0,.8,.5); barrel(1.9
 quad((-4.6,-65.2,.010),(4.6,-65.2,.010),(4.6,-60.6,.010),(-4.6,-60.6,.010),'cloth',(.34,.10,.12),div=3); quad((-4.3,-64.9,.014),(4.3,-64.9,.014),(4.3,-60.9,.014),(-4.3,-60.9,.014),'cloth',(.20,.20,.26),div=3)
 AL.append(dict(p=(0,-69,6),d=(0,1,-.75),size=(14,3),k=430,c=(.86,.78,.78)))
 # ---- behind the locked door: a short dark passage and the sorcerer's tower room
-with dyn('wdoor',(32.16,29.05,4)):
-    for i in range(6): box((32.16,29.05+.158+i*.3167,5.5),(.10,.300,2.98),'plank',(.58+.10*(i%2),.38+.05*(i%2),.30),skip='')
-    for sx,fx in((-1,32.095),(1,32.225)):
-        for q in(4.42,5.62,6.62): box((fx,29.93,q),(.035,1.72,.13),'iron',(1.0,.95,1.0),skip=''); [lathe([(.036,0),(.030,.018),(0,.028)],'iron',(fx+sx*.014,29.18+.30*k,q),7,(1.7,1.6,1.7),ax='x') if sx>0 else box((fx-.024,29.18+.30*k,q),(.03,.06,.06),'iron',(1.7,1.6,1.7),rz=0,skip='') for k in range(6)]
-        for q in(4.06,6.94): box((fx,30.0,q),(.05,1.86,.12),'beam',(.62,.46,.42),skip='')
-        for q in(29.11,30.89): box((fx,q,5.5),(.05,.12,2.98),'beam',(.62,.46,.42),skip='')
-    box((32.08,30.66,5.12),(.05,.24,.38),'brass',(1.1,.85,.45),skip=''); box((32.052,30.66,5.16),(.012,.055,.055),'iron',(.05,.05,.05),skip=''); box((32.052,30.66,5.09),(.012,.028,.10),'iron',(.05,.05,.05),skip='')
-    pipe([(32.05+.0,30.36+.12*sin(q),5.12+.12*cos(q)) for q in np.linspace(0,2*pi,13)],.016,'brass',5); box((32.07,30.36,5.25),(.06,.09,.09),'brass',(1.1,.85,.45),skip='')
-    [box((32.075,29.85+.24*cos(q),6.12+.24*sin(q)),(.03,.10,.09),'brass',(1.35,1.05,.5),skip='') for q in np.linspace(.9,2*pi-.9,11)]      # a moon, like the one on the key
-for y in(28.98,31.02): beam((32.0,y,4),(32.0,y,7.12),.16,.14,'beam',(.70,.52,.46))
-beam((32.0,28.9,7.08),(32.0,31.1,7.08),.16,.16,'beam',(.70,.52,.46))
+quad((-16,36.9,3.99),(18.6,36.9,3.99),(18.6,40.05,3.99),(-16,40.05,3.99),'stone',(.62,.60,.76),div=1.2)      # the giant is fought with the camera outside the gallery's south wall: more floor there
+N0=(len(DECO),len(PT),len(AL)); TURN=at(*WEST,0,180); TURN.__enter__()
+with at(64.4,9.2,0,90):
+    with dyn('wdoor',(32.16,29.05,4)):
+        for i in range(6): box((32.16,29.05+.158+i*.3167,5.5),(.10,.300,2.98),'plank',(.58+.10*(i%2),.38+.05*(i%2),.30),skip='')
+        for sx,fx in((-1,32.095),(1,32.225)):
+            for q in(4.42,5.62,6.62): box((fx,29.93,q),(.035,1.72,.13),'iron',(1.0,.95,1.0),skip=''); [lathe([(.036,0),(.030,.018),(0,.028)],'iron',(fx+sx*.014,29.18+.30*k,q),7,(1.7,1.6,1.7),ax='x') if sx>0 else box((fx-.024,29.18+.30*k,q),(.03,.06,.06),'iron',(1.7,1.6,1.7),rz=0,skip='') for k in range(6)]
+            for q in(4.06,6.94): box((fx,30.0,q),(.05,1.86,.12),'beam',(.62,.46,.42),skip='')
+            for q in(29.11,30.89): box((fx,q,5.5),(.05,.12,2.98),'beam',(.62,.46,.42),skip='')
+        box((32.08,30.66,5.12),(.05,.24,.38),'brass',(1.1,.85,.45),skip=''); box((32.052,30.66,5.16),(.012,.055,.055),'iron',(.05,.05,.05),skip=''); box((32.052,30.66,5.09),(.012,.028,.10),'iron',(.05,.05,.05),skip='')
+        pipe([(32.05+.0,30.36+.12*sin(q),5.12+.12*cos(q)) for q in np.linspace(0,2*pi,13)],.016,'brass',5); box((32.07,30.36,5.25),(.06,.09,.09),'brass',(1.1,.85,.45),skip='')
+        [box((32.075,29.85+.24*cos(q),6.12+.24*sin(q)),(.03,.10,.09),'brass',(1.35,1.05,.5),skip='') for q in np.linspace(.9,2*pi-.9,11)]      # a moon, like the one on the key
+    for y in(28.98,31.02): beam((32.0,y,4),(32.0,y,7.12),.16,.14,'beam',(.70,.52,.46))
+    beam((32.0,28.9,7.08),(32.0,31.1,7.08),.16,.16,'beam',(.70,.52,.46))
 VI=(.62,.34,1.); GL=(.80,.35,1.9)
 def crystal(x,y,z,s,n=5):
     for i in range(n): q=i*2.4; l=s*R.uniform(.5,1.1)*(1.5 if i==0 else .8); a_,b_=(0,0) if i==0 else(cos(q)*s*.28,sin(q)*s*.28); lathe([(.10*s,0),(.13*s,l*.55),(0,l)],'far',(x+a_,y+b_,z),5,tuple(np.array((.62,.30,1.15))*R.uniform(.7,1.2)),smooth=False)
@@ -285,8 +298,16 @@ def vtorch(x,y,z,a,k=70):      # cold violet fire
     DECO.append((x,y,.25))
     with at(x,y,z,a): beam((0,0,-.18),(.20,0,.10),.05,mat='iron'); lathe([(.02,-.10),(.07,.06),(.09,.14),(.06,.15)],'iron',(.22,0,.12),7); lathe([(.02,0),(.085,.10),(.05,.25),(0,.42)],'flame',(.22,0,.24),6,(.85,.42,2.2))
     d=V(cos(radians(a)),sin(radians(a))); PT.append(dict(p=(x+d[0]*.55,y+d[1]*.55,z+.55),k=k,c=VI,r=.18))
-runner(32.8,29.3,39.9,30.7); vtorch(36.2,31.68,6.2,-90,60); vtorch(36.2,28.32,6.2,90,60); crystal(39.2,28.9,4,.6); crystal(33.6,31.2,4,.45); [web(x,y,z) for x,y,z in((32.7,28.4,7.7),(39.5,28.4,7.7))]; armor(37.9,31.1,4,-90); rubble(34.4,28.7,4,.5,6,.2)
-quad((-16,36.9,3.99),(18.6,36.9,3.99),(18.6,40.05,3.99),(-16,40.05,3.99),'stone',(.62,.60,.76),div=1.2)      # the giant is fought with the camera outside the gallery's south wall: more floor there
+runner(32.8,29.3,39.9,30.7); vtorch(36.2,31.68,6.2,-90,60); vtorch(36.2,28.32,6.2,90,60); crystal(39.2,28.9,4,.6); crystal(33.6,31.2,4,.45); [web(x,y,z) for x,y,z in((32.7,28.4,7.7),(39.5,28.4,7.7))]; armor(35.0,31.1,4,-90); rubble(34.4,28.7,4,.5,6,.2)
+# the side passage, the maze (warm fire, and cold violet fire once you are on the way to the tower) and the corridor behind it
+runner(32.75,33.5,33.6,34.9); torch(35.78,36.4,6.1,180,55); torch(32.62,39.2,6.1,0,55); web(32.8,41.0,7.7); web(35.4,32.9,7.7); rubble(35.2,33.2,4,.6,7,.2); crate(33.1,37.4,4,.7)
+for x,y,a in((32.82,44.6,0),(36.18,46.0-1.6,180),(40.2,45.82,90),(39.0,49.18,-90),(32.82,52.2,0),(34.5,57.18,-90),(38.6,53.82,90),(42.5,57.18,-90),(46.5,57.18,-90),(39.4,49.82,90),(41.4,53.18,-90),(48.18,48.0,180),(44.82,46.8,0),(51.0,57.18,-90),(56.18,55.5,180),(50.5,45.82,90),(48.82,50.2,0)): torch(x,y,6.1,a,58)
+for x,y,a in((56.18,48.6,180),(52.82,51.0,0),(54.5,41.82,90),(49.4,45.18,-90),(46.4,41.82,90),(41.6,45.18,-90),(43.0,41.82,90),(36.42,38.6,0),(39.98,35.0,180)): vtorch(x,y,6.1,a,62)
+for x,y,a in((36.18,43.2,180),(40.4,49.18,-90),(44.2,57.18,-90),(56.18,50.6,180)): banner(x,y,7.3,a,.9,2.2)
+for x,y,a,d_ in((33.4,56.5,-60,False),(55.4,56.4,-120,True),(33.5,49.0-.2,0,True),(39.0,57.2-.6,-90,False)): armor(x,y,4,a,d_)
+for x,y,r_,n_ in((43.2,46.6,.6,8),(45.6,52.2,.7,8),(50.0,46.6,.7,9),(55.4,42.6,.6,8),(37.6,52.6,.6,8),(47.6,56.6,.5,6)): rubble(x,y,4,r_,n_,.24)
+barrel(37.4,50.4,4); barrel(38.1,50.4,4,.9); crate(45.4,46.4,4,.8); crate(51.6,46.5,4,.7); crate(51.5,47.3,4,.5); crystal(39.4,40.6,4,.6); crystal(37.0,33.0,4,.5); crystal(37.4,42.4,4,.5)
+[web(x,y,7.7) for x,y in((32.9,56.6),(44.9,52.6),(48.9,46.2),(52.9,41.9))]
 stained(48.8,19.02,5.6,90,2.6,4.6,420); stained(44.2,19.02,6.0,90,1.2,3.4,150); stained(53.4,19.02,6.0,90,1.2,3.4,150)
 for x in(42.2,46.2,51.4,55.4): shelf(x,19.02,4,90,2.0,.85,3.2)
 for y in(23.0,25.4,34.6,37.0): shelf(56.98,y,4,180,2.0,.8,3.2)
@@ -305,6 +326,11 @@ with at(53.6,34.8,4):      # brass rings that once showed the moons
     post(.9)
 stand(45.0,37.6,4,5,1.4); stand(52.4,37.9,4,5,1.4); stand(43.0,31.8+.6,4,3,1.2); ringlight(48.8,33.5,9.0,1.2,11.6,10,150)
 PT.append(dict(p=(48.8,30,8.0),k=230,c=(.70,.55,1.),r=.6)); PT.append(dict(p=(48.8,30,4.5),k=60,c=VI,r=1.2)); AL.append(dict(p=(48.8,42,9),d=(0,-1,-.7),size=(14,3),k=380,c=(.70,.64,1)))
+TURN.__exit__()
+DECO[N0[0]:]=[(WEST[0]-x,WEST[1]-y,w) for x,y,w in DECO[N0[0]:]]
+for q_ in PT[N0[1]:]+AL[N0[2]:]:
+    x,y,z=q_['p']; q_['p']=(WEST[0]-x,WEST[1]-y,z)
+    if 'd' in q_: x,y,z=q_['d']; q_['d']=(-x,-y,z)
 # ---- pillars let into the long bare walls, wherever nothing hangs or stands
 for p,e,n,L,z,h,holes,t in WL:
     if L<3 or h<3: continue
@@ -354,6 +380,10 @@ if 'GAPS' in os.environ:      # stand in every room and look everywhere: does an
             if hit[0] is None: esc.append((o,d,np.array(q)))
         tot+=len(esc); print('GAP',n_,len(esc),[(np.round(o,1).tolist(),np.round(d,2).tolist(),'last',np.round(l,2).tolist()) for o,d,l in esc[:5]])
     print('GAPS total',tot); sys.stdout.flush(); os._exit(0)
+# the three rooms that are only for fights stand in front of the gate: a part of their own, so the game can hide them
+for i,f in enumerate(F_):
+    if f[4]=='' and f[0][:,1].max()<-20: F_[i]=(*f[:4],'sets',*f[5:])
+PIV['sets']=[0.,0.,0.]
 def inside(X,Y,m=0):
     k=np.zeros(np.shape(X),bool)
     for x0,x1,y0,y1,*_ in RM.values(): k|=(X>x0+m)&(X<x1-m)&(Y>y0+m)&(Y<y1-m)
@@ -364,4 +394,4 @@ def H(X,Y):
     for x0,x1,y0,y1,q,*_ in RM.values():
         if q: up_|=(X>x0-.4)&(X<x1+.4)&(Y>y0-.4)&(Y<y1+.4)
     up_|=(abs(X)<9.4)&(Y>19)&(Y<24.4); z=np.where(up_,4.,0.); st=(abs(X)<SW/2)&(Y>=SY0)&(Y<=SY1); return np.where(st,4*np.clip((np.floor((Y-SY0)/(SY1-SY0)*N)+1)/N,0,1),z)
-finish('castle',dict(sky=(.42,.50,.80),sky_k=.45,exp=1.55,smooth=1.3,vk=1.4,block=lambda X,Y:~inside(X,Y),free=lambda X,Y:(abs(X)<SW/2-.35)&(Y>SY0-.6)&(Y<SY1+.6),area=[dict(a,k=a['k']*1.4) for a in AL],point=[dict(a,k=a['k']*1.9) for a in PT]),ext=(-29,-70,58,59),cell=.25,samples=32,size=2560,floor=H)
+finish('castle',dict(sky=(.42,.50,.80),sky_k=.45,exp=1.55,smooth=1.3,vk=1.4,block=lambda X,Y:~inside(X,Y),free=lambda X,Y:(abs(X)<SW/2-.35)&(Y>SY0-.6)&(Y<SY1+.6),area=[dict(a,k=a['k']*1.4) for a in AL],point=[dict(a,k=a['k']*1.9) for a in PT]),ext=(-54,-70,34,59),cell=.25,samples=32,size=2560,floor=H)

@@ -1,5 +1,5 @@
 // Living armour: empty plates worn by a ghost. Hits knock plates loose, the last one drops the whole suit and the ghost leaves it.
-import * as T from 'three';
+import {shadowStaff,staffTick} from './shadowstaff.js';import * as T from 'three';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rand=(a,b)=>a+Math.random()*(b-a),PARTS=new WeakMap();
 const NOISE=`float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}`;
 // which plate each triangle belongs to
@@ -22,8 +22,8 @@ export function makeArmor({scene,clock,sfx,floor,snap,shade}){
  // the sorcerer: no sword but a staff with a dark moon on it, and a tall bent hat over the helmet
  function robe(a,all){const sm=a.sm,P=sm.geometry.attributes.position,B=sm.skeleton,W=B.bones.find(b=>b.name==='weapon'),hand=V().applyMatrix4(B.boneInverses[B.bones.indexOf(W)].clone().invert()),q=V(),tip=V();let far=0;for(const p of all)if(p.key==='weapon')for(const v of p.t){q.fromBufferAttribute(P,v);const l=q.distanceTo(hand);if(l>far){far=l;tip.copy(q)}}
   const at=(b,o)=>{o.updateMatrix();o.matrix.premultiply(B.boneInverses[B.bones.indexOf(b)]);o.matrix.decompose(o.position,o.quaternion,o.scale);b.add(o);return o},M=(c,e=0)=>new T.MeshLambertMaterial({color:c,emissive:e,side:T.DoubleSide}),add=(g,ge,m,y=0)=>{const o=new T.Mesh(ge,m);o.position.y=y;g.add(o);return o};
-  const st=new T.Group(),wood=M(0x3a2a3e),br=M(0xc89a4a,0x2a1a04),gl=new T.MeshBasicMaterial({color:0xb070ff});add(st,new T.CylinderGeometry(.022,.032,1.95,8),wood,.22);add(st,new T.CylinderGeometry(.04,.03,.10,8),br,1.20);add(st,new T.CylinderGeometry(.036,.03,.07,8),br,-.70);const mo=add(st,new T.TorusGeometry(.17,.026,8,26,4.5),br,1.42);mo.rotation.z=Math.PI/2+.9;add(st,new T.OctahedronGeometry(.085,0),gl,1.42);
-  st.position.copy(hand);st.quaternion.setFromUnitVectors(V(0,1,0),tip.sub(hand).normalize());a.staff=at(W,st);a.orb=st.children[4];
+  const st=shadowStaff(),br=M(0xc89a4a,0x2a1a04);
+  st.position.copy(hand);st.quaternion.setFromUnitVectors(V(0,1,0),tip.sub(hand).normalize());a.staff=at(W,st);a.orb=st.orb;
   const hat=new T.Group(),cl=M(0x3c2a66,0x0c0618),n=9;for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,R=x=>.155*(1-x)**.85+.004,o=add(hat,new T.CylinderGeometry(R(t2),R(t),.075,14,1,true),cl,.035+i*.066);o.position.z=-.20*t*t;o.rotation.x=-.42*t;o.position.x=.05*Math.sin(t*3)}
   const brim=add(hat,new T.CylinderGeometry(.155,.36,.055,22,2,true),cl,.015);brim.scale.set(1,1,1);add(hat,new T.TorusGeometry(.157,.018,6,22).rotateX(Math.PI/2),br,.06);const h=B.bones.find(b=>b.name==='head'),top=V();let hi=-9;for(const p of all)if(p.key==='helm')for(const v of p.t){const y=P.getY(v);if(y>hi)hi=y}hat.position.set(0,hi-.115,.01);hat.rotation.x=-.10;a.hat=at(h,hat)}
  function dress(a,big,fire){const sm=a.sm,all_=split(sm.geometry,sm.skeleton.bones),parts=a.wiz?all_.filter(p=>p.key!=='weapon'):all_,g=new T.BufferGeometry();for(const k in sm.geometry.attributes)g.setAttribute(k,sm.geometry.attributes[k]);const ix=[];for(let r=0;r<4;r++){const s=ix.length;for(const p of parts)if(rank(p.key)===r)for(const v of p.t)ix.push(v);g.addGroup(s,ix.length-s,r)}g.setIndex(ix);sm.geometry=g;a.gm=inside(a.mat,a.wiz?'wiz':fire?'fire':big);if(a.wiz)robe(a,all_);sm.material=[a.mat,a.mat,a.mat,a.gm];a.parts=parts;a.lost=0;a.big=big;a.floats=true}
@@ -60,5 +60,5 @@ export function makeArmor({scene,clock,sfx,floor,snap,shade}){
   // returns true when plates came off
   chip(a){const r=a.hp/a.max,s=r<=.34?2:r<=.67?1:0;if(s<=a.lost)return false;const from=a.lost;a.lost=s;loose(a,k=>rank(k)>from&&rank(k)<=s,1);a.sm.material=a.sm.material.map((m,i)=>i>0&&i<=s?off:m);return true},
   burst(a,cam,puff,stays){loose(a,k=>k!=='ghost'&&(rank(k)===0||rank(k)>a.lost),1.25);a.root.visible=a.sh.visible=false;a.gone=true;if(!stays)leave(a,cam,puff)},
-  tick(d){plates(d);for(let i=live.length;i--;){const p=live[i];if(p.ghost&&p.f(d)){scene.remove(p.o);p.o.material.dispose();live.splice(i,1)}}},
+  tick(d){plates(d);staffTick(d);for(let i=live.length;i--;){const p=live[i];if(p.ghost&&p.f(d)){scene.remove(p.o);p.o.material.dispose();live.splice(i,1)}}},
   clear(){for(const p of live.splice(0)){scene.remove(p.o);p.o.material.dispose();if(!p.ghost)p.g.dispose();if(p.sh){scene.remove(p.sh);p.sh.geometry.dispose();p.sh.material.dispose()}}},get count(){return live.length},get list(){return live}}}

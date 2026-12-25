@@ -94,7 +94,7 @@ def rfetch():
     out=up(RS,op=(12,),opR=(2,),fo=(-.1,),hw=(.5,),r=(-.10,-.40,1.24),rb=(.55,-.15,.85),hR=(0,-1,.2),pR=(-.8,.4,-.7),l=(.17,-.40,1.02),hd=(12,0,-4),ch=(2,0,2)); return spline([(0,RS),(12,lid),(16,lid),(27,lift),(35,open_),(46,dn),(52,f1),(59,f2),(65,got),(69,got),(84,out),(100,out)],100,False)
 def rbow():
     b=up(RS,hr=(16,0,0),sp=(12,0,0),ch=(12,0,0),hd=(18,0,0),hp=(0,.07,-.03),r=(.02,-.30,1.16),rb=(.4,0,1),l=(.36,-.02,1.02),lb=(-.1,-1,.1)); return spline([(0,RS),(14,b),(34,up(b,hr=(18,0,0))),(52,RS)],52,False)
-KINGC={'Idle':ridle,'Talk':rtalk,'Walk':rwalk,'Run':rrun,'Startle':rstart,'Cower':rcower,'Give':rgive,'Fetch':rfetch,'Bow':rbow}; KING_L=('Idle','Walk','Run','Cower')
+KINGC={'Idle':ridle,'Talk':rtalk,'Walk':rwalk,'Run':rrun,'Startle':rstart,'Cower':rcower,'Give':rgive,'Fetch':rfetch,'Bow':rbow,**__import__('chase_moves').king(RS)}; KING_L=('Hold','Idle','Walk','Run','Cower')
 # ---------------------------------------------------------------- Sable with her staff
 H_=dict(hold=(1,),two=(0,),st=(0,),gs=(0,))
 MB=dict(H_,hp=(0,.02,-.055),hr=(2,0,-30),sp=(2,0,4),ch=(3,0,8),hd=(-5,0,18),fL=(.10,-.17,.10,-4,0),fR=(-.12,.18,.10,-50,0),g=(-.23,-.27,1.10),b=(.10,-.20,1),pR=(-.8,.5,-.5),l=(.20,-.38,1.20),lb=(-.5,-.2,.9),pL=(.8,.3,-.7),op=(26,),hL=(-.1,-.9,.45),hw=(.45,),ftw=(.4,))

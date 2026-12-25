@@ -1,7 +1,7 @@
 // What can be bought, carried, found and learned. Weapon k multiplies the damage of every hit; g is the price in gold.
-export const GEAR={hero:[{n:'Fork sword',k:1,t:'Two blades, one handle'},{n:'Tempered fork',k:1.15,g:240,t:'15% more damage'},{n:'Silver tines',k:1.3,g:560,t:'30% more damage'},{n:"King's sword",k:1.08,secret:true,t:'8% more damage. Half the time, you jump in front of a friend and block the hit'}],
+export const GEAR={hero:[{n:'Fork sword',k:1,t:'Two blades, one handle'},{n:'Tempered fork',k:1.15,g:240,t:'15% more damage'},{n:'Silver tines',k:1.3,g:560,t:'30% more damage'},{n:"King's sword",k:1.08,secret:true,t:'8% more damage. Half the time, you jump in front of a friend. Time the block or take the hit'}],
  dax:[{n:'Old hand wraps',k:1,t:'Mostly tape'},{n:'Studded wraps',k:1.15,g:200,t:'15% more damage'},{n:'Iron knuckles',k:1.3,g:480,t:'30% more damage'},{n:'Sunsteel gloves',k:1.5,g:760,sun:true,t:'50% more damage. Heavier than they look'}],
- sable:[{n:'Wooden staff',k:1,t:'A branch with a drop of blue glass in it'},{n:'Eclipse staff',k:1.4,secret:true,t:'40% more damage. Whoever holds it can cast Umbra'}]};
+ sable:[{n:'Wooden staff',k:1,t:'A branch with a drop of blue glass in it'},{n:'Shadow Staff',k:1.4,secret:true,t:'40% more damage. Whoever holds it can cast Umbra'}]};
 // armor, from the shop in Sunwell. d: how much of a hit gets through. F.arms: what they own, F.arm: what they wear
 export const ARMOR={hero:[{n:'Coat',d:1},{n:'Scale vest',d:.88,g:180,t:'Takes 12% off every hit'},{n:'Sunplate',d:.76,g:460,t:'Takes 24% off every hit'}],
  dax:[{n:'Shirt',d:1},{n:'Padded jacket',d:.90,g:150,t:'Takes 10% off every hit'},{n:'Hardwood guard',d:.78,g:420,t:'Takes 22% off every hit'}],
@@ -22,13 +22,14 @@ export const SKILLS=[
 // two people, two full turn bars, one skill. mps: what each of the two pays
 export const DUALS=[
  {n:'Thunder Fist',pair:['hero','dax'],t:'dual',mps:[8,6],mp:14,pow:36,el:'volt',to:'foe',tip:'Lightning goes into his fist, then he leaps at one enemy with a huge electric punch. Hit the ring or it misses'},
+ {n:'Geyser Kick',pair:['dax','sable'],t:'dual',mps:[7,8],mp:15,pow:34,el:'water',to:'foe',tip:'She shoots him up on a jet of water and he comes down feet first. Hit the ring or it misses. The splash hits everyone else'},
  {n:'Healing Light',pair:['hero','sable'],t:'dual',mps:[9,9],mp:18,heal:58,to:'party',tip:'A prayer for two that heals the whole team'},
  {n:'Thunderstorm',pair:['hero','sable'],t:'dual',mps:[9,8],mp:17,pow:48,el:'volt',to:'foe',tip:'Water and lightning at the same time. One enemy takes extra damage, and sparks jump to all the others'}];
 export const EMBER={n:'Ember',t:'magic',mp:8,pow:36,el:'fire',to:'foe',tip:'Fire. Ghosts and wolves both hate it'};
 // Radiance: from the one light scroll in Sunwell. Undead: ghosts, ghost knights, the giant and the sorcerer
 export const LIGHT={n:'Radiance',t:'magic',mp:11,pow:34,el:'light',to:'foe',tip:'Light. Hits the undead almost twice as hard'},SCROLL=600;
 // Umbra: only while Zaria holds the staff of the sorcerer in the tower
-export const UMBRA={n:'Umbra',who:'sable',t:'magic',mp:16,pow:64,el:'shadow',to:'foe',from:'From the Eclipse staff',tip:'Heavy shadow damage to one enemy, and it hits softer for 3 turns'};
+export const UMBRA={n:'Umbra',who:'sable',t:'magic',mp:16,pow:64,el:'shadow',to:'foe',from:'From the Shadow Staff',tip:'Heavy shadow damage to one enemy, and it hits softer for 3 turns'};
 // Lifesteal: from the crystal on the mountain, only while he and Max are alone up there (F.steal = his level when he learned it). It gets 2 MP dearer with every level after that
 export const stealOf=F=>({n:'Lifesteal',who:'hero',t:'special',el:'blood',mp:30+2*Math.max(0,level(xpOf(F,'hero'))-F.steal),to:'foe',from:'From the crystal',tip:'Five cuts with tricky timing. Hit all five and you get all the damage back as HP. Costs 2 MP more each time you level up'});
 export const skills=(F,k,t)=>[...SKILLS.filter(s=>s.who===k&&(!t||s.t===t)&&s.lv<=level(xpOf(F,k))),...(F?.fire===k&&t!=='special'?[EMBER]:[]),...(F?.light===k&&t!=='special'?[LIGHT]:[]),...(k==='sable'&&t!=='special'&&GEAR.sable[F?.gear?.sable]?.secret?[UMBRA]:[]),...(F?.steal&&k==='hero'&&t!=='magic'?[stealOf(F)]:[])];
