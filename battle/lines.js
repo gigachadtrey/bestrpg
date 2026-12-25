@@ -214,7 +214,7 @@ export const LINES={
  gone4:[['Dax',"Kingy? Where is he?"],['Sable',"We left him alone with that thing for too long."],['Hero',"We should have beaten it when we had the chance."]],
  royal:{see:[['King',"It's you! Wait! Wait right there!"]],
   ask:[['King',"I came out for some fresh air. And some bread. Mostly the bread."],['Dax',"You're the king. Why are you eating breakfast on a box?"],['King',"The dining room is full of knights. And I've been thinking. I don't want to sleep in there anymore."],['King',"I have a village, you know. I haven't been there in years. They must miss me terribly."]],
-  pay:[['King',"Would you walk me to the village? I'll give you 3000 gold if you do."]],
+  pay:[['King',"Would you walk me to the village? Fernwick, west of here. I'll give you 3000 gold if you do."]],
   yes:[['King',"Wonderful! I'll stay right behind you. I'm very good at that."],['Dax',"Three thousand gold for a walk? Best job ever."]],
   no:[['King',"No hurry. I still have half a loaf."]],
   blade:[['King',"Oh, and this is yours. I promised my sword to whoever beat my captain. It's very heavy. I dragged it down the stairs."]],

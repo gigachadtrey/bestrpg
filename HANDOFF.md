@@ -49,3 +49,4 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - `dawn()`: every bed must call it. `F.kday` = the king moves to the castle entrance. `battle/royal.js`: `F.esc` 1 walking along, 2 living in the village. 3000 gold.
 - Quest: nothing about the desert key before the lever is pulled (`F.sdoor`). `been()` = the party knows Sunwell already.
 - The king is solid (world.js `walk`), except while he walks with them.
+- Fernwick (home village) stands on the world map (`battle/hamlet.js`, west of the forest road). Walk in: town west street. Out: town x < -30.6 near z 16.

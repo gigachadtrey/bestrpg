@@ -1,7 +1,7 @@
 // Things people handle in scenes: the king's crate with a lid that opens, and a scroll of parchment
 import * as T from 'three';
 const L=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),V=(x,y,z)=>new T.Vector3(x,y,z);let TX={};
-const tex=n=>TX[n]??=(()=>{const t=new T.TextureLoader().load(`tex/${n}.jpg`);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t})();
+export const tex=n=>TX[n]??=(()=>{const t=new T.TextureLoader().load(`tex/${n}.jpg`);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t})();
 const add=(g,ge,m,x=0,y=0,z=0)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);g.add(o);return o};
 // a board with its own piece of the wood picture, the grain along its long side
 function board(w,h,d,k){const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal,long=w>=h&&w>=d?0:h>=d?1:2;for(let i=0;i<u.count;i++){const c=[p.getX(i),p.getY(i),p.getZ(i)],N=[Math.abs(n.getX(i)),Math.abs(n.getY(i)),Math.abs(n.getZ(i))],ax=N.indexOf(Math.max(...N)),b=[0,1,2].filter(q=>q!==long&&q!==ax)[0]??(long+1)%3;u.setXY(i,c[b]*1.1+k*.37,c[long]*1.1+k*.61)}return g}
