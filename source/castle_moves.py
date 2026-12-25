@@ -61,7 +61,34 @@ def kdie():
     """the light goes out of him: sword down, both knees, then he folds forward"""
     s=up(KS,hp=(-.02,.12,-.08),hr=(-8,3,-30),ch=(-14,6,0),hd=(-24,8,6),l=(.44,-.24,1.30),g=(-.46,-.10,1.0)); k=up(KS,hp=(0,.10,-.50),hr=(8,0,-10),sp=(8,0,2),ch=(10,0,2),hd=(20,0,6),fL=(.16,-.16,.12,6,4),fR=(-.15,.44,.20,-10,62),g=(-.30,-.40,.36),b=(-.10,-.90,-.30),l=(.24,-.18,.62))
     f=up(k,hp=(0,-.02,-.66),hr=(52,4,-6),sp=(16,2,0),ch=(16,4,0),hd=(26,8,0),fL=(.16,.40,.16,6,64),fR=(-.15,.50,.16,-10,66),l=(.26,-.74,.12),lb=(-.9,-.2,.1),g=(-.34,-.80,.14),b=(-.30,-.95,-.02)); return spline([(0,KS),(6,s),(18,k),(26,up(k,hp=(0,.09,-.52))),(40,f),(46,up(f,hp=(0,-.02,-.64))),(60,f)],60,False)
-KNIGHT={'Idle':kidle,'Walk':kwalk,'Run':krun,'Raise':raise_,'RaiseWalk':raisewalk,'Slash':kslash,'Sweep':ksweep,'Hurt':khurt,'Dodge':kdodge,'Die':kdie}; KNIGHT_L=('Idle','Walk','Run','RaiseWalk')
+# ---------------------------------------------------------------- the hollow giant's own two: the low swing it stops for, and the one it does in the middle of a run
+def lowsweep():
+    """right down into the knees, the blade far back along the floor, a breath, then one flat mowing cut at shin height (it goes through the middle on frame 34). The weight carries it round, and it has to brace itself on the sword before it stands again"""
+    lo=up(KS,hp=(-.02,.06,-.24),hr=(14,0,-50),sp=(8,0,-6),ch=(10,0,-6),hd=(-14,0,54),g=(-.30,-.16,.84),b=(-.42,.70,.20),fL=(.21,-.34,.10,4,0))
+    w=up(KS,hp=(-.07,.11,-.37),hr=(24,0,-78),sp=(12,0,-14),ch=(14,0,-20),hd=(-26,0,92),g=(-.42,.10,.58),b=(-.52,.85,-.10),pR=(-.9,.5,.1),pL=(.5,-.5,-.6),fL=(.23,-.42,.10,6,0),fR=(-.25,.38,.12,-70,8))
+    t=up(w,hp=(-.03,-.02,-.38),hr=(24,0,-42),sp=(12,0,-6),ch=(14,0,-10),hd=(-26,0,48),g=(-.46,-.36,.50),b=(-.98,-.12,-.08),pR=(-.8,.5,.2),pL=(.3,.2,-.9),fL=(.23,-.54,.11,4,-4))
+    h=up(KS,hp=(.03,-.17,-.40),hr=(26,0,4),sp=(14,0,6),ch=(16,0,10),hd=(-34,0,-12),g=(-.06,-.66,.46),b=(-.34,-.93,-.08),pR=(-.8,-.1,-.4),pL=(.8,.3,-.4),fL=(.23,-.60,.10,2,0),fR=(-.25,.36,.17,-48,38))
+    e=up(h,hp=(.08,-.15,-.38),hr=(23,0,40),sp=(12,0,16),ch=(13,0,28),hd=(-24,0,-60),g=(.32,-.44,.52),b=(.98,.10,-.04),pR=(-.4,.2,-.8),pL=(.9,.5,.2),fL=(.23,-.60,.10,10,0),fR=(-.23,.32,.19,-34,42))
+    o=up(e,hp=(.10,-.11,-.36),hr=(20,0,54),ch=(10,0,34),hd=(-18,0,-72),g=(.42,-.16,.60),b=(.72,.68,.02))
+    c=up(KS,hp=(.03,-.10,-.30),hr=(20,0,14),sp=(10,0,6),ch=(14,0,8),hd=(-16,0,-14),g=(.08,-.50,.72),b=(.30,-.80,-.12),fL=(.22,-.52,.10,4,0),fR=(-.23,.32,.14,-50,20))
+    m=up(KS,hp=(.01,-.02,-.18),hr=(12,0,-18),sp=(6,0,6),ch=(9,0,10),hd=(-10,0,8),g=(-.12,-.38,.96),b=(.0,-.40,.88),fL=(.20,-.40,.10,0,0))
+    return spline([(0,KS),(9,lo),(20,w),(28,up(w,hp=(-.075,.115,-.385),g=(-.43,.12,.57))),(31,t),(34,h),(37,e),(41,o),(52,up(o,hp=(.10,-.11,-.375),ch=(12,0,34))),(64,c),(72,up(c,hp=(.03,-.10,-.31))),(84,m),(96,KS)],96,False)
+def runsweep():
+    """without breaking step: three strides on, the body drops, the blade trails behind it scraping the floor, then comes round flat over the ground (frame 28), and by the next stride it is running on"""
+    R_=krun(); F=len(R_)-1; o=[{k:np.array(v,float) for k,v in q.items()} for q in R_[:-1]*3+R_[:1]]; N=3*F
+    A=dict(hp=(0,0,0),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),hd=(0,0,0),g=(-.235,-.200,1.17),b=(-.17,.58,.80),pR=KS['pR'],pL=KS['pL'])
+    w=dict(hp=(-.03,.03,-.16),hr=(14,0,-34),sp=(10,0,-14),ch=(12,0,-22),hd=(-26,0,66),g=(-.44,.08,.76),b=(-.44,.88,-.16),pR=(-.9,.5,.1),pL=(.5,-.5,-.6))
+    t=up(w,hp=(-.01,-.02,-.19),hr=(16,0,-16),ch=(13,0,-8),hd=(-28,0,28),g=(-.46,-.38,.66),b=(-.97,-.16,-.16),pR=(-.8,.5,.2),pL=(.3,.2,-.9))
+    h=dict(hp=(.02,-.05,-.20),hr=(18,0,6),sp=(13,0,6),ch=(15,0,12),hd=(-34,0,-18),g=(-.04,-.64,.62),b=(-.28,-.94,-.16),pR=(-.8,-.1,-.4),pL=(.8,.3,-.4))
+    e=dict(hp=(.04,-.02,-.16),hr=(14,0,24),sp=(10,0,16),ch=(11,0,28),hd=(-24,0,-52),g=(.32,-.40,.74),b=(.97,.12,.06),pR=(-.4,.2,-.8),pL=(.9,.5,.2))
+    r=dict(hp=(.02,0,-.06),hr=(5,0,8),sp=(4,0,6),ch=(5,0,12),hd=(-8,0,-14),g=(.02,-.44,1.02),b=(.35,-.45,.82),pR=(-.8,.0,-.6),pL=(.7,.1,-.7))
+    u=spline([(0,A),(10,w),(22,up(w,g=(-.45,.10,.74))),(25,t),(28,h),(31,e),(35,up(e,g=(.36,-.30,.80),hd=(-20,0,-44))),(42,r),(49,A),(N,A)],N,False)
+    for q,v in zip(o,u):
+        for k in('hp','hr','sp','ch','hd'): q[k]=q[k]+np.array(v[k],float)
+        for k in('g','b','pR','pL'): q[k]=np.array(v[k],float)
+        q['two']=np.array((1.,)); q['op']=np.array((0.,))
+    return o
+KNIGHT={'Idle':kidle,'Walk':kwalk,'Run':krun,'Raise':raise_,'RaiseWalk':raisewalk,'Slash':kslash,'Sweep':ksweep,'Hurt':khurt,'Dodge':kdodge,'Die':kdie,**({'LowSweep':lowsweep,'RunSweep':runsweep} if K.BIG else {})}; KNIGHT_L=('Idle','Walk','Run','RaiseWalk')
 # ---------------------------------------------------------------- the king
 F=dict(hold=(0,),two=(0,),st=(0,),gs=(0,))
 RS=dict(F,hp=(0,0,-.012),hr=(-2,0,0),sp=(-2,0,0),ch=(-2,0,0),hd=(3,0,0),fL=(.10,-.01,.10,14,0),fR=(-.10,.01,.10,-14,0),l=(.045,-.300,1.060),lb=(-.9,-.1,.25),pL=(1,.35,-.4),r=(-.040,-.315,1.075),rb=(.9,-.1,.25),pR=(-1,.35,-.4),op=(20,),opR=(20,))

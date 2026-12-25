@@ -33,7 +33,7 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - tests/: tp (tap to move), gc (catch scene), kb (knights), pos (distance of foes to walls), op (options).
 
 ## Draft 18 (parent 17)
-- Chase order (`F.chase.n`): 0 gallery, 1 cellar, 2 maze (`battle/laby.js`, `source/laby.py`), 3 roof (lane 2 of `flight.js`), then the hay jump (`flight.leap`) ends it. Lane 3 and `crash()` (front door) are not reached any more.
+- Chase order (`F.chase.n`): 0 gallery, 1 cellar, 2 maze (`source/laby.py`), 3 roof (lane 2 of `flight.js`), then the hay jump (`flight.leap`) ends it. Lane 3 and `crash()` (front door) are not reached any more.
 - The boss scene is mirrored: the giant comes from the east, the party leaves through the great doors in the west (`gal2`, back stairs to the front hall).
 - Maze: 14 forks marked with red flags, dead ends start fight `mazeK` (2 knights, no running), giant close behind at the exit = back attack.
 - `F.chase.gh`: ghosts of knights whose armor came off. They follow in every course and join giant fights (2 at most), never outside.
@@ -59,3 +59,12 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Old computers: index.html picks `old.js` (three r162, WebGL 1, ES2017) when WebGL 2, import maps or newer JavaScript are missing, and `oldcss.js` when `:has`/`translate` are. `?forcegl=1` = no WebGL 2, `?old=1` = old build. After ANY change to battle/*.js: `MODULES=<node_modules with esbuild, three@0.162.0, fflate> node source/old/build.mjs`, THEN `source/offline.py`, then upload.
 - Tested in real Firefox 78 (`tests/firefox78/drive.py`), with and without WebGL 2. Never on a real 2009 iMac.
 - Cloud saves load ahead (`ahead()` in cloud.js: title screen, opening the menu), Refresh button in `cloudNote`.
+- Maze (chase n=2, area `laby`) is now a high-speed run in battle/flight.js (`run.n===4`, `MAZE` = what lies in the way, `grow(id)` adds the chosen piece, `fork()`, `trap()`). battle/laby.js is gone. The pieces and forks (`EDGES`: way, l, r, ok) come from source/laby.py. Red flag = right way, blue = wrong. Dead ends: fight `mazeK`, then back to that fork (`F.chase.e`, `dk`). Piece 5 is a loop back to the same fork.
+- Enemy MP is never shown (target menu had it). Siphon is a guess.
+- Finishers: `doom()` slows the attack clip of whoever did it (`held`), `rest()` does nothing while somebody is `slain`, `letGo_()` ends that.
+- Glacier Lances: three lances orbit over Zaria and launch 0.3 s apart, three rings at once.
+- Hollow giant: own clips `LowSweep` (fight, blade in the middle on frame 34) and `RunSweep` (while running, frame 28), source/castle_moves.py.
+- Chase rooms (`way1`..`way4`): `HALL` / `HALLT` camera list, another view after every move, close shots allowed there. `ways_()`.
+- Voices play in fights only for real dialogue (`world.chatting`), random shouts stay off.
+- Fixed: Geyser Kick and Thunderstorm froze the fight against enemies without a weapon (`topOf`), and two undefined names in Geyser Kick. `oops()` in act(): a broken move no longer stops a fight. Lint for undefined names: eslint `no-undef`.
+- tests/moves.js (every move, MV="who:Move"), tests/maze.js and maze2.js (automatic runner).
