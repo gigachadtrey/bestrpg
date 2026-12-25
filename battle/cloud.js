@@ -1,7 +1,22 @@
 // Cloud saves: the same three files, kept with the player's Websim account by server.js. Every answer comes from there, nothing is guessed on the device.
+import {app,pass} from './offline.js';
 export const cloud={state:'new',user:'',files:{}};
-const ask=async(path,o={})=>{const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('/api/saves'+path,{cache:'no-store',...o,signal:c.signal});if(q.status===401)return{out:true};if(!q.ok)throw Error('cloud '+q.status);return await q.json()}finally{clearTimeout(t)}};
+// the key of a device that was signed in through websim.com. It opens this player's cloud saves, nothing else
+const KEY='fb-key',key=()=>{try{return localStorage.getItem(KEY)??''}catch{return''}},keepKey=k=>{try{k?localStorage.setItem(KEY,k):localStorage.removeItem(KEY)}catch{}};
+const post=async(what,o={})=>{const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('/api/link/'+what,{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-game':'1',...(key()?{'x-game-key':key()}:{})},body:JSON.stringify(o),signal:c.signal});return{status:q.status,...await q.json().catch(()=>({}))}}finally{clearTimeout(t)}};
+const signed=q=>{if(!q.token)return false;keepKey(q.token);cloud.user=q.user??'';cloud.state='new';dispatchEvent(new Event('signed'));return true};
+let first=null;
+export const link={app,get on(){return app&&!!key()},
+ // on websim.com: a code for "Play full screen" to take along
+ async ready(){if(app)return;try{const q=await post('give');pass.give=q.code??''}catch(e){console.warn(String(e))}},
+ // on the game's own page: a code that came along signs this device in, once
+ use(){if(!app||!pass.code)return first??Promise.resolve();const code=pass.code;pass.code='';return first=post('use',{code}).then(signed).catch(e=>console.warn(String(e)))},
+ start:()=>post('start'),approve:code=>post('approve',{code}),async poll(secret){const q=await post('poll',{secret});return signed(q)?'ok':q.wait?'wait':q.status===410?'old':'bad'},
+ async out(){try{await post('out')}catch(e){console.warn(String(e))}keepKey('');cloud.user='';cloud.files={};cloud.state='out'}};
+addEventListener('gave',()=>link.ready());
+const ask=async(path,o={})=>{await first;const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('/api/saves'+path,{cache:'no-store',...o,headers:{...o.headers,...(link.on?{'x-game-key':key()}:{})},signal:c.signal});if(q.status===401){if(link.on)keepKey('');return{out:true}};if(!q.ok)throw Error('cloud '+q.status);return await q.json()}finally{clearTimeout(t)}};
 let going=null;
 export const load=()=>going??=(async()=>{cloud.state='wait';try{const q=await ask('');if(q.out){cloud.state='out';cloud.files={}}else if(q.files){cloud.user=q.user;cloud.files=q.files;cloud.state='ok'}else throw Error('cloud answer')}catch(e){console.warn(String(e));cloud.state='bad'}finally{going=null}})();
 export const send=async(n,o)=>{const data=JSON.stringify(o);try{const q=await ask('/'+n,{method:'PUT',headers:{'content-type':'application/json'},body:data});if(q.out){cloud.state='out';return false}if(!q.ok)return false;cloud.files[n]=data;return true}catch(e){console.warn(String(e));return false}};
-export const note=()=>({wait:'Looking for your cloud saves…',new:'Looking for your cloud saves…',out:'Sign in to Websim to use cloud saves, then open the game on websim.com again.',bad:navigator.onLine?'Cloud saves can’t be reached right now.':'You are offline. Cloud saves need internet.'}[cloud.state]??(cloud.user?`Signed in as ${cloud.user}. You can load these on any device.`:'You can load these on any device.'));
+export const note=()=>({wait:'Looking for your cloud saves…',new:'Looking for your cloud saves…',out:app?'Sign in with Websim to use cloud saves here.':'Sign in to Websim to use cloud saves, then open the game on websim.com again.',bad:navigator.onLine?'Cloud saves can’t be reached right now.':'You are offline. Cloud saves need internet.'}[cloud.state]??(cloud.user?`Signed in as ${cloud.user}. You can load these on any device.`:'You can load these on any device.'));
+link.use();

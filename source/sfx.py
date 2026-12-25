@@ -101,6 +101,7 @@ out('knock',room(lay((wood(215),0,1),(wood(222),.17,.92),(wood(210),.34,1.05)),.
 out('rattle',room(lay(*[(wood(260+rg.uniform(-40,60),rg.uniform(.4,1)),i*.052,1) for i in range(7)],*[(modes((2100,3300),(.02,.015),(1,.6),.08),i*.052+.02,.22) for i in range(7)]),.3,.2),.5)
 # the castle: a step in empty armor, a breath with nobody behind it, a suit of armor coming apart, and water
 _pl=lambda f,s=.5:modes((f,f*1.48,f*2.09,f*2.93,f*4.1),(.16,.11,.08,.05,.03),(1,.7,.55,.4,.25),s)
+for i in range(3): out(f'boot{i}',room(lay((thump(105-6*i,48,.13,.035),0,1.0),(body(.08,1500+260*i,.014),0,.75),(_pl(640+90*i,.45),.004,.30),(_pl(1180-130*i,.4),.038+.007*i,.16),(modes((3100+300*i,4300,5600),(.03,.022,.015),(1,.6,.4),.2),.045+.01*i,.10)),.22,.16,120,6500),.42)
 out('clank',room(lay((_pl(520),0,.7),(_pl(710),.055,.55),(body(.10,1800,.022),0,1),(body(.08,2600,.016),.055,.7),(thump(120,60,.12,.03),0,.7)),.5,.35),.62)
 _t=t_(1.9); _e=np.minimum(1,_t/.45)**1.5*np.exp(-np.maximum(0,_t-.6)/.42); _v=sum(np.sin(2*np.pi*np.cumsum(f*(1+.022*np.sin(2*np.pi*5.1*_t+i))*np.interp(_t,[0,.5,1.9],[.82,1.06,.70]))/SR+i)/(1+i*.6) for i,f in enumerate((196,207.6,293.7,415.3,622)))
 out('ghost',room((_v*.32+sweep(noise(1.9),np.interp(_t,[0,.5,1.9],[500,1700,380]),5)*1.5)*_e,1.1,.55,160,6500),.72)

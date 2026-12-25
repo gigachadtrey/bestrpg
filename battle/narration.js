@@ -1,5 +1,8 @@
 // What the narrator reads out loud: every line with no speaker. source/voices.py records them. Item counts in brackets are left out
 export const NARRATION=[
+ "A Sunpetal, drying on the mantelpiece. Mom says one of these can wake anybody up. You've slept through three.",
+ "Something is glowing in the bottom of the cart. A Sunpetal! The wolves must not like flowers.",
+ "A Sunpetal, pushing up between the stones. It's the only warm thing in this whole castle.",
  "It's locked. The keyhole is as big as your thumb.",
  "Stairs, going down and down into blue light. The air hums.",
  "A giant stone fork with a crystal between its arms. It looks just like the one in the fountain at home.",
@@ -24,7 +27,7 @@ export const NARRATION=[
  "Behind the good plates, there is a bottle of Ether.",
  "A few gold coins fall out from between the pages.",
  "Somebody dropped a Tonic by the bridge.",
- "A pouch of Salts, half hidden beside the inn.",
+ "A Sunpetal, growing all alone beside the inn. It's warm.",
  "A Tonic that rolled under the tables. Nobody seems to be missing it.",
  "A coin purse, lying in the grass behind the boiler.",
  "Under the empty sacks, somebody has forgotten their coins.",
@@ -36,7 +39,7 @@ export const NARRATION=[
  "A heavy iron key, with a little crown on the handle.",
  "Two Tonics, behind the empty armor.",
  "A bottle of Ether, between two books about bottles.",
- "A pouch of Salts. Not the kind you put on dinner.",
+ "A Sunpetal, in the middle of the table. Somebody thought it was a decoration.",
  "The offering box. You promise yourself to bring it back.",
  "Two Tonics, still in their straw.",
  "Two bottles of Ether, under a guard’s pillow.",

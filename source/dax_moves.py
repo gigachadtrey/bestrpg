@@ -140,5 +140,33 @@ def cast():
     """draws both fists to his hip, then throws the open palms forward: the spell leaves on frame 24"""
     w=up(DS,hp=(-.01,.10,-.20),hr=(6,0,-64),sp=(2,0,-10),ch=(3,0,-16),hd=(-8,0,82),l=(-.18,-.12,1.06),r=(-.26,.02,1.04),lb=(0,-.3,.9),rb=(0,-.3,.9),pR=(-1,.4,-.3),tail=(6,10)); h=up(DS,hp=(.02,-.18,-.18),hr=(12,0,-14),sp=(6,0,2),ch=(6,0,4),hd=(-16,0,6),l=(.07,-.82,1.18),r=(-.07,-.82,1.18),lb=(-.8,0,.5),rb=(.8,0,.5),hL=(0,-.4,.9),hR=(0,-.4,.9),hw=(.8,),fo=(.9,),op=(10,),opR=(10,),fL=(.12,-.40,.10,-6,0),fR=(-.16,.24,.14,-36,30),tail=(24,-8))
     return spline([(0,DS),(12,w),(20,up(w,hp=(-.01,.11,-.215))),(24,h),(38,up(h,hp=(.02,-.17,-.19))),(54,DS)],54,False)
-CLIPS={'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
-LOOPS=('Ready','Stand','Walk','Idle','Run','Guard','Weak')
+def voltfist():
+    """the dual attack with Owen: sinks low with the charged fist behind him, leaps, and drives it down through the target. Contact on frame 22"""
+    cr=up(DS,hp=(-.01,.10,-.31),hr=(20,0,-66),sp=(8,0,-10),ch=(8,0,-14),hd=(-26,0,82),l=(.10,-.46,1.10),r=(-.36,.40,.86),rb=(.3,.6,.7),fL=(.14,-.32,.10,-6,0),fR=(-.18,.34,.14,-44,34),tail=(-14,0))
+    go=up(DS,hp=(0,-.04,.20),hr=(-2,0,-52),sp=(-6,0,-8),ch=(-6,0,-12),hd=(0,0,62),l=(.14,-.56,1.62),r=(-.40,.34,1.62),rb=(.1,.7,.6),fL=(.10,-.24,.46,0,44),fR=(-.12,.30,.40,-20,66),tail=(-34,0))
+    top=up(go,hp=(0,-.08,.52),hr=(-10,0,-62),sp=(-10,0,-12),ch=(-10,0,-16),hd=(14,0,80),l=(.12,-.60,1.86),r=(-.44,.36,2.06),fL=(.11,-.34,.96,0,40),fR=(-.13,.34,.78,-10,84),tail=(10,20))
+    hit=up(DS,hp=(.03,-.30,-.20),hr=(26,0,26),sp=(12,0,14),ch=(12,0,20),hd=(-30,0,-50),r=(-.02,-1.00,.98),rb=(1,.1,.5),pR=(-.8,.1,-.6),l=(.40,.10,1.16),lb=(.2,-.4,.8),fL=(.14,-.52,.10,-4,0),fR=(-.18,.34,.15,-20,52),tail=(44,16))
+    dn=up(hit,hp=(.03,-.32,-.27),r=(-.02,-1.00,.88),tail=(18,10))
+    q=spline([(0,DS),(6,cr),(9,up(cr,hp=(-.01,.10,-.33))),(13,go),(18,top),(22,hit),(25,dn),(36,up(dn,hp=(.03,-.31,-.25),tail=(4,0))),(43,up(DS,hp=(.01,-.10,-.15),fL=(.12,-.34,.10,-6,0),r=(-.16,-.40,1.18),tail=(-8,0))),(52,DS)],52,False)
+    return q
+def sneak():
+    from animate import low
+    o=low(gait(36,.25,.12,False,True),.29,24)
+    for i,q in enumerate(o): q.update({k:np.array(v,float) for k,v in dict(hold=(0,),st=(0,),gs=(0,),fo=(-.2,)).items()}); q['tail']=np.array((-14+4*sin(4*pi*i/36),5*cos(2*pi*i/36)))
+    return o
+def duck():
+    from animate import crouch
+    return crouch(dict(F,hp=(.01,0,-.016),sp=(0,0,0),ch=(0,0,0),r=(-.31,-.05,.90),rb=(.15,-1,.12),pR=(-.6,1,-.3),l=(.31,-.05,.90),lb=(-.15,-1,.12),pL=(.6,1,-.3),tail=(-10,0)),.33,26)
+def snapSword():
+    """takes a sword off its two pegs, turns it over in front of him, raps the blade with his knuckles. The blade breaks off. He looks at the floor, at the hilt, round the room, and hangs the hilt back up.
+    The rack is .58 in front of him, the grip at (-.08, 1.53 high). The game reads it: grip closed at frame 20, off the pegs at 30, on show from 58 to 76, raps at 92 and 102 (it breaks), hilt back on the pegs at 196."""
+    s=up(stand()[0],fo=(.12,),opR=(0,),op=(0,)); W=dict(fL=(.12,-.06,.10,8,0),fR=(-.13,.06,.10,-10,0),hp=(0,-.03,-.02),hw=(1,),opR=(-6,))
+    P=lambda r,**k:up(s,**{**W,'r':r,**k}); dn=dict(rb=(0,0,-1),hR=(.25,-1,0),pR=(-1,.1,.15))
+    near=P((-.09,-.40,1.55),**dn,fo=(.45,),ch=(3,0,8),hd=(0,0,-4)); on=P((-.08,-.545,1.53),**dn,fo=(-.28,),hp=(0,-.07,-.02),ch=(6,0,10),hd=(-2,0,-4)); lift=P((-.09,-.51,1.63),**dn,fo=(-.28,),hp=(0,-.05,-.01),ch=(2,0,8),hd=(-8,0,-4))
+    H=dict(fo=(-.28,),hR=(.0,-.75,.65),pR=(-.9,.35,-.6)); back=P((-.19,-.42,1.42),**{**H,'rb':(.55,-.45,-.55)},ch=(1,0,2),hd=(4,0,4)); show=P((-.25,-.36,1.17),**{**H,'rb':(.86,-.30,.34)},ch=(1,0,-4),hd=(7,0,12)); turn=up(show,r=(-.24,-.37,1.19),rb=(.78,-.30,.50),hd=(3,0,16),ch=(0,0,-2)); 
+    L=dict(lb=(-.3,-.35,.9),pL=(.9,.3,-.5),hL=(-.75,-.6,.35)); wait=up(turn,**L,l=(.18,-.30,1.20),hd=(5,0,14)); rap=up(wait,l=(.125,-.385,1.285),hd=(6,0,13)); off_=up(wait,l=(.17,-.32,1.22))
+    oh=up(turn,r=(-.27,-.33,1.22),rb=(.72,-.35,.58),l=(.30,-.20,1.16),lb=(-.4,-.7,.6),hp=(0,.05,-.04),fR=(-.14,.16,.10,-14,0),hr=(-2,0,0),ch=(-3,0,0),hd=(-3,0,10)); floor=up(oh,hd=(27,0,14),ch=(5,0,4),hp=(0,.03,-.03)); hilt=up(floor,r=(-.12,-.34,1.32),rb=(.45,-.25,.86),l=(.24,-.06,.95),lb=(-.12,-1,.1),hd=(11,0,-2),ch=(2,0,2))
+    lk=up(hilt,hd=(0,0,44),ch=(0,0,6)); rk=up(hilt,hd=(0,0,-40),ch=(0,0,-4))
+    return spline([(0,s),(12,near),(20,on),(23,on),(32,lift),(44,back),(58,show),(68,turn),(76,turn),(86,wait),(92,rap),(96,off_),(102,rap),(107,oh),(114,oh),(122,floor),(134,floor),(143,hilt),(152,hilt),(158,lk),(165,lk),(172,rk),(178,rk),(188,up(lift,hd=(0,0,-6))),(196,on),(200,on),(207,near),(222,s)],222,False)
+CLIPS={'SnapSword':snapSword,'Drink':lambda:__import__('animate').drink(stand()[0]),'Sneak':sneak,'Crouch':duck,'VoltFist':voltfist,'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
+LOOPS=('Sneak','Crouch','Ready','Stand','Walk','Idle','Run','Guard','Weak')

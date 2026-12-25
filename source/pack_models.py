@@ -16,5 +16,5 @@ def webp(b):
     for v,p in zip(V,parts): out+=b'\0'*(-len(out)%4);v['byteOffset']=len(out);v['byteLength']=len(p);out+=p
     out+=b'\0'*(-len(out)%4);j['buffers']=[{'byteLength':len(out)}];s=json.dumps(j,separators=(',',':')).encode();s+=b' '*(-len(s)%4);return struct.pack('<4sII',b'glTF',2,28+len(s)+len(out))+struct.pack('<I4s',len(s),b'JSON')+s+struct.pack('<I4s',len(out),b'BIN\0')+out
 import necks      # everyone's neck gets its proper length here; raw/models keeps the bodies as they were sculpted
-for f in sorted([R+'/raw/models/%s.glb'%m for m in sys.argv[1:]]): b=open(f,'rb').read();k=os.path.basename(f)[:-4];b=necks.shorten(b,necks.DOWN[k]) if k in necks.DOWN else b;b=necks.even_hem(b) if k=='hero' else b;put(R+'/battle/models/'+os.path.basename(f)+'z',z(webp(b)),len(b))
+for f in sorted([R+'/raw/models/%s.glb'%m for m in sys.argv[1:]]): b=open(f,'rb').read();k=os.path.basename(f)[:-4];b=necks.shorten(b,necks.DOWN[k]) if k in necks.DOWN else b;b=necks.even_hem(b) if k=='hero' else b;b=necks.shrug(b,necks.LIFT[k]) if k in necks.LIFT else b;put(R+'/battle/models/'+os.path.basename(f)+'z',z(webp(b)),len(b))
 print('total %.1f MB -> %.1f MB'%(tot[0]/1e6,tot[1]/1e6))

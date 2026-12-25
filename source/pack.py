@@ -19,5 +19,5 @@ for f in sorted(glob.glob(R+'/raw/world/*.json')+glob.glob(R+'/raw/world/*.jpg')
     b=open(f,'rb').read();q=R+'/battle/world/'+os.path.basename(f);old=open(q,'rb').read() if os.path.exists(q) else b'';old==b or print('CHANGED',os.path.basename(f));old==b or open(q,'wb').write(b)
 for f in sorted(glob.glob(R+'/raw/world/*.bin')): b=open(f,'rb').read();put(R+'/battle/world/'+os.path.basename(f)+'z',z(b),len(b))
 import necks      # everyone's neck gets its proper length here; raw/models keeps the bodies as they were sculpted
-for f in sorted(glob.glob(R+'/raw/models/*.glb')): b=open(f,'rb').read();k=os.path.basename(f)[:-4];b=necks.shorten(b,necks.DOWN[k]) if k in necks.DOWN else b;b=necks.even_hem(b) if k=='hero' else b;put(R+'/battle/models/'+os.path.basename(f)+'z',z(webp(b)),len(b))
+for f in sorted(glob.glob(R+'/raw/models/*.glb')): b=open(f,'rb').read();k=os.path.basename(f)[:-4];b=necks.shorten(b,necks.DOWN[k]) if k in necks.DOWN else b;b=necks.even_hem(b) if k=='hero' else b;b=necks.shrug(b,necks.LIFT[k]) if k in necks.LIFT else b;put(R+'/battle/models/'+os.path.basename(f)+'z',z(webp(b)),len(b))
 print('total %.1f MB -> %.1f MB'%(tot[0]/1e6,tot[1]/1e6))

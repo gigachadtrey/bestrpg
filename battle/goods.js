@@ -6,7 +6,7 @@ export const GEAR={hero:[{n:'Fork sword',k:1,t:'Two blades, one handle'},{n:'Tem
 export const ARMOR={hero:[{n:'Coat',d:1},{n:'Scale vest',d:.88,g:180,t:'Takes 12% off every hit'},{n:'Sunplate',d:.76,g:460,t:'Takes 24% off every hit'}],
  dax:[{n:'Shirt',d:1},{n:'Padded jacket',d:.90,g:150,t:'Takes 10% off every hit'},{n:'Hardwood guard',d:.78,g:420,t:'Takes 22% off every hit'}],
  sable:[{n:'Robe',d:1},{n:'Silk lining',d:.90,g:160,t:'Takes 10% off every hit'},{n:'Moonthread robe',d:.77,g:500,t:'Takes 23% off every hit'}]};
-export const ITEMS={Tonic:'Restores 55 HP',Ether:'Restores 24 MP',Salts:'Wakes a fallen friend with 40% HP',"Mom's stew":'Restores all HP and MP of one person',"Mom's bread":'Restores 40 HP and 10 MP'},EFFECT={Tonic:[55,0],Ether:[0,24],"Mom's stew":[9999,999],"Mom's bread":[40,10]},FOOD=["Mom's stew","Mom's bread"],PRICE={Tonic:40,Ether:80,Salts:100};
+export const ITEMS={Tonic:'Restores 55 HP',Ether:'Restores 24 MP',Sunpetal:'Wakes a knocked-out friend with 50% HP',"Mom's stew":'Restores all HP and MP of one person',"Mom's bread":'Restores 40 HP and 10 MP'},EFFECT={Tonic:[55,0],Ether:[0,24],"Mom's stew":[9999,999],"Mom's bread":[40,10]},FOOD=["Mom's stew","Mom's bread"],PRICE={Tonic:40,Ether:80,Sunpetal:100};
 // ---- levels. Everybody has their own XP (F.xps); F.xp only counts what was won in total. level l becomes l+1 at 30*l*(l+1): 60, 180, 360, 600, 900, 1260...
 export const need=l=>l<1?0:30*l*(l+1),level=x=>{let l=1;while(l<20&&(x??0)>=need(l))l++;return l};
 // Zaria's XP starts with her first fight together: until then she is a little behind him
@@ -16,14 +16,19 @@ export const stats=(k,x)=>{const n=level(x)-1,[h,m,a]=BASE[k];return{hp:Math.rou
 export const maxOf=(F,k)=>{const s=stats(k,xpOf(F,k));return[s.hp,s.mp]};
 // ---- skills. t: special or magic, lv: the level that teaches it. to: one enemy, all enemies, a friend, or yourself
 export const SKILLS=[
- {n:'X-Slash',who:'hero',t:'special',lv:1,mp:8,to:'foe',tip:'Two crossing cuts, a ring on each'},{n:'Volt',who:'hero',t:'magic',lv:1,mp:9,pow:20,el:'volt',to:'foe',tip:"Lightning. Knocks the target's turn back"},{n:'Mend',who:'hero',t:'magic',lv:4,mp:10,heal:50,to:'ally',tip:'Restores HP'},{n:'Rime',who:'hero',t:'magic',lv:7,mp:6,pow:16,el:'ice',to:'foe',tip:'Ice. Slows the target'},{n:'Tine Breaker',who:'hero',t:'special',lv:5,mp:11,to:'foe',tip:'One heavy cut that weakens the target\'s attacks'},
+ {n:'X-Slash',who:'hero',t:'special',lv:1,mp:8,to:'foe',tip:'Two crossing cuts, a ring on each'},{n:'Volt',who:'hero',t:'magic',lv:1,mp:9,pow:30,el:'volt',to:'foe',tip:"Lightning. Knocks the target's turn back"},{n:'Mend',who:'hero',t:'magic',lv:4,mp:10,heal:50,to:'ally',tip:'Restores HP'},{n:'Rime',who:'hero',t:'magic',lv:7,mp:6,pow:25,el:'ice',to:'foe',tip:'Ice. Slows the target'},{n:'Tine Breaker',who:'hero',t:'special',lv:5,mp:11,to:'foe',tip:'One heavy cut that weakens the target\'s attacks'},
  {n:'Counter',who:'dax',t:'special',lv:1,mp:4,to:'self',tip:'If an enemy goes for him next, hit the ring to dodge, then two more to hit back'},{n:'Comet Kick',who:'dax',t:'special',lv:2,mp:7,to:'foe',tip:'A spinning leap into one enemy'},{n:'Low Sweep',who:'dax',t:'special',lv:4,mp:9,to:'all',tip:'Trips every enemy and sets their turns back'},{n:'Second Wind',who:'dax',t:'special',lv:7,mp:8,heal:45,to:'self',tip:'Shakes it off and gets some HP back'},
- {n:'Siphon',who:'sable',t:'special',lv:1,mp:0,to:'foe',tip:'A jab with the staff that pulls out MP'},{n:'Tide',who:'sable',t:'magic',lv:1,mp:7,pow:19,el:'water',to:'foe',tip:'Water. A soaked target takes more from Volt'},{n:'Soothe',who:'sable',t:'magic',lv:1,mp:9,heal:46,to:'ally',tip:'Restores HP'},{n:'Downpour',who:'sable',t:'magic',lv:6,mp:15,pow:15,el:'water',to:'all',tip:'Water on every enemy at once'}];
-export const EMBER={n:'Ember',t:'magic',mp:8,pow:24,el:'fire',to:'foe',tip:'Fire. Ghosts and wolves both hate it'};
+ {n:'Siphon',who:'sable',t:'special',lv:1,mp:0,to:'foe',tip:'A jab with the staff that pulls out MP'},{n:'Tide',who:'sable',t:'magic',lv:1,mp:7,pow:29,el:'water',to:'foe',tip:'A dense ball of water. A soaked target takes more from Volt'},{n:'Soothe',who:'sable',t:'magic',lv:1,mp:9,heal:46,to:'ally',tip:'Restores HP'},{n:'Downpour',who:'sable',t:'magic',lv:6,mp:15,pow:23,el:'water',to:'all',tip:'Water on every enemy at once'}];
+// two people, two full turn bars, one skill. mps: what each of the two pays
+export const DUALS=[
+ {n:'Thunder Fist',pair:['hero','dax'],t:'dual',mps:[8,6],mp:14,pow:36,el:'volt',to:'foe',tip:'Lightning goes into his fist, then he leaps at one enemy with a huge electric punch. Hit the ring or it misses'},
+ {n:'Healing Light',pair:['hero','sable'],t:'dual',mps:[9,9],mp:18,heal:58,to:'party',tip:'A prayer for two that heals the whole team'},
+ {n:'Thunderstorm',pair:['hero','sable'],t:'dual',mps:[9,8],mp:17,pow:48,el:'volt',to:'foe',tip:'Water and lightning at the same time. One enemy takes extra damage, and sparks jump to all the others'}];
+export const EMBER={n:'Ember',t:'magic',mp:8,pow:36,el:'fire',to:'foe',tip:'Fire. Ghosts and wolves both hate it'};
 // Radiance: from the one light scroll in Sunwell. Undead: ghosts, ghost knights, the giant and the sorcerer
-export const LIGHT={n:'Radiance',t:'magic',mp:11,pow:23,el:'light',to:'foe',tip:'Light. Hits the undead almost twice as hard'},SCROLL=600;
+export const LIGHT={n:'Radiance',t:'magic',mp:11,pow:34,el:'light',to:'foe',tip:'Light. Hits the undead almost twice as hard'},SCROLL=600;
 // Umbra: only while Zaria holds the staff of the sorcerer in the tower
-export const UMBRA={n:'Umbra',who:'sable',t:'magic',mp:16,pow:46,el:'shadow',to:'foe',from:'From the Eclipse staff',tip:'Heavy shadow damage to one enemy, and it hits softer for 3 turns'};
+export const UMBRA={n:'Umbra',who:'sable',t:'magic',mp:16,pow:64,el:'shadow',to:'foe',from:'From the Eclipse staff',tip:'Heavy shadow damage to one enemy, and it hits softer for 3 turns'};
 // Lifesteal: from the crystal on the mountain, only while he and Max are alone up there (F.steal = his level when he learned it). It gets 2 MP dearer with every level after that
 export const stealOf=F=>({n:'Lifesteal',who:'hero',t:'special',el:'blood',mp:30+2*Math.max(0,level(xpOf(F,'hero'))-F.steal),to:'foe',from:'From the crystal',tip:'Five cuts with tricky timing. Hit all five and you get all the damage back as HP. Costs 2 MP more each time you level up'});
 export const skills=(F,k,t)=>[...SKILLS.filter(s=>s.who===k&&(!t||s.t===t)&&s.lv<=level(xpOf(F,k))),...(F?.fire===k&&t!=='special'?[EMBER]:[]),...(F?.light===k&&t!=='special'?[LIGHT]:[]),...(k==='sable'&&t!=='special'&&GEAR.sable[F?.gear?.sable]?.secret?[UMBRA]:[]),...(F?.steal&&k==='hero'&&t!=='magic'?[stealOf(F)]:[])];
@@ -43,7 +48,7 @@ export const kindOf=s=>s.el??(s.heal?'heal':s.n==='Siphon'?'drain':s.who==='dax'
 export const learned=(a,b,ids)=>SKILLS.filter(s=>s.lv>a&&s.lv<=b&&ids.includes(s.who));
 // who is really walking with him: Max from the day they set off until they are back in the village, all three after the crystal. While Zaria only shows the way she is a guest
 export const party=F=>!F.geared?['hero']:F.mage==='away'?['hero','dax','sable']:F.back||F.told||F.mage?['hero']:['hero','dax'];
-export const fresh=()=>({bag:{Tonic:1,Ether:0,Salts:0,"Mom's stew":0,"Mom's bread":0},gold:60,xp:0,xps:{hero:0,dax:0},own:{hero:[0],dax:[0],sable:[0]},gear:{hero:0,dax:0,sable:0},arms:{hero:[0],dax:[0],sable:[0]},arm:{hero:0,dax:0,sable:0},hp:{hero:maxOf(null,'hero'),dax:maxOf(null,'dax'),sable:maxOf(null,'sable')},got:{},taught:0});
+export const fresh=()=>({bag:{Tonic:1,Ether:0,Sunpetal:0,"Mom's stew":0,"Mom's bread":0},gold:60,xp:0,xps:{hero:0,dax:0},own:{hero:[0],dax:[0],sable:[0]},gear:{hero:0,dax:0,sable:0},arms:{hero:[0],dax:[0],sable:[0]},arm:{hero:0,dax:0,sable:0},hp:{hero:maxOf(null,'hero'),dax:maxOf(null,'dax'),sable:maxOf(null,'sable')},got:{},taught:0});
 // games saved before there were levels: the XP the wolves would have given
 export function upgrade(F){for(const k in ITEMS)F.bag[k]??=0;F.xp??=[0,60,180,420][F.fights??0]??420;F.arms??={};F.arm??={};F.xps??={hero:F.xp,dax:F.xp,sable:F.xp};for(const k of['hero','dax','sable']){F.own[k]??=[0];F.gear[k]??=0;F.arms[k]??=[0];F.arm[k]??=0;const M=maxOf(F,k);F.hp[k]=F.hp[k]?F.hp[k].map((v,i)=>Math.min(v,M[i])):[...M]}return F}
 // the names of the places, as the menu and the save files show them

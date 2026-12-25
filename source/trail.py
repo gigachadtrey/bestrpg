@@ -23,7 +23,7 @@ for y in(-30,-12,12,38,48,70,84):      # way lanterns
 ys=np.arange(61,86,2.4)        # rope rail along the drop
 pts=[(float(px(y))-float(wd(y))+.15,float(y)) for y in ys]
 for x,y in pts: box((x,y,F0(x,y)+.5),(.11,.11,1.15),'beam'); post(.22,x,y)
-for z in(.95,.6): pipe([q for (a,b),(c,d) in zip(pts,pts[1:]) for q in((a,b,F0(a,b)+z),((a+c)/2,(b+d)/2,(F0(a,b)+F0(c,d))/2+z-.10))],.022,'hay',4)
+for z in(.95,.6): pipe([q for (a,b),(c,d) in zip(pts,pts[1:]) for q in((a,b,F0(a,b)+z),((a+c)/2,(b+d)/2,(F0(a,b)+F0(c,d))/2+z-.10))]+[(*pts[-1],F0(*pts[-1])+z)],.022,'hay',4)
 # broken supply cart at the first clearing
 with at(float(px(23))-4.4,24.6,F0(px(23)-4.4,24.6)+.0,35):
     cart(True); R.random(22); solid(2.5,1.7)

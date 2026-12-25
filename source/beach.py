@@ -12,7 +12,7 @@ def H(X,Y):
     X,Y=np.asarray(X,float),np.asarray(Y,float); d=D(X,Y); n=fbm(X,Y,.12)-.5; m=fbm(X+30,Y,.4)-.5; sea_=np.where(d<0,np.maximum(-4.2,.17*d-.004*d*d),0); land=np.where(d>0,.055*np.minimum(d,14),0)+ss(5,12,d)*(.25+.7*n)+ss(15,42,d)*(6+8*n)
     return sea_+land+m*.12*ss(.6,4,d)
 def ground(X,Y):
-    d=D(X,Y); n=fbm(X,Y,.8)-.5; k=fbm(X,Y,.25)-.5; p=ss(1.0+n*.8,2.0+n*.8,lane(X,Y)); return ss(1.7+n*1.1,.6+n*.9,d)*.95,ss(W-1.6,W+2.2,d+n*3.4+k*3)*np.maximum(p,ss(27,31,d)),0*X
+    d=D(X,Y); n=fbm(X,Y,.8)-.5; k=fbm(X,Y,.25)-.5; p=ss(1.6+n*.8,2.8+n*.8,lane(X,Y)); return ss(1.7+n*1.1,.6+n*.9,d)*.95,ss(W-1.6,W+2.2,d+n*3.4+k*3)*np.maximum(p,ss(27,31,d)),0*X
 F0=lambda x,y:float(H(x,y)); xd=lambda d,y:float(SX(y)+rag(V(y))[0])-d/C_                  # x of the point d metres inland
 def palm(x,y,z,s=1.,lean=None,far=False):
     a=R.uniform(0,2*pi) if lean is None else lean; L=R.uniform(.6,1.9); h=R.uniform(4.4,6.2)
@@ -45,14 +45,14 @@ pl=[]
 for d,y,l,s in((12.4,7.5,-.2,1.05),(13.6,16.6,.1,1.15),(13.0,9.6,-.3,1.0),(12.2,24.,-.1,1.15),(11.6,33.,-.2,1.05),(14.6,8.6,.3,1.2)): x=xd(d,y); palm(x,y,F0(x,y)-.1,s,l); pl.append((x,y))
 for _ in range(16000):
     x,y=R.uniform(-44,46),R.uniform(1,72); d=float(D(V(x),V(y))[0])
-    if d<14.2 or d>44 or any((x-a)**2+(y-b)**2<(1.9+.05*max(0,d-14))**2 for a,b in pl) or(d<30 and lane(x,y)<2.6): continue
+    if d<14.2 or d>44 or any((x-a)**2+(y-b)**2<(1.9+.05*max(0,d-14))**2 for a,b in pl) or(d<30 and lane(x,y)<3.9): continue
     pl.append((x,y)); far_=d>21 or y>34
     if R.random()<.60: palm(x,y,F0(x,y)-.1,R.uniform(.8,1.3),None if R.random()<.5 else R.uniform(-.7,.7),far_)
     else: tree(x,y,F0(x,y)-.1,R.uniform(1.1,1.8),True,(.80,1.05,.72))
     if len(pl)>175: break
 for _ in range(2600):
     x,y=R.uniform(-22,34),R.uniform(1.5,46); d=float(D(V(x),V(y))[0])
-    if 12.8<d<17.5 and lane(x,y)>2.5 and R.random()<.40: bush(x,y,F0(x,y)-.1,R.uniform(.9,1.8),'leaf',(.86,1.15,.66))
+    if 12.8<d<17.5 and lane(x,y)>3.7 and R.random()<.40: bush(x,y,F0(x,y)-.1,R.uniform(.9,1.8),'leaf',(.86,1.15,.66))
 def blades(x,y,z,s,t):
     for _ in range(9):
         a=R.uniform(0,2*pi); o=V(x+cos(a)*.16*s,y+sin(a)*.16*s,z-.05); h=R.uniform(.55,1.)*s; b=V(R.uniform(.12,.42)*s,R.uniform(-.16,.16)*s,0); w=V(-sin(a),cos(a),0)*.028*s; k=tv(t,.18); m=o+b*.30+V(0,0,h*.62); e=o+b+V(0,0,h)
@@ -61,7 +61,7 @@ def blades(x,y,z,s,t):
 n_=0
 for _ in range(9000):
     y=1.6+44*R.random()**1.5; d=R.uniform(7.2,14.5); x=xd(d,y)
-    if x<-24 or R.random()>ss(7.0,12.5,d)*1.0 or float(D0(V(x),V(y))[0])<10.7 or lane(x,y)<1.75: continue
+    if x<-24 or R.random()>ss(7.0,12.5,d)*1.0 or float(D0(V(x),V(y))[0])<10.7 or lane(x,y)<2.7: continue
     n_+=1; (blades if y<17 else tuft)(x,y,F0(x,y),R.uniform(.5,1.15)*(1 if y<17 else .9),(1.22,1.42,.62) if y<17 else (1.05,1.1,.6))
     if n_>620: break
 # --- a ragged line of stones where the sand meets the water
@@ -96,4 +96,4 @@ def far():
     mound(-95,175,150,120,70,3,56,18); mound(95,265,130,60,46,9,48,14); mound(300,250,70,40,34,21); mound(390,150,44,28,18,25); mound(255,400,60,30,26,33)
 SUN=(.42,-.58,.70); far()
 wp=lambda x,y:[round(float(x),2),round(F0(x,y),2),round(-float(y),2)]
-finish('beach',dict(sun=SUN,sun_k=4.4,sun_c=(1,.93,.82),soft=1.2,sky=(.50,.70,1.0),sky_k=.95,exp=2.75,vk=1.75,block=lambda X,Y:(H(X,Y)<-.34)|((D0(X,Y)>10.1)&~((lane(X,Y)<1.35)&(D0(X,Y)<19)))|(Y<1.2)|(Y>22.4),extra=dict(mask=mask(EXT,1024,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],wake=wp(.2,5.2),line=[[y,round(float(SX(y)),2)] for y in range(0,44,4)],w=W,c=C_)),ext=(-24,-4,44,44),cell=.25,samples=40,ground=(1380,1035),floor=H)
+finish('beach',dict(sun=SUN,sun_k=4.4,sun_c=(1,.93,.82),soft=1.2,sky=(.50,.70,1.0),sky_k=.95,exp=2.75,vk=1.75,block=lambda X,Y:(H(X,Y)<-.34)|((D0(X,Y)>10.1)&~((lane(X,Y)<2.5)&(D0(X,Y)<19)))|(Y<1.2)|(Y>22.4),extra=dict(mask=mask(EXT,1024,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],wake=wp(.2,5.2),line=[[y,round(float(SX(y)),2)] for y in range(0,44,4)],w=W,c=C_)),ext=(-24,-4,44,44),cell=.25,samples=40,ground=(1380,1035),floor=H)

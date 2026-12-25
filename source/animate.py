@@ -16,7 +16,7 @@ def ik(A,T,l1,l2,pole):
     x=(l1*l1-l2*l2+L*L)/(2*L); h=np.sqrt(max(l1*l1-x*x,0)); p=nz(pole-u*np.dot(pole,u)); return A+u*x+p*h,T
 D=dict(hp=(0,0,0),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(.13,0,.10,8,0),fR=(-.13,0,.10,-8,0),
        g=(-.30,-.10,.95),b=(0,-1,0),pR=(-.6,.6,-.5),l=(.32,-.05,.92),lb=(0,-1,0),pL=(.6,.6,-.5),two=(0,),op=(0,),tail=(0,0),coat=(0,0),floor=(0,),
-       r=(-.32,-.05,.92),rb=(0,-1,0),hold=(1,),opR=(0,),gs=(0,),st=(0,),ftw=(.6,),cf=(0,),yaw=(0,),fo=(0,),hw=(0,),hR=(0,0,1),hL=(0,0,1),kp=(0,0,0))   # cf: grip target rides with the chest (for drawing on the move); yaw: turns the finished pose, for spins
+       r=(-.32,-.05,.92),rb=(0,-1,0),hold=(1,),opR=(0,),gs=(0,),st=(0,),ftw=(.6,),cf=(0,),yaw=(0,),fo=(0,),hw=(0,),hR=(0,0,1),hL=(0,0,1),kp=(0,0,0),wr=(0,),wo=(0,))   # wr: turns the sword round the way the hand points (it rolls through the fingers, the arm stays still), wo: opens the fingers for it. cf: grip target rides with the chest (for drawing on the move); yaw: turns the finished pose, for spins
 # fo: free hands open flat; hw: how far the free hands follow hR/hL (way the hand points) and rb/lb (thumb side) exactly
 # r/rb: free right hand; hold: hand on the grip; gs: grip pulled to its place on his back; st: sword clipped to the back
 STOW=np.stack([K.STOW_D,K.STOW_E,np.cross(K.STOW_D,K.STOW_E)],1)@np.stack([K.f0,K.h0,np.cross(K.f0,K.h0)],1).T
@@ -57,7 +57,7 @@ def solve(q,mem=None):
         kn,an=ik(hj,t[:3],l1,l2,pole); f=V(0,-1,0)
         put(f'thigh.{n}',frame(kn-hj,pole)@frame(k0-h0,f).T,hj); put(f'shin.{n}',frame(an-kn,pole)@frame(a0-k0,f).T,kn)
         put(f'foot.{n}',Fr,an); child(f'toe.{n}',f'foot.{n}',Rx(-min(max(t[4],0),46)*.75))
-    two=q['two'][0]; bl=nz(q['b']); hold=q['hold'][0]; gs=q['gs'][0]; Rc=Rr['chest']; SG=H['chest']+Rc@(K.STOW_G-B['chest'][0])
+    two=q['two'][0]; bl=nz(q['b']); hold=q['hold'][0]; gs=q['gs'][0]; Rc=Rr['chest']; SG=H['chest']+Rc@(K.STOW_G-V(0,.080 if K.MAG else .045,0)-B['chest'][0])
     cf=q['cf'][0]
     if cf>0: q['g']=q['g']*(1-cf)+(H['chest']+Rc@(q['g']-B['chest'][0]))*cf; bl=nz(bl*(1-cf)+Rc@bl*cf); q['r']=q['r']*(1-cf)+(H['chest']+Rc@(q['r']-B['chest'][0]))*cf
     if gs>0: q['g']=q['g']*(1-gs)+SG*gs; bl=nz(bl*(1-gs)+Rc@K.STOW_D*gs)
@@ -86,11 +86,12 @@ def solve(q,mem=None):
             z=base@nz(f-nz(w_0-e0)*np.dot(f,nz(w_0-e0))); al=np.arctan2(np.dot(d,np.cross(z,Fp)),np.dot(z,Fp))
         al*=float(q['ftw'][0]); al0=m.get('tw',al); al=al0+np.clip(al-al0,-radians(22),radians(22))
         put(f'forearm.{n}',np.array(Matrix.Rotation(al,3,tuple(d)))@base,el); m.update(p=p,F=F,h=hd,tw=al)
-        put(f'hand.{n}',Rh,wr); o=q['op'][0]*(1-two) if n=='L' else q['opR'][0]*(1-hold)
+        put(f'hand.{n}',Rh,wr); o=q['op'][0]*(1-two) if n=='L' else q['opR'][0]*(1-hold)+q['wo'][0]
         ax=Matrix.Rotation(radians(o*sg*1),3,K.Vector(f)) if hasattr(K,'Vector') else Quaternion(tuple(f),radians(o*sg)).to_matrix()
         fo=q['fo'][0]*(1-hk); jt=lambda a:np.array(Quaternion(tuple(f),radians(a*fo*sg)).to_matrix())
         child(f'fingers.{n}',f'hand.{n}',np.array(ax)@jt(19)); child(f'fmid.{n}',f'fingers.{n}',jt(60)); child(f'ftip.{n}',f'fmid.{n}',jt(60)); child(f'fend.{n}',f'ftip.{n}',jt(58)); child(f'thumb.{n}',f'hand.{n}',jt(46))
     st=q['st'][0]; Rw=Rr['hand.R']; Hw=H['hand.R']+Rw@(B['weapon'][0]-B['hand.R'][0])
+    if abs(q['wr'][0])>1e-6: Rw=np.array(Matrix.Rotation(radians(q['wr'][0]),3,tuple(mem['R']['h'])))@Rw
     if st>0: Rw=slerp(Rw,Rc@STOW,st); Hw=Hw*(1-st)+SG*st
     put('weapon',Rw,Hw)
     if abs(q['yaw'][0])>1e-6:
@@ -155,6 +156,16 @@ def slash():
 # relaxed stand with the sword on his back, weight on his right leg
 SI=dict(hp=(-.022,.0,-.014),hr=(0,-2.5,-10),sp=(-1,2,2),ch=(0,1,3),hd=(-1,0,8),fL=(.135,-.07,.10,12,0),fR=(-.10,.04,.10,-20,0),l=(.302,-.045,.885),lb=(-.12,-1,.10),pL=(.6,1,-.3),
         r=(-.310,-.035,.880),rb=(.12,-1,.12),pR=(-.6,1,-.3),g=(-.335,-.035,.880),b=(.12,-1,.12),two=(0,),op=(36,),opR=(36,),hold=(0,),st=(1,),gs=(0,),coat=(2,1),tail=(0,0))
+def low(o,d=.27,lean=22):
+    """the same steps, but crouched: hips down and back, chest over the knees, chin up, hands out in front"""
+    for q in o:
+        g=lambda k:np.array(q.get(k,(0,0,0)),float)
+        q['hp']=g('hp')+V(0,.05,-d); q['hr']=g('hr')+V(lean,0,0); q['sp']=g('sp')+V(5,0,0); q['ch']=g('ch')+V(5,0,0); q['hd']=g('hd')-V(lean+4,0,0)
+        for k,s in(('l',1),('r',-1)): q[k]=g(k)*np.array((1,.55,1))+V(-.02*s,-.25,-d+.09)
+        q['lb']=V(.35,.35,.55); q['rb']=V(-.35,.35,.55)
+    return o
+def crouch(S,d=.31,lean=24,**k):
+    a=up(S,hr=(2,0,-12),hd=(0,0,14),fL=(.15,-.17,.10,8,0),fR=(-.13,.19,.13,-22,34),**k); b=up(a,hp=np.array(a.get('hp',(0,0,0)),float)+V(.006,0,-.018),hd=(1,0,-10)); return low(spline([(0,a),(30,b),(60,up(b,hd=(2,0,16))),(92,a)],92,True),d,lean)
 def idleSheathed():
     b=up(SI,hp=(-.024,0,-.020),sp=(0,2,2),ch=(1.8,1,3),hd=(-3,0,7),l=(.306,-.050,.879),r=(-.314,-.040,.874),tail=(4,1),coat=(3,2))
     c=up(SI,hp=(-.018,0,-.015),hd=(-1,1,-6),hr=(0,-2,-9)); d=up(b,hp=(-.018,0,-.020),hd=(-3,1,-4))
@@ -194,6 +205,7 @@ def draw(F,A,lift,run,cyc):
 def victory():
     """lifts the sword straight up to the sky and holds it there, puts it away over the shoulder, then fists on hips. Every arm pose has been checked with armcheck.py: nothing a real arm cannot do"""
     dip=up(ST,two=(0,),hp=(0,.02,-.09),hr=(6,0,-30),ch=(5,0,8),hd=(4,0,14),op=(15,),g=(-.33,-.36,1.12),b=(-.40,-.40,.82),pR=(-.44,-.29,-.5),l=(.30,-.26,1.06),lb=(-.3,-.9,.1),coat=(6,6))
+    out=up(dip,hp=(0,-.02,-.03),hr=(2,0,-22),ch=(1,0,6),hd=(-3,0,14),g=(-.36,-.56,1.36),b=(-.16,.24,.96),pR=(-.7,.1,-.8),l=(.30,-.10,1.00),lb=(-.1,-.95,.1),coat=(5,4)); T_=26
     sky=up(dip,hp=(0,-.01,-.012),hr=(-2,0,-20),sp=(-3,0,2),ch=(-6,-2,0),hd=(-14,0,14),g=(-.34,-.26,1.72),b=(-.06,.13,.99),pR=(-.43,.35,-.83),l=(.36,-.10,1.00),lb=(-.1,-.95,.1),fL=(.14,-.14,.10,4,0),fR=(-.15,.13,.10,-36,0),coat=(4,3))
     high=up(sky,hp=(0,0,-.03),ch=(-3,-3,2),hd=(0,2,20),g=(-.32,-.15,1.68),b=(-.36,.45,.82),pR=(-1.0,-.9,.6),l=(.36,-.16,.98))
     over=up(high,**BEHIND,ch=(-4,-4,-2),g=(-.30,.05,1.80),b=(-.02,.97,.12),hd=(4,4,26)); down=up(over,g=(-.25,.10,1.80),b=(.40,.50,-.77),hd=(5,4,28),ch=(-3,-4,-4))
@@ -203,7 +215,9 @@ def victory():
     hero=up(let,**HH,hp=(0,.0,-.016),hr=(-1,0,-12),sp=(-3,0,2),ch=(-6,0,4),hd=(-6,0,4),fL=(.175,-.03,.10,16,0),fR=(-.175,.03,.10,-22,0),coat=(3,2),tail=(-3,0))
     rise=up(hero,l=(.36,-.16,1.02),r=(-.37,-.14,1.10),hp=(0,-.01,-.040),hr=(2,0,-20),sp=(0,0,1),ch=(-1,0,1),hd=(2,0,14),fL=(.165,-.09,.125,10,-4),fR=(-.165,.08,.115,-30,8),coat=(7,6),tail=(6,0))
     puff=up(hero,hp=(0,0,-.012),sp=(-4,0,2),ch=(-8.5,0,4),hd=(-9,0,3),coat=(5,4),tail=(3,1))
-    return spline([(0,ST),(7,dip),(13,up(dip,g=(-.38,-.42,1.47),b=(-.17,-.17,.97),pR=(-.28,.44,-.85),hp=(0,0,-.05),ch=(0,0,4),hd=(-6,0,14))),(20,sky),(26,up(sky,hp=(0,-.01,-.02),g=(-.34,-.26,1.70))),(38,up(sky,hp=(0,-.01,-.010))),(44,up(high,g=(-.31,-.18,1.70),b=(-.31,.30,.89),pR=(-.78,-1.73,.54))),(48,up(high,g=(-.34,-.10,1.72),b=(-.32,.62,.69),pR=(-.88,-1.83,.69))),(53,over),(59,down),(65,seat),(67,seat),(71,click),(76,up(click,hp=(-.01,0,-.030))),(84,let),(94,rise),(104,hero),(116,puff),(134,hero),(152,puff),(170,hero)],170,False)
+    # raised in front of him, two quick turns, caught upright, then up to the sky
+    w=lambda p,t,o=0:up(p,wr=(t,),wo=(o,)); K_=[(0,ST),(7,dip),(13,out),(15,w(out,25,16)),(18,w(out,130,30)),(22,w(up(out,g=(-.36,-.57,1.38)),310,30)),(26,w(out,500,30)),(30,w(up(out,g=(-.36,-.57,1.37)),660,24)),(33,w(out,716,8)),(35,w(out,720,0))]
+    return spline(K_+[(t,w(p,720)) for t,p in [(13+T_,up(dip,g=(-.38,-.42,1.47),b=(-.17,-.17,.97),pR=(-.28,.44,-.85),hp=(0,0,-.05),ch=(0,0,4),hd=(-6,0,14))),(20+T_,sky),(26+T_,up(sky,hp=(0,-.01,-.02),g=(-.34,-.26,1.70))),(38+T_,up(sky,hp=(0,-.01,-.010))),(44+T_,up(high,g=(-.31,-.18,1.70),b=(-.31,.30,.89),pR=(-.78,-1.73,.54))),(48+T_,up(high,g=(-.34,-.10,1.72),b=(-.32,.62,.69),pR=(-.88,-1.83,.69))),(53+T_,over),(59+T_,down),(65+T_,seat),(67+T_,seat),(71+T_,click),(76+T_,up(click,hp=(-.01,0,-.030))),(84+T_,let),(94+T_,rise),(104+T_,hero),(116+T_,puff),(134+T_,hero),(152+T_,puff),(170+T_,hero)]],170+T_,False)
 def guard():
     g=up(ST,hp=(0,.06,-.13),hr=(5,0,-40),sp=(4,0,8),ch=(5,0,10),hd=(-7,0,20),fL=(.15,-.25,.10,-4,0),fR=(-.18,.30,.10,-62,0),g=(-.17,-.36,1.13),b=(.80,-.10,.46),coat=(5,4))
     return spline([(0,g),(20,up(g,hp=(0,.06,-.142),g=(-.17,-.355,1.115))),(40,g)],40,True)
@@ -320,6 +334,14 @@ def coatTug():
     g=up(SI,l=(.088,-.235,1.245),r=(-.088,-.235,1.245),hd=(20,0,0),ch=(3,0,0),sp=(0,0,0),hr=(0,0,-4),**L); d=up(g,l=(.098,-.262,1.170),r=(-.098,-.262,1.170),hd=(27,0,0),ch=(-1,0,0),coat=(10,3)); u=up(g,l=(.090,-.240,1.235),r=(-.090,-.240,1.235),hd=(24,0,-3),ch=(2,0,0))
     d2=up(d,l=(.100,-.265,1.160),r=(-.100,-.265,1.160),hd=(28,0,3),coat=(12,4)); see=up(SI,hd=(24,0,-9),ch=(4,0,-3),l=(.33,-.12,.92),r=(-.30,-.13,.93),op=(26,),opR=(26,)); see2=up(see,hd=(25,0,10),ch=(4,0,4)); ok=up(SI,hd=(-6,0,4),ch=(-3,0,2),sp=(-2,0,0))
     return spline([(0,SI),(13,g),(17,g),(21,d),(27,u),(31,d2),(41,d2),(55,see),(66,see),(78,see2),(88,see2),(101,ok),(118,SI)],118,False)
+def takeIt():
+    """somebody hands him something: holds out his right hand (closes on frame 20), brings it to his chest and looks it over with both hands on it (50 to 110), nods"""
+    H=dict(pR=(-.8,.45,-.7),hw=(.6,)); a=up(SI,**H,r=(-.09,-.46,1.17),rb=(.9,-.1,.35),hR=(.05,-1,.1),opR=(22,),ch=(4,0,7),sp=(3,0,2),hd=(5,0,-4)); g=up(a,r=(-.09,-.49,1.18),opR=(2,)); b=up(SI,**H,r=(-.10,-.30,1.17),rb=(.9,-.25,.2),hR=(.35,-.9,.2),opR=(2,),l=(.10,-.31,1.18),lb=(-.9,-.25,.2),hL=(-.35,-.9,.2),pL=(.8,.45,-.7),op=(6,),hd=(21,0,0),ch=(4,0,0)); c=up(b,r=(-.11,-.31,1.20),l=(.11,-.31,1.21),hd=(19,0,5)); n=up(b,hd=(2,0,3))
+    return spline([(0,SI),(13,a),(19,g),(26,g),(44,b),(62,c),(82,b),(96,n),(110,n),(128,SI)],128,False)
+def drink(S,m=0.):
+    """a cup in his right hand: holds it up and smells it (18), drinks (40 to 66), lowers it, lets out a breath (84 to 104)"""
+    C=dict(rb=(.10,-.10,1),pR=(-.85,.45,-.65),opR=(4,),hR=(.45,-.9,.0),hw=(.7,),fo=(0,),hold=(0,),two=(0,)); a=up(S,**C,r=(-.10,-.31,1.20),hd=(12,0,-3),ch=(2,0,1)); sm=up(a,r=(-.085,-.285,1.36+m),hd=(10,0,-3)); sip=up(a,r=(-.075,-.225,1.455+m),rb=(.10,-.42,.90),hd=(-3,0,-2),ch=(-1,0,0)); tip=up(sip,r=(-.075,-.220,1.480+m),rb=(.10,-.70,.71),hd=(-13,0,-2),ch=(-3,0,0)); ah=up(a,hd=(-5,0,5),ch=(-4,0,1),r=(-.11,-.31,1.18))
+    return spline([(0,S),(12,a),(22,sm),(30,sm),(40,sip),(50,tip),(60,tip),(68,sip),(82,ah),(96,ah),(104,a),(118,S)],118,False)
 def pocket():
     """leans over a table, picks something small off it with the right hand (closed on frame 20), holds it up for a look, drops it in the coat pocket (gone on frame 60) and gives the pocket a pat"""
     R=dict(rb=(.05,-1,-.10),pR=(-.95,.35,-.55),opR=(30,)); pre=up(SI,**R,r=(-.16,-.34,1.06),hr=(4,0,4),ch=(4,0,5),hd=(16,0,-2))
@@ -339,8 +361,8 @@ def getUp(S0,W={},side=1,L_=None):
     rise=dict(S0,**C,hp=(0,.05,-.16),hr=(26,0,0),sp=(8,0,0),ch=(6,0,0),hd=(-14,0,0),kp=(0,-1,.4),fL=F_(.13,-.10,.10,10,0),fR=F_(-.12,.10,.11,-14,10),l=(.25,-.16,.80),lb=(.3,-.9,.3),pL=(.6,1,-.2),r=(-.25,-.10,.80),rb=(-.3,-.9,.3),pR=(-.6,1,-.2),op=(26,),opR=(26,))
     end=dict(S0,**{**C,'coat':S0.get('coat',(0,0)),'tail':S0.get('tail',(0,0))},kp=(0,0,0))
     return spline([(0,lie),(16,br),(30,lie),(46,turn_),(60,hand),(74,hand),(92,half),(104,sit),(113,via),(124,head),(131,shake),(138,head),(145,shake),(155,via),(166,look),(174,look),(186,look2),(195,look2),(207,sit),(222,lean),(242,rise),(262,end),(270,end)],270,False)
-CLIPS={'Pocket':pocket,'GetUp':lambda:getUp(SI),'MakeBed':lambda:__import__('home_moves').makeBed(SI),'FeelCrystal':lambda:__import__('home_moves').feelCrystal(SI),'Door':door,'coatTug':coatTug,'Idle':idle,'Walk':lambda:gait(30,.30,.07,False),'Run':lambda:gait(20,.44,.24,True),'Slash':slash,'XSlash':xslash,'swordSheathe':swordSheathe,'swordUnsheathe':swordUnsheathe,'walkUnsheathe':lambda:draw(30,.30,.07,False,2),'runUnsheathe':lambda:draw(20,.44,.24,True,2),'idleSheathed':idleSheathed,'walkSheathed':lambda:gait(30,.30,.07,False,True),'runSheathed':lambda:gait(20,.44,.24,True,True),'Guard':guard,'Hurt':hurt,'Cast':cast,'castLightning':castLightning,'castFireball':castFireball,'castHeal':castHeal,'spReady':spReady,'spDash':spDash,'spCut1':spCut1,'spCut2':spCut2,'spCut3':spCut3,'Weak':weak,'KO':ko,'Victory':victory}
-LOOPS=('spDash','Guard','Weak','walkUnsheathe','runUnsheathe','Idle','Walk','Run','idleSheathed','walkSheathed','runSheathed')
+CLIPS={'Sneak':lambda:low(gait(36,.25,.10,False,True)),'Crouch':lambda:crouch(SI),'Pocket':pocket,'Drink':lambda:drink(SI),'TakeIt':takeIt,'GetUp':lambda:getUp(SI),'MakeBed':lambda:__import__('home_moves').makeBed(SI),'FeelCrystal':lambda:__import__('home_moves').feelCrystal(SI),'Door':door,'coatTug':coatTug,'Idle':idle,'Walk':lambda:gait(30,.30,.07,False),'Run':lambda:gait(20,.44,.24,True),'Slash':slash,'XSlash':xslash,'swordSheathe':swordSheathe,'swordUnsheathe':swordUnsheathe,'walkUnsheathe':lambda:draw(30,.30,.07,False,2),'runUnsheathe':lambda:draw(20,.44,.24,True,2),'idleSheathed':idleSheathed,'walkSheathed':lambda:gait(30,.30,.07,False,True),'runSheathed':lambda:gait(20,.44,.24,True,True),'Guard':guard,'Hurt':hurt,'Cast':cast,'castLightning':castLightning,'castFireball':castFireball,'castHeal':castHeal,'spReady':spReady,'spDash':spDash,'spCut1':spCut1,'spCut2':spCut2,'spCut3':spCut3,'Weak':weak,'KO':ko,'Victory':victory}
+LOOPS=('Sneak','Crouch','spDash','Guard','Weak','walkUnsheathe','runUnsheathe','Idle','Walk','Run','idleSheathed','walkSheathed','runSheathed')
 def run(rig,sc):
     global CLIPS,LOOPS
     if K.DAX: import dax_moves as X; CLIPS,LOOPS=X.CLIPS,X.LOOPS

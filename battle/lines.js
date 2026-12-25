@@ -7,9 +7,9 @@ import {NARRATION} from './narration.js';
 export const SCREAM=[['Hero','MAX!!!!!!!!'],['Sable','MAX!!!!!!!!']],SCREAM2=[['Hero','BRO!!!!!!!!'],['Sable','WHAT ARE YOU DOING!!!!!!!!']],screams=()=>names.Dax===USUAL.Dax?SCREAM:SCREAM2;      // the second pair is for a Max who was given another name
 // short shouts in the middle of a fight
 export const BARK={
- hero:{special:["Here goes!","This one's gonna hurt.","Hold still!"],magic:["Try this!","Okay, big spark!","Stand back!"],heal:["Hang in there.","I've got you.","Deep breath."],item:["Good thing I packed this.","This should help."],super:["This ends now!","One! Two! Three!"],parry:["Nope!","Saw that coming.","Too slow!"],low:["I'm fine. I'm mostly fine.","That one really hurt."],win:["Is everybody okay?","That was way too close.","We did it!"]},
- dax:{special:["Watch this!","Boot to the face!","My turn!"],magic:["Hot, hot, hot!","I can't believe I can do this!"],heal:["Walk it off!"],item:["Snack break!","Ooh, what's in this one?"],super:["Everybody dance!","I've been waiting all day for this!"],parry:["Ha! Missed me!","Nice try!","Is that all you've got?"],low:["Okay. Ow. Okay.","I'm seeing two of everything."],win:["Did you see that? Tell me you saw that!","Who's next?","I'm so hungry now."]},
- sable:{special:["I'll take that.","You won't need this."],magic:["Mind the water.","Here comes the tide.","Get out of the way!"],heal:["Hold still. This tickles.","Don't make me do this twice."],item:["Drink up.","Please don't spill it."],super:["You should have stayed home.","Deep water!"],parry:["Really?","Not today.","Too obvious."],low:["I hate this. I hate this so much.","A little help, please?"],win:["Well. That was loud.","Nobody touch anything.","And that's why I read books."]}};
+ hero:{zap:["Catch this!","Here, take the spark!"],both:["Together!","Ready when you are."],fear:["Nope. Nope, nope, nope.","You take this one!"],special:["Here goes!","This one's gonna hurt.","Hold still!"],magic:["Try this!","Okay, big spark!","Stand back!"],heal:["Hang in there.","I've got you.","Deep breath."],item:["Good thing I packed this.","This should help."],super:["This ends now!","One! Two! Three!"],parry:["Nope!","Saw that coming.","Too slow!"],low:["I'm fine. I'm mostly fine.","That one really hurt."],win:["Is everybody okay?","That was way too close.","We did it!"]},
+ dax:{both:["Light me up!","Oh, that tingles!"],fear:["You go first!","Nope! I am not here!"],special:["Watch this!","Boot to the face!","My turn!"],magic:["Hot, hot, hot!","I can't believe I can do this!"],heal:["Walk it off!"],item:["Snack break!","Ooh, what's in this one?"],super:["Everybody dance!","I've been waiting all day for this!"],parry:["Ha! Missed me!","Nice try!","Is that all you've got?"],low:["Okay. Ow. Okay.","I'm seeing two of everything."],win:["Did you see that? Tell me you saw that!","Who's next?","I'm so hungry now."]},
+ sable:{both:["On your mark.","Right behind you."],fear:["It can't see me if I can't see it.","I don't like ghosts. I don't like ghosts!"],special:["I'll take that.","You won't need this."],magic:["Mind the water.","Here comes the tide.","Get out of the way!"],heal:["Hold still. This tickles.","Don't make me do this twice."],item:["Drink up.","Please don't spill it."],super:["You should have stayed home.","Winter is early this year."],parry:["Really?","Not today.","Too obvious."],low:["I hate this. I hate this so much.","A little help, please?"],win:["Well. That was loud.","Nobody touch anything.","And that's why I read books."]}};
 export const LINES={
  shout1:[['Dax!','Hey! You up?']],
  shout2:[['Dax!','Come on, man, wake UP!']],
@@ -45,7 +45,7 @@ export const LINES={
     ["It was close.",[['Hero',"It got pretty close at the end. That alpha was huge."],['Mom',"Come here."],['Mom',"I'm really glad you're home."]]]]],
    ['Mom',"Come to the table. You're not telling me another word until you've had some soup."],['Mom',"And leave the sword by the door. No swords at my table."]],
   done2:[['Mom',"Better?"],['Hero',"So much better."],['Mom',"You keep looking at the door. What is it?",[
-    ["Somebody wants to meet me.",[['Hero',"There was this person in a black robe. They want to meet me behind the inn."],['Mom',"In an alley. In a robe. In the middle of summer."],['Hero',"When you say it like that, it sounds bad."]]],
+    ["Somebody wants to meet me.",[['Hero',"There was this person in a black robe. They want to meet me behind the inn."],['Mom',"In an alley. In a robe. In the middle of summer."],['Hero',"When you say it like that, it sounds bad."],['Mom',"It is bad."]]],
     ["I just need some air.",[['Hero',"I just need some air. I won't be long."],['Mom',"You're a terrible liar. You get that from me."]]]]],
    ['Mom',"Take your sword. And if anybody offers you candy, you run."]],
   after:[['Mom',"There's more soup if you want it. There's always more soup."]]},
@@ -132,6 +132,8 @@ export const LINES={
  crys3:[['Dax',"I knew it! I knew you were up to something!"],['Hero',"Dax? Did you follow us?"],['Dax',"You snuck off with a stranger in a robe! Of course I followed you!"]],
  crys4:[['Dax',"Whoa. Why is it glowing?"],['Sable',"Don't touch it."],['Dax',"I'm gonna touch it."]],
  crys5:[['Sable',"No, no, no, do not touch it!"]],
+ low:[['Sable',"Stay low and walk softly. If they can't see us, they can't chase us."],['Dax',"Me? Softly?"]],
+ petal:[['Sable',"Before we go anywhere, take this. It's a Sunpetal."],['Hero',"You're giving me a flower?"],['Sable',"If one of us gets knocked out, it wakes them back up. I only have the one, so please don't put it in a vase."]],
  wake0:[['Dax',"Five more minutes..."]],
  wake1:[['Hero',"My head. Is everybody okay?"],['Dax',"I've got sand in my shoes. Why do I have sand in my shoes?"],['Dax',"Wait. Is that the ocean? We don't HAVE an ocean!"],['Sable',"You touched it."],['Dax',"It was glowing!"],['Sable',"I said don't touch it! That was the only rule!"],['Hero',"Okay. Nobody's hurt. So where are we?"],['Sable',"I have no idea. And I read a lot of maps."]],
  shoreDax:[['Dax',"I'm sorry about the crystal. A little bit. It was really shiny."]],
@@ -156,20 +158,23 @@ export const LINES={
  king4:[['Dax',"Was that the king?"],['Sable',"He had a crown and a robe, so I'm going to say yes. And that thing's going to catch him."],['Hero',"How long does he have?"],['Sable',"At that speed? Six minutes. Maybe."],['Hero',"Then we've got six minutes. Come on!"]],
  stay:[['Hero',"No. We're not leaving him in here."]],
  late:[['Sable',"No. We can still get this right. He ran through the door on the right, up the stairs."],['Dax',"Faster this time. Go, go!"]],
- locked:[['Hero',"It's locked. And that's a serious lock."],['Dax',"Somebody really didn't want visitors."],['Sable',"There's a moon on it. If there's a key, it'll be in the armory."]],
+ vlocked:[['Hero',"It's locked. And that's a serious lock."],['Dax',"Somebody really didn't want visitors."],['Sable',"There's a moon on it. If there's a key, it'll be in the armory."]],
  spied:[['Hero',"Huh? Was somebody just standing there?"],['Dax',"Where? I don't see anybody."]],
  wiz0:[['Hero',"The moon key fits."]],
  wiz1:[['Sable',"Wait. Look at those crystals. Somebody's been casting in here for a very long time."],['Dax',"Is that a wizard hat? On a suit of armor?"],['Sable',"That's no guard. That was the king's sorcerer. Don't let it finish a spell!"]],
  wiz2:[['Dax',"It dropped its staff. Dibs!"],['Sable',"Max. Put it down before you turn into something."],['Sable',"It's still warm. I think it likes me."]],
- save1:[['King',"Please! I'll give you anything! Take the castle!"],['Hero',"Hey! Over here!"]],
+ save1:[['King',"Please! I'll give you anything! Take the castle!"],['King',"Not the beard! Please, anything but the beard!"]],
  thanks:[['King',"Is it gone? Can I open my eyes?"],['Hero',"It's gone. Are you hurt?"],['King',"Only my pride. And I sat on a candle. Thank you. All of you."],['Hero',"What happened here?",[
     ["Who are those knights?",[['King',"My own guards. Good people. Some of them taught me to ride."]]],
     ["Why are you alone?",[['King',"Everybody who could run, ran. I told them to. Then I couldn't find my shoes."],['Dax',"Honestly? Relatable."]]]]],
-   ['King',"There's a crystal under this castle. It used to sing. One night it stopped, and in the morning my guards were like that."],['Sable',"A crystal that went quiet. Just like yours."],['King',"I don't have much left to give. But this was my grandmother's. Please."]],
- scroll:[['King',"It's a scroll of fire magic. Read it once, and you'll know it forever. But it only works for one person."]],
+   ['King',"There's a crystal under this castle. It used to sing. One night it stopped, and in the morning my guards were like that."],['Sable',"A crystal that went quiet. Just like yours."]],
+ scroll:[['King',"That's a scroll of fire magic. One of you can learn a fire spell with it. Only one, because the words burn up while you read them."]],
  keep:[['King',"Take your time. It's waited eighty years already."]],
  learn:{hero:[['Hero',"My hands are warm. Is that normal?"],['King',"Perfectly normal. Just don't sneeze."]],dax:[['Dax',"I can punch AND I can do fire? This is the best day of my life."],['Sable',"We're all going to die."]],sable:[['Sable',"Water and fire. My teacher said nobody could hold both."],['Dax',"So are you gonna, like, turn into steam?"]]},
  go:[['King',"The guards are quiet for now. The hallway should be safe."],['Dax',"Why would you say that? Why would you ever say that out loud?"]],
+ res:[['Hero',"That's him! Stand back."],['Dax',"There he is! And there's one of them right on top of him!"],['Sable',"It hasn't even noticed us."],['Hero',"Then we get it from behind. Go!"]],
+ crate:[['King',"I don't have much left to give. But there's something in my old crate. Come with me."],['King',"Here it is! I hid it in the straw. Nobody ever looks in the straw."]],
+ tea:[['King',"You all look dreadful. Would you like a cup of tea? It's very refreshing."],['King',"Another cup of tea?"],['King',"More for me, then."],['Dax',"That's the best thing I ever drank. I can feel my elbows again!"],['King',"It's the mint. I grow it in my boots."]],
  king5:[['King',"I'll stay right here, behind you. Far behind you."]],
  giant1:[['Dax',"Guys. Tell me that's a statue."],['Sable',"Statues don't walk."]],
  giant2:[['Hero',"The gate just dropped. There's nowhere to run."],['Dax',"Then we don't run!"]],
@@ -221,6 +226,8 @@ export const LINES={
    give:[['Hero',"We got your stinger."],['Sarro',"Oh, that's a beauty. My knees feel better already."],['Sarro',"A deal is a deal. Take the key. And whatever is behind that door, be careful with it."]],
    key:[['Sarro',"I can feel it working. Or maybe that's the tea. Go on, go open your door."]]}},
  gotkey:[['',"You got the old key."],['Dax',"So does the stinger go on the knees, or in the tea?"],['Sable',"Don't ask."],['Hero',"Back to the mountain. Let's open that door."]],
+ dry:['Sable',"I would use magic but I'm out of mana right now. Maybe we should run?"],dryBoss:['Sable',"I would use magic but I'm out of mana right now."],
+ slow:['Sable',"You walk really slowly. Did you know that? I've been standing here long enough to count the pebbles."],
  lead:[['Sable',"This way. It's a bit of a climb."],['Sable',"You ask a lot of questions with your face, you know that?"],['Sable',"Almost there. Watch the ice."]],
  top:[['Sable',"Here. Do you feel that? It isn't just the crystal that's ringing."],['Hero',"It's coming from under the ground."],['Sable',"Yeah. Now you see why I needed somebody with a sword."]],
  // asking the way. Everybody in the village can answer, and everybody thinks the second question is a bit odd

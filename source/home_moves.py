@@ -103,6 +103,12 @@ def sitDown(B,mom=False):
     return spline([(0,st),(12,lean),(25,low),(35,land),(50,up(land,hp=(0,.215,HZ),hr=(6,0,0))),(62,s)],62,False)
 def sitIdle(B,mom=False):
     s,h,HZ=seated(B,mom); b=up(s,ch=(8,0,0),hd=(2,0,3),hp=(0,.215,HZ-.002)); return spline([(0,s),(40,b),(80,s)],80,True)
+def read(B,mom=False):
+    """in the armchair with an open book on her lap, 240 frames. The right hand turns a page between 150 and 186; the game draws the book and the page."""
+    s,h,HZ=seated(B,mom); HZ+=.110; k=dict(hp=(0,.225,HZ),hr=(-4,0,0),sp=(3,0,0),ch=(7,0,0),fL=(.105,-.24,.10,6,0),fR=(-.105,-.20,.10,-6,0),lb=(-.35,-.70,.62),pL=(1,.30,-.75),rb=(.35,-.70,.62),pR=(-1,.30,-.75),op=(10,),opR=(10,))
+    a=up(s,l=h(.150,-.165,0.980),r=h(-.150,-.165,0.980),hd=(17,0,5),**k); b=up(a,ch=(8,0,0),hd=(18,0,-5)); c=up(a,hd=(16,0,4))
+    lift=up(a,r=h(-.120,-.185,1.035),hd=(16,0,-4)); over=up(a,r=h(.010,-.200,1.080),rb=(.75,-.45,.45),hd=(15,0,2)); down=up(a,r=h(.060,-.190,1.035),rb=(.80,-.45,.30),hd=(17,0,6))
+    return spline([(0,a),(60,b),(110,c),(144,b),(156,lift),(168,over),(178,down),(198,a),(240,a)],240,True)
 def eat(B,mom=False):
     """one spoonful in 96 frames: dips at 14, drinks at 46-56, back down by 78. The game holds a spoon in the right hand, its tip on the thumb side."""
     s,h,HZ=seated(B,mom); m=up(s,l=h(.150,-.300,.845),lb=(-.7,-.6,.3))
@@ -133,7 +139,7 @@ def zAway():
     a=dict(l=(.20,-.29,1.12),lb=(-.55,-.35,.75),pL=(.7,.45,-1),op=(22,),hd=(3,-3,-12),ch=(1,0,-4)); return zt([(10,a),(18,{**a,'l':(.40,-.27,1.10),'lb':(-.1,-.5,.85),'hd':(5,-6,-22),'ch':(1,0,-8)}),(30,{**a,'l':(.36,-.24,1.05),'lb':(-.1,-.6,.8),'hd':(5,-5,-20)}),(44,{**a,'l':(.17,-.24,1.03),'hd':(1,2,0)})],60)
 ZT=dict(Talk2=zAsk,Talk3=zThink,Talk4=zHeart,Talk5=zPoint,Talk6=zWide,Talk7=zAway)
 
-if K.MAG: import castle_moves as C_; F.update(st=(1,)); MS.update(st=(1,)); CLIPS={**C_.MAGE,'Idle':mstand,'Talk':mtalk,**ZT,'Walk':lambda:free(gait(30,.27,.06,False,True)),'Run':lambda:free(gait(20,.36,.18,True,True)),'Unhood':unhood,'GetUp':lambda:getUp(MS,dict(F),-1)}; LOOPS=('Idle','Walk','Run',*C_.MAGE_L)
+if K.MAG: import castle_moves as C_; F.update(st=(1,)); MS.update(st=(1,)); CLIPS={**C_.MAGE,'Drink':lambda:free(__import__('animate').drink(MS,-.02)),'Idle':mstand,'Talk':mtalk,**ZT,'Walk':lambda:free(gait(30,.27,.06,False,True)),'Run':lambda:free(gait(20,.36,.18,True,True)),'Unhood':unhood,'Sneak':lambda:free(__import__('animate').low(gait(36,.21,.07,False,True),.21,20)),'Crouch':lambda:free(__import__('animate').crouch(MS,.23,20)),'GetUp':lambda:getUp(MS,dict(F),-1)}; LOOPS=('Sneak','Crouch','Idle','Walk','Run',*C_.MAGE_L)
 elif K.MOM: CLIPS={'Idle':mstand,'Stir':mstir,'Talk':mtalk,'Hips':mhips,'Walk':mwalk}; LOOPS=('Idle','Stir','Hips','Walk')
 else: CLIPS={'Idle':lambda:free(idleSheathed()),'Walk':lambda:free(gait(30,.30,.07,False,True)),'Run':lambda:free(gait(20,.44,.24,True,True)),'Talk':talk,'Reach':reach,'Door':lambda:door(S0),'Wake':wake,'MakeBed':makeBed}; LOOPS=('Idle','Walk','Run')
 
@@ -141,3 +147,4 @@ if K.FOLK and not K.MOM: CLIPS={k:CLIPS[k] for k in('Idle','Walk','Run','Talk')}
 if K.GAL: CLIPS={'Idle':CLIPS['Hips'],'Stand':mstand,'Talk':mtalk,'Walk':mwalk}; LOOPS=('Idle','Stand','Walk')
 if (K.CAS or K.MOM) and not K.FOLK or K.MOM and not K.GAL:
     B_=MS if K.MOM else S0; CLIPS.update(SitDown=lambda:sitDown(B_,K.MOM),SitIdle=lambda:sitIdle(B_,K.MOM),Eat=lambda:eat(B_,K.MOM)); LOOPS=(*LOOPS,'SitIdle','Eat')
+    if K.MOM: CLIPS['Read']=lambda:read(B_,True); LOOPS=(*LOOPS,'Read')

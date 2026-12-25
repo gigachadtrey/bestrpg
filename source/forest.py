@@ -5,7 +5,16 @@ EXT=(-44,-22,40,70); GY=24.
 PX=lambda y:2.6*np.sin(np.asarray(y,float)*.135)+.5*np.sin(np.asarray(y,float)*.31); GX=float(PX(GY))
 def glade(X,Y): return np.hypot((np.asarray(X,float)-GX+3.6)/1.9,(np.asarray(Y,float)-GY))      # an oval opening, longer towards the west
 def off(X,Y): return np.abs(np.asarray(X,float)-PX(Y))
+# both ends of the path open up: the beach behind you, the fields ahead. (x, y, direction), then metres along and across that line of sight
+ENDS=[(float(PX(0)),0.,V(-.42,-1,0)),(float(PX(47)),47.,V(.27,1,0))]
+def along(k,X,Y): x,y,d=ENDS[k]; d=d/np.hypot(d[0],d[1]); X,Y=np.asarray(X,float)-x,np.asarray(Y,float)-y; return X*d[0]+Y*d[1],X*d[1]-Y*d[0]
+def gap(X,Y,m=0.):
+    o=0.
+    for k in(0,1): u,v=along(k,X,Y); o=np.maximum(o,ss(3.5+.50*np.maximum(u,0)+m+2.5,3.5+.50*np.maximum(u,0)+m,np.abs(v))*(u>1.5))
+    return o
 def H(X,Y):
+    h=H0(X,Y); g=gap(X,Y); u=np.maximum(along(0,X,Y)[0],along(1,X,Y)[0]); return h*(1-g*ss(2,7,u))-g*(ss(4,12,u)*1.5+ss(11.5,15,u)*5)
+def H0(X,Y):
     X,Y=np.asarray(X,float),np.asarray(Y,float); p=np.minimum(off(X,Y),np.maximum(0,glade(X,Y)-5.2)); n=fbm(X,Y,.10)-.5; m=fbm(X+30,Y,.45)-.5; return ss(2.2,11,p)*(.55+2.6*n+1.2*ss(6,26,p))+m*.13*ss(1.2,3,p)-.05*ss(1.3,.3,off(X,Y))
 def ground(X,Y):
     n=fbm(X,Y,.9)-.5; k=fbm(X+40,Y,.28)-.5; p=off(X,Y); g=glade(X,Y); path=ss(1.35+n*.9,.60+n*.7,p)*(.95-.35*ss(5.2,2.5,g)); moss=ss(.05,.22,k+n*.4)*ss(1.6,3.,p)*.8; return np.maximum(path,ss(.62,.76,fbm(X+3,Y,.33))*ss(4.8,3,g)*.6),moss,0*X
@@ -34,7 +43,7 @@ def fern(x,y,s):
 pl=[]
 for _ in range(20000):
     x,y=R.uniform(-42,38),R.uniform(-20,68); p=float(off(x,y)); g=float(glade(x,y))
-    if p<3.3 or g<7.0 or any((x-a)**2+(y-b)**2<(2.7+.05*max(0,p-8))**2 for a,b in pl): continue
+    if gap(x,y,.6)>.02 or p<3.3 or g<7.0 or any((x-a)**2+(y-b)**2<(2.7+.05*max(0,p-8))**2 for a,b in pl): continue
     if -22<x-GX<-4 and abs(y-GY)<5.8+.25*(-4-(x-GX)): continue                                             # the camera of the fight looks in from here
     pl.append((x,y)); big(x,y,R.uniform(1.0,1.55),p>7.5 and g>9.5)
     if len(pl)>230: break
@@ -58,4 +67,29 @@ def log(x,y,r,L,w):
     with at(x,y,F0(x,y),r): pipe([(-L/2,0,.10),(-L/4,.05,.22),(L/4,-.05,.24),(L/2,.03,.20)],[w*.9,w,w*.95,w*.8],'bark',9,(.8,.86,.74)); pipe([(L*.1,0,.3),(L*.17,.3,.7),(L*.2,.42,1.05)],[.09,.06,.02],'bark',5,(.8,.86,.74)); solid(L,w*2)
 log(float(PX(11))+4.0,11,62,3.2,.30); log(GX+3.2,GY+5.6,-24,2.8,.26); log(float(PX(38))-3.9,38,80,3.0,.28)
 def bl(X,Y): return ((off(X,Y)>2.45)&(glade(X,Y)>5.2))|(Y<-1.5)|(Y>48.5)
+def vista(k,zf,cf,n=34,m=44):
+    x,y,d=ENDS[k]; d=d/np.hypot(d[0],d[1]); e=V(d[1],-d[0],0); U=10.5+300*np.linspace(0,1,n+1)**2.6; P=[[None]*(m+1) for _ in U]
+    for i,u in enumerate(U):
+        for j,t in enumerate(np.linspace(-1,1,m+1)): v=t*(14+1.05*u); q=V(x,y,0)+d*u+e*v; P[i][j]=(V(q[0],q[1],zf(u,v)),u,v)
+    for i in range(n):
+        for j in range(m):
+            q=[P[a][b] for a,b in((i,j),(i,j+1),(i+1,j+1),(i+1,j))]; u=np.mean([w[1] for w in q]); v=np.mean([w[2] for w in q]); f=[w[0] for w in q]; up=np.cross(f[1]-f[0],f[2]-f[0]); up=nz(up)*(1 if up[2]>0 else -1); f=f if np.cross(f[1]-f[0],f[2]-f[0])[2]>0 else f[::-1]
+            face(f,[(0,0)]*4,'far',tuple(cf(u,v,up)),None,True)
+    return lambda u,v:V(x,y,0)+d*u+e*v+V(0,0,zf(u,v))
+HAZE=V(.47,.66,.62)
+def sea(u,v,up):
+    s_=V(.80,.66,.42)*(.9+.25*float(fbm(u*.3,v*.3,1.))); w=u+1.6*np.sin(v*.21)+.9*np.sin(v*.5+1); c=s_ if w<17 else V(.55,.47,.32) if w<18.6 else V(.86,.95,.93) if w<20.4 else V(.16,.62,.62)*(1-ss(20,55,w))+V(.05,.30,.52)*ss(20,55,w)
+    return c*(1-ss(50,310,u)*.72)+HAZE*ss(50,310,u)*.72
+vista(0,lambda u,v:-1.55-.055*min(u-10.5,10)-.004*max(0,min(u-20,40)),sea,38,40)
+hill=lambda u,v:-1.5-1.2*float(ss(10,34,u))+float(ss(22,150,u))*(9*float(fbm(u*.6+7,v*.6,.035))-3.4)+float(ss(150,300,u))*(62*float(fbm(u+90,v,.012))-12)
+def land(u,v,up):
+    n=float(fbm(u,v,.09)); path=abs(v-3.2*np.sin(u*.06)-.10*u+.6)<1.0+.012*u and u<95; c=V(.60,.47,.28) if path else V(.30,.50,.13)*(1-n)+V(.62,.62,.20)*n; c=c*(.62+.62*max(0,float(up@nz(V(-.42,.38,.82))))); hz=float(ss(40,300,u))*.80; return c*(1-hz)+V(.50,.68,.72)*hz
+at_=vista(1,hill,land,44,54)
+for _ in range(150):      # far trees, and the old castle on its hill
+    u=R.uniform(26,170); v=R.uniform(-1,1)*(8+.8*u)
+    if abs(v-3.2*np.sin(u*.06)-.10*u)<4+.05*u: continue
+    p=at_(u,v); w=R.uniform(1.1,1.9)*(1+u*.003); hz=float(ss(30,260,u))*.75; f=lambda c:tuple(V(*c)*(1-hz)+V(.50,.68,.72)*hz); blob(tuple(p+V(0,0,w*.9)),(w,w,w*.95),'far',1,.25,f((.10,.24,.07))); blob(tuple(p+V(-.25*w,.1*w,w*1.35)),(w*.8,w*.8,w*.72),'far',1,.25,f((.24,.44,.11)))
+c_=at_(150,34)
+for dx,dy,w,h in((0,0,9,9),(-7,1,3.6,17),(7,-1,3.6,14),(1,3,4.2,21),(-13,2,6,5),(13,1,6,5)):
+    with at(c_[0]+dx,c_[1]+dy,c_[2]-2,0): box((0,0,h/2),(w,w*.8,h),'far',(.40,.46,.55)); lathe([(w*.62,h),(0,h+w*.9)],'far',(0,0,0),6,(.33,.38,.52)) if w<5 else None
 finish('forest',dict(sun=(-.42,.38,.82),sun_k=4.6,sun_c=(1,.95,.74),soft=2.,sky=(.42,.62,.60),sky_k=.62,exp=1.75,vk=1.35,block=bl,extra=dict(mask=mask(EXT,1024,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],glade=[round(GX,2),round(F0(GX,GY),2),-GY],south=[round(float(PX(0)),2),0],north=[round(float(PX(47)),2),-47])),ext=(-16,-4,14,51),cell=.25,samples=30,ground=(1000,1090),floor=H)

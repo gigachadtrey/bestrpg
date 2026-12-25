@@ -86,9 +86,15 @@ def rcower():
     K_[-1]=(24,K_[0][1]); return spline(K_,24,True)
 def rgive():
     g=up(RS,r=(-.10,-.56,1.24),rb=(.9,0,.2),pR=(-.8,.4,-.7),opR=(12,),hR=(.1,-1,.1),hw=(.4,),ch=(4,0,8),sp=(3,0,2),hd=(4,0,-4)); return spline([(0,RS),(12,g),(60,up(g,r=(-.10,-.56,1.23))),(76,RS)],76,False)
+def rfetch():
+    """at a crate (.74 high, its middle .72 in front of him): lifts the lid with his left hand (12 to 34), bends and feels about in the straw with his right (closes on frame 66), and comes up with something in his hand (96)"""
+    W=dict(hw=(.7,),op=(6,),opR=(18,)); B=dict(hp=(0,.09,-.07),hr=(20,0,0),sp=(12,0,0),ch=(12,0,0),hd=(12,0,0),fL=(.12,-.06,.10,10,0),fR=(-.12,.10,.10,-14,0))
+    lid=up(RS,**W,hp=(0,.05,-.04),hr=(14,0,0),sp=(8,0,0),ch=(8,0,-4),hd=(12,0,6),l=(.13,-.40,.82),lb=(-.9,-.2,.3),hL=(0,-1,-.1),r=(-.20,-.22,1.00)); lift=up(lid,hr=(8,0,0),sp=(5,0,0),l=(.15,-.50,1.10),lb=(-.9,0,.5),hL=(0,-.7,.7),hd=(14,0,2)); open_=up(lift,hr=(9,0,0),l=(.17,-.62,1.22),hL=(0,-.8,.6),hd=(18,0,-2))
+    dn=up(open_,**B,l=(.19,-.60,1.16),r=(-.09,-.60,.80),rb=(.9,-.1,.1),hR=(0,-.5,-1),pR=(-1,.4,.1),opR=(28,)); f1=up(dn,r=(-.15,-.63,.72),hd=(16,0,-10)); f2=up(dn,r=(-.02,-.65,.71),hd=(16,0,8)); got=up(dn,r=(-.08,-.63,.70),opR=(2,),fo=(-.1,))
+    out=up(RS,op=(12,),opR=(2,),fo=(-.1,),hw=(.5,),r=(-.10,-.40,1.24),rb=(.55,-.15,.85),hR=(0,-1,.2),pR=(-.8,.4,-.7),l=(.17,-.40,1.02),hd=(12,0,-4),ch=(2,0,2)); return spline([(0,RS),(12,lid),(16,lid),(27,lift),(35,open_),(46,dn),(52,f1),(59,f2),(65,got),(69,got),(84,out),(100,out)],100,False)
 def rbow():
     b=up(RS,hr=(16,0,0),sp=(12,0,0),ch=(12,0,0),hd=(18,0,0),hp=(0,.07,-.03),r=(.02,-.30,1.16),rb=(.4,0,1),l=(.36,-.02,1.02),lb=(-.1,-1,.1)); return spline([(0,RS),(14,b),(34,up(b,hr=(18,0,0))),(52,RS)],52,False)
-KINGC={'Idle':ridle,'Talk':rtalk,'Walk':rwalk,'Run':rrun,'Startle':rstart,'Cower':rcower,'Give':rgive,'Bow':rbow}; KING_L=('Idle','Walk','Run','Cower')
+KINGC={'Idle':ridle,'Talk':rtalk,'Walk':rwalk,'Run':rrun,'Startle':rstart,'Cower':rcower,'Give':rgive,'Fetch':rfetch,'Bow':rbow}; KING_L=('Idle','Walk','Run','Cower')
 # ---------------------------------------------------------------- Sable with her staff
 H_=dict(hold=(1,),two=(0,),st=(0,),gs=(0,))
 MB=dict(H_,hp=(0,.02,-.055),hr=(2,0,-30),sp=(2,0,4),ch=(3,0,8),hd=(-5,0,18),fL=(.10,-.17,.10,-4,0),fR=(-.12,.18,.10,-50,0),g=(-.23,-.27,1.10),b=(.10,-.20,1),pR=(-.8,.5,-.5),l=(.20,-.38,1.20),lb=(-.5,-.2,.9),pL=(.8,.3,-.7),op=(26,),hL=(-.1,-.9,.45),hw=(.45,),ftw=(.4,))
