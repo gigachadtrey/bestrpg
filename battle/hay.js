@@ -1,0 +1,13 @@
+// A big soft pile of hay: a lumpy mound with loose straw sticking out of it, and straw that flies up when somebody lands in it.
+import * as T from 'three';
+let tx;const map=()=>{if(!tx){tx=new T.TextureLoader().load('tex/hay.jpg');tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.colorSpace=T.SRGBColorSpace}return tx};
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+// the height of the mound at x, z, for a pile r wide and h high
+export const top=(x,z,r,h)=>{const q=Math.hypot(x,z)/r;return q>=1?0:h*(1-q*q)**.72*(1+.07*Math.sin(x*3.1+z*1.7)+.05*Math.sin(z*4.3-x*2.2))};
+export function pile(r=3.2,h=1.7,seed=11){const g=new T.Group(),R=rnd(seed),N=40,K=14,pos=[],uv=[],id=[];for(let j=0;j<=K;j++)for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,q=r*j/K*(1+(j===K?.05*Math.sin(a*7):0)),x=Math.cos(a)*q,z=Math.sin(a)*q;pos.push(x,top(x,z,r*1.001,h),z);uv.push(x*.8,z*.8)}
+ for(let j=0;j<K;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;id.push(a,a+1,b,b,a+1,b+1)}const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(pos,3));m.setAttribute('uv',new T.Float32BufferAttribute(uv,2));m.setIndex(id);m.computeVertexNormals();
+ g.add(new T.Mesh(m,new T.MeshLambertMaterial({map:map(),color:0xffe9b0,emissive:0x3a2a08,side:T.DoubleSide})));
+ const n=900,s=new T.InstancedMesh(new T.BoxGeometry(.022,.022,.55),new T.MeshLambertMaterial({color:0xffffff,emissive:0x33240a}),n),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color();for(let i=0;i<n;i++){const a=R()*6.283,d=r*Math.sqrt(R())*1.08,x=Math.cos(a)*d,z=Math.sin(a)*d;e.set((R()-.5)*1.5,R()*6.283,0);M.compose(new T.Vector3(x,top(x,z,r,h)+.03,z),q.setFromEuler(e),new T.Vector3(1,1,.6+R()));s.setMatrixAt(i,M);s.setColorAt(i,c.setHSL(.115+R()*.025,.62,.46+R()*.24))}g.add(s);return g}
+// straw in the air. tick(d) is true when all of it is down
+export function straws(S,x,y,z,n=160,up=5){const m=new T.InstancedMesh(new T.BoxGeometry(.024,.024,.42),new T.MeshLambertMaterial({color:0xf2cf6a,emissive:0x4a3608}),n),P=[],M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),o=new T.Vector3(1,1,1);m.frustumCulled=false;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random();P.push({x,y,z,a:Math.cos(a)*(1+3*v),b:Math.sin(a)*(1+3*v),v:up*(.35+.75*Math.random()),r:Math.random()*6,w:3+Math.random()*7})}S.add(m);let t=0;
+ const tick=d=>{t+=d;P.forEach((s,i)=>{s.v-=5.2*d;s.v*=1-.9*d;s.x+=s.a*d;s.z+=s.b*d;s.y=Math.max(y-1,s.y+s.v*d);s.r+=s.w*d;m.setMatrixAt(i,M.compose(p.set(s.x,s.y,s.z),q.setFromEuler(e.set(s.r,s.r*.7,0)),o))});m.instanceMatrix.needsUpdate=true;if(t>3.4){S.remove(m);m.dispose();return true}return false};tick(0);return tick}

@@ -31,3 +31,14 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Giant catching you: `cutOff` in `flight.js`, used by `pounce` and `caught`.
 - Ghost knight B in the giant fight stands beside the giant.
 - tests/: tp (tap to move), gc (catch scene), kb (knights), pos (distance of foes to walls), op (options).
+
+## Draft 18 (parent 17)
+- Chase order (`F.chase.n`): 0 gallery, 1 cellar, 2 maze (`battle/laby.js`, `source/laby.py`), 3 roof (lane 2 of `flight.js`), then the hay jump (`flight.leap`) ends it. Lane 3 and `crash()` (front door) are not reached any more.
+- The boss scene is mirrored: the giant comes from the east, the party leaves through the great doors in the west (`gal2`, back stairs to the front hall).
+- Maze: 14 forks marked with red flags, dead ends start fight `mazeK` (2 knights, no running), giant close behind at the exit = back attack.
+- `F.chase.gh`: ghosts of knights whose armor came off. They follow in every course and join giant fights (2 at most), never outside.
+- Roof: one catch = fight there (arena `way4`). Falling costs HP and lead. A jump within 2.4 m of a hole always clears it.
+- After the hay (`castle.js wake`): `F.hay`, hidden ten minutes in `F.away`; `reunite()` at the king's door, `F.gone` when late.
+- Giant: 1100 HP, `scythe` (low sweep, about 60 each, timed press ducks), a perfect parry of its other hits = `reel` (thrown back, one turn lost).
+- No voices during fights. Phone buttons Jump and Slide have icons.
+- Offline copy: Websim rewrites index.html, so its hash is not checked any more (before, the copy never finished: "Getting ready" for ever).

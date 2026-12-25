@@ -4,7 +4,7 @@ from worldkit import *
 C=(.80,.82,.95); DK=(.50,.52,.64); RM={}; DR=[]; PT=[]; AL=[]; FILL=float(os.environ.get('FILL','1.15'))
 def room(n,x0,x1,y0,y1,z=4,h=4,floor='stone',ft=(.62,.62,.72),t=C): RM[n]=(x0,x1,y0,y1,z,h,floor,ft,t)
 def door(ax,c,a,w=2.2,z=4,h=2.9): DR.append((ax,c,a,w,z,h))          # ax x: you walk through it along x, at x=c, middle y=a
-room('hall',-9,9,0,24,0,9.6); room('e1',9.6,27,19.5,23.5); room('e2',23,27,0,18.9); room('lib',10,22.4,8,18.9,floor='floor',ft=(.66,.56,.56)); room('arm',10,22.4,-2,7.4); room('din',14,32,24.1,36,h=5,floor='floor',ft=(.70,.58,.56)); room('chap',19,32,36.6,49,h=6); room('gal',-16,18.4,40,46,h=5); room('king',-6,8,46.6,57,h=4.4,floor='floor',ft=(.80,.62,.56),t=(.95,.88,.90))
+room('hall',-9,9,0,24,0,9.6); room('e1',9.6,27,19.5,23.5); room('e2',23,27,0,18.9); room('lib',10,22.4,8,18.9,floor='floor',ft=(.66,.56,.56)); room('arm',10,22.4,-2,7.4); room('din',14,32,24.1,36,h=5,floor='floor',ft=(.70,.58,.56)); room('chap',19,32,36.6,49,h=6); room('gal',-16,18.4,40,46,h=5); room('gal2',-40,-16.6,39,47,h=5.6); room('king',-6,8,46.6,57,h=4.4,floor='floor',ft=(.80,.62,.56),t=(.95,.88,.90))
 room('w1',-27,-9.6,19.5,23.5); room('w2',-27,-23,0,18.9); room('bed',-22.4,-10,8,18.9,floor='floor',ft=(.66,.56,.56)); room('sto',-22.4,-10,-2,7.4); room('set',-10,10,-36,-26,0,5.5); room('set2',-10,10,-52,-42,0,5.5,floor='floor',ft=(.66,.56,.56)); room('set3',-10,10,-68,-58,0,5.5); room('sec',32.6,40,28.3,31.7,t=(.66,.64,.84)); room('tow',40.6,57,19,41,h=7.6,ft=(.44,.42,.60),t=(.66,.62,.86)); door('x',32.3,34.2,2.0,4,2.9)
 # at the far end of the west corridor: a side passage, the locked door at the end of it, a small maze, and the way down to the tower.
 # It was drawn east of the dining hall; WEST turns all of it half way round and puts it on the other side of the castle
@@ -16,7 +16,7 @@ for ax_,c_,a_ in(('x',36.5,47.5),('y',49.5,34.5),('y',49.5,42.5),('x',36.5,55.5)
 door('y',41.5,38.4,2.0); room('ret',36.4,40,32.4,41.2,t=(.66,.64,.84)); door('y',32.05,38.2,2.0); door('x',40.3,30,2.4)
 for n_ in(*R0,'pas','ret',*MZ): x0,x1,y0,y1,*q_=RM[n_]; RM[n_]=(WEST[0]-x1,WEST[0]-x0,WEST[1]-y1,WEST[1]-y0,*q_)
 DR[D0:]=[(ax,(WEST[0] if ax=='x' else WEST[1])-c,(WEST[1] if ax=='x' else WEST[0])-a,*q_) for ax,c,a,*q_ in DR[D0:]]
-door('x',9.3,21.5); door('x',-9.3,21.5); door('y',19.2,14,2); door('x',22.7,13,2); door('x',22.7,3,2); door('y',7.7,16,2); door('y',19.2,25,2.4); door('y',23.8,24,2.4); door('y',36.3,26,2.2); door('x',18.7,43,2.6,4,3.3); door('y',46.3,1,1.7,4,2.7)
+door('x',9.3,21.5); door('x',-9.3,21.5); door('y',19.2,14,2); door('x',22.7,13,2); door('x',22.7,3,2); door('y',7.7,16,2); door('y',19.2,25,2.4); door('y',23.8,24,2.4); door('y',36.3,26,2.2); door('x',18.7,43,2.6,4,3.3); door('x',-16.3,43,3.0,4,3.6); door('y',46.3,1,1.7,4,2.7)
 door('y',19.2,-14,2); door('x',-22.7,13,2); door('x',-22.7,3,2); door('y',7.7,-16,2); door('y',19.2,-25,2.4); door('y',-.3,0,2.6,0,3.3)
 WL=[]; DECO=[]
 def wall(p,q,z,h,holes,t):      # p to q, inside on the left hand
@@ -235,8 +235,19 @@ with dyn('gate',(18.72,41.7,4)):
     for y in np.arange(41.85,44.2,.31): beam((18.72,y,4.02),(18.72,y,7.25),.06,mat='iron',tint=(1.5,1.4,1.4))
     [beam((18.72,41.7,q),(18.72,44.3,q),.05,.09,'iron',(1.5,1.4,1.4)) for q in(4.3,5.6,6.9)]; box((18.60,43,5.45),(.10,.30,.40),'brass',(1.1,.9,.55),skip='')
 # gallery: long, wide and empty
-runner(-15,42.2,18.2,43.8); [window(x,45.98,5.8,-90,1.2,3.0,150) for x in(-13,-8,-4,6,10.5,15)]; [torch(x,45.98,6.2,-90,60) for x in(-10.6,-1.2,3.2,8.2,12.8)]; [banner(x,45.98,8.2,-90,1.0,2.6) for x in(-6,12.8+.01,-15)]; [armor(x,45.2,4,-90,x==8.2) for x in(-10.6,8.2,17.2)]; torch(-15.98,43,6.4,0,80); rubble(-14.6,41.2,4,1.0,10,.35); [pillar(x,40.5,4,1.1,.24) for x in(-12,-6,0,6,12)]
-box((-15.96,43,5.5),(.06,2.4,3.0),'iron',(.10,.10,.14)); [beam((-15.9,41.8+i*.4,4),(-15.9,41.8+i*.4,7),.06,mat='iron') for i in range(7)]
+runner(-15.9,42.2,18.2,43.8); [window(x,45.98,5.8,-90,1.2,3.0,150) for x in(-13,-8,-4,6,10.5,15)]; [torch(x,45.98,6.2,-90,60) for x in(-10.6,-1.2,3.2,8.2,12.8)]; [banner(x,45.98,8.2,-90,1.0,2.6) for x in(-6,12.8+.01,-15)]; [armor(x,45.2,4,-90,x==8.2) for x in(-10.6,8.2,17.2)]; torch(-15.98,45.35,6.2,0,60); torch(-15.98,40.65,6.2,0,60); rubble(-13.9,45.3,4,.6,7,.28); [pillar(x,40.5,4,1.1,.24) for x in(-12,-6,0,6,12)]
+for sx,nm in((-1,'gdl'),(1,'gdr')):      # the great doors at the west end, and the long hallway behind them: the first piece of the way out (the rest is flight.py)
+    with dyn(nm,(-16.3,43+sx*1.5,4)):
+        for i in range(4): box((-16.3,43+sx*(1.5-.187-i*.372),5.78),(.12,.355,3.50),'plank',(.56+.08*(i%2),.38+.04*(i%2),.32),skip='')
+        for fx in(-16.375,-16.225):
+            for q in(4.55,5.8,7.05): box((fx,43+sx*.78,q),(.04,1.42,.15),'iron',(1.1,1.05,1.1),skip='')
+        box((-16.17,43+sx*.20,5.25),(.09,.10,.42),'brass',(1.1,.85,.45),skip='')
+for a_ in range(-40,-17,3): b_=min(a_+3,-16.6); quad((a_,41.7,4.012),(b_,41.7,4.012),(b_,44.3,4.012),(a_,44.3,4.012),'cloth',(.52,.10,.15),div=3); [quad((a_,y_-.05,4.016),(b_,y_-.05,4.016),(b_,y_+.05,4.016),(a_,y_+.05,4.016),'cloth',(.86,.62,.24),div=3) for y_ in(41.82,44.18)]
+for i,x_ in enumerate((-22.6,-28.6,-34.6)): window(x_,39.02,5.35,90,1.5,3.3,170); (banner(x_,46.98,9.1,-90,1.3,3.0),torch(x_,46.98,6.2,-90,90),armor(x_,46.55,4,-90))[i]
+torch(-19.6,46.98,6.2,-90,80); armor(-25.6,46.55,4,-90); banner(-31.6,46.98,9.1,-90,1.3,3.0); torch(-37.6,46.98,6.2,-90,80); armor(-31.6,39.45,4,90); rubble(-36.4,45.6,4,.7,8,.28)
+box((-39.93,43,5.42),(.12,1.7,2.84),'plank',(.60,.42,.36),skip=''); [box((-39.86,43,q),(.05,1.66,.12),'iron') for q in(4.6,5.4,6.3)]; box((-39.84,43.62,5.1),(.08,.10,.24),'brass',(1.1,.85,.45),skip=''); [beam((-39.9,43+k*.98,4),(-39.9,43+k*.98,7.1),.24,.24,'stone',(1,1,1.08)) for k in(-1,1)]; beam((-39.9,41.8,7.0),(-39.9,44.2,7.0),.30,.30,'stone',(1,1,1.08))
+# downstairs: where the stairs behind that small door come out
+box((-8.93,2.9,1.36),(.12,1.5,2.70),'plank',(.60,.42,.36),skip=''); [box((-8.86,2.9,q),(.05,1.46,.11),'iron') for q in(.55,1.35,2.2)]; box((-8.84,2.36,1.12),(.08,.10,.22),'brass',(1.1,.85,.45),skip=''); [beam((-8.9,2.9+k*.88,0),(-8.9,2.9+k*.88,2.9),.22,.22,'stone',(1,1,1.08)) for k in(-1,1)]; beam((-8.9,1.8,2.82),(-8.9,4.0,2.82),.28,.28,'stone',(1,1,1.08)); DECO.append((-9,2.9,1.2))
 # the king's room
 quad((-1.6,49,4.014),(4.4,49,4.014),(4.4,54,4.014),(-1.6,54,4.014),None,art='rug')
 with at(-4.6,51.6,4,0):      # bed, head against the west wall

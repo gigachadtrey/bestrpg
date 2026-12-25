@@ -16,6 +16,7 @@ export const LOOK={
  field:{fog:[0xcfe3ee,210,1100],sky:[0x3d8ddb,0xd3e9f2],ground:['grass','sand','rock'],lift:1.0},
  forest:{fog:[0x86a694,16,95],sky:[0x4f7f8c,0xb4d0b4],ground:['grass','dirt','rock'],lift:1.0},
  peak:{fog:[0xc6dcea,40,330],sky:[0x4a90d8,0xdcecf2],ground:['grass','dirt','rock','snow'],lift:1.0},
+ laby:{fog:[0x070b16,16,46],sky:0x04060c,ground:[]},
  crypt:{fog:[0x070b16,26,90],sky:0x04060c,ground:[]},
  oasis:{fog:[0xeadcc0,70,430],sky:[0x3c8ede,0xf4e6cc],ground:['sand','dirt','rock','grass'],lift:1.0},
  pit:{fog:[0xeadcc0,60,400],sky:[0x3c8ede,0xf4e6cc],ground:['sand','dirt','rock','grass'],lift:1.0},
@@ -47,7 +48,7 @@ for(int i=0;i<4;i++){float a=time-bb[i].z,h=w.y-ba[i].y;if(a>=0.&&a<1.6&&h>.0&&h
 gw=w.xyz;wp=w.xyz;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}`;
 // slow: take breaks while building, for rooms that are prepared ahead of time. Clear hurry.has(name) by adding the name to finish at once
 // castle doors that open: the walking grid was baked with them shut. Whether one is shut right now is decided by block() in castle.js
-const ways=(x,z)=>{for(const[c,a,w,t]of[[18.7,-43,1.3,0],[-29.4,-14.2,.95,1],[1,-46.3,.85,1]]){const u=t?z-a:x-c,v=t?x-c:z-a;if(Math.abs(u)<.85&&Math.abs(v)<w)return w-Math.abs(v)}return -9};
+const ways=(x,z)=>{for(const[c,a,w,t]of[[18.7,-43,1.3,0],[-16.3,-43,1.4,0],[-29.4,-14.2,.95,1],[1,-46.3,.85,1]]){const u=t?z-a:x-c,v=t?x-c:z-a;if(Math.abs(u)<.85&&Math.abs(v)<w)return w-Math.abs(v)}return -9};
 const cutB={value:new T.Vector4(0,0,0,0)},cutY={value:new T.Vector2(0,-1)},holes={value:Array.from({length:6},()=>new T.Vector4(1,0,1,0))},holeT={value:Array(6).fill(0)};
 export const hurry=new Set();
 // the round stone platform of the shrine: two steps, which the ground grid only knows in part
@@ -62,7 +63,7 @@ export async function loadArea(name,slow=false){
   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('uv1',new T.BufferAttribute(W,2,true));g.setAttribute('color',new T.BufferAttribute(C,3,true));g.setIndex(new T.BufferAttribute(ix,1));if(p.m==='cloth'&&FLAGS)flagged(g,ix);g.computeBoundingSphere();return g},A2=A('uv2'),AC=A('col');
  const time={value:0},see={value:new T.Vector4(9,9,0,1)},root=new T.Group(),dyn={},fogC={value:new T.Color(L.fog[0])},fogR={value:new T.Vector2(L.fog[1],L.fog[2])},lm=await tex(`world/${name}_light.jpg`,{clamp:1,srgb:false}),mask=L.ground.length?await tex(`world/${name}_mask.jpg`,{clamp:1,srgb:false}):null;lm.generateMipmaps=false;lm.minFilter=T.LinearFilter;
  const ROOMY=name==='castle'||name==='court';      // the courtyard is what you see through the castle's windows
- const FINE=name==='castle'||name==='flight'||name==='court'||name==='crypt'?new Set(['stone','plank','floor','beam','iron','cloth']):new Set(),file=m=>`tex/${FINE.has(m)?'castle_':''}${m}.${PNG.includes(m)?'png':'jpg'}`,mats={};
+ const FINE=name==='castle'||name==='flight'||name==='court'||name==='crypt'||name==='laby'?new Set(['stone','plank','floor','beam','iron','cloth']):new Set(),file=m=>`tex/${FINE.has(m)?'castle_':''}${m}.${PNG.includes(m)?'png':'jpg'}`,mats={};
  const v4=n=>({value:Array.from({length:n},()=>new T.Vector4(0,0,-99,0))}),ppl=v4(3),fl=v4(4),ba=v4(4),bb=v4(4),props=(SHAKE[name]??[]).map(q=>({x:q[0],y:q[1],z:q[2],r:q[3],k:q[4],t:-9})),FLAGS=name==='town'||name==='oasis',tips=[];let fi=0,bi=0;
  // the little flags on the lines: a triangle that hangs from two corners. Its lowest corner is free to swing
  const flagged=(g,l)=>{const P=g.attributes.position.array,W=new Float32Array(P.length/3);for(let i=0;i<l.length;i+=3){const v=[l[i],l[i+1],l[i+2]].sort((a,b)=>P[3*a+1]-P[3*b+1]),y=v.map(k=>P[3*k+1]);const mx=(P[3*v[1]]+P[3*v[2]])/2-P[3*v[0]],mz=(P[3*v[1]+2]+P[3*v[2]+2])/2-P[3*v[0]+2];if(y[0]>1.2&&y[1]-y[0]>.30&&y[2]-y[0]<.72&&y[2]-y[1]<.2&&Math.hypot(mx,mz)<.06){W[v[0]]=1;tips.push({x:P[3*v[0]],y:y[0],z:P[3*v[0]+2],t:-9})}}g.setAttribute('fw',new T.BufferAttribute(W,1))};

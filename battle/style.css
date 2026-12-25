@@ -151,7 +151,7 @@ canvas.flip{transform:scaleX(-1)}
 #fl-way{position:relative;flex:1;height:8px;background:#0007;border-radius:4px}#fl-way i{position:absolute;inset:0 auto 0 0;background:#e8c050;border-radius:4px}#fl-way b{position:absolute;top:50%;width:15px;height:15px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff}#fl-way .me{background:#3f8ef0}#fl-way .it{background:#d8362a}#fl-top.near #fl-way .it{box-shadow:0 0 0 4px #ff4a3488}
 #fl-hits{display:flex;gap:4px}#fl-hits s{width:11px;height:11px;border-radius:50%;background:#0007;border:1.5px solid #ffffff90;text-decoration:none}#fl-hits s.on{background:#ff4a34;border-color:#ffd0c8}#fl-coin{font-size:15px;min-width:54px;text-align:right;color:#ffe08a}
 #fl-jump,#fl-slide{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));min-height:46px;padding:0 18px;font-size:17px;font-weight:600;z-index:6;touch-action:none}#fl-jump{right:18px}#fl-slide{right:142px}
-#flight.touch button{width:96px;height:96px;padding:0;border-radius:50%}#flight.touch #fl-jump{right:calc(22px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}#flight.touch #fl-slide{right:calc(122px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
+#flight.touch button{width:96px;height:96px;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;text-align:center;letter-spacing:0;font-size:15px}#flight.touch button svg{width:42px;height:42px;display:block;pointer-events:none}#flight.touch button span{display:block;pointer-events:none}#flight.touch #fl-jump{right:calc(22px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}#flight.touch #fl-slide{right:calc(122px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
 body.fleeing #say{top:max(74px,calc(env(safe-area-inset-top) + 70px))}body.fleeing #sneak,body.fleeing #act,body.fleeing #goal{display:none}
 @media (max-width:640px){#fl-top{top:max(62px,calc(env(safe-area-inset-top) + 56px));width:calc(100vw - 28px);padding:8px 12px;gap:10px}#flight.touch button{width:88px;height:88px}}
 
@@ -209,3 +209,5 @@ body.fleeing #say{top:max(74px,calc(env(safe-area-inset-top) + 70px))}body.fleei
 #bag .tile .coin .art{width:24px;height:24px;margin:0}#bag .pcard .pf,#bag .who .pf{-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
 #bag .places button{grid-template-columns:1fr}
 #goal{z-index:1}
+
+#later{position:fixed;inset:0;display:grid;place-items:center;z-index:60;color:#e9e6f2;font-size:26px;font-weight:500;letter-spacing:.04em;animation:later 1s both;pointer-events:none}#later.gone{opacity:0;transition:opacity .6s}@keyframes later{from{opacity:0}}

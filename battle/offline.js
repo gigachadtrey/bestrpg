@@ -16,7 +16,7 @@ export const carry=()=>{if(app&&ios&&!home)try{history.replaceState(null,'',loca
 // Chrome can also be asked. An iPhone keeps the two apart, so a Safari tab there cannot know
 const HAS='fb-home',mark=y=>{try{y?localStorage.setItem(HAS,'1'):localStorage.removeItem(HAS)}catch{}subs.forEach(f=>f())},there=()=>{try{return localStorage.getItem(HAS)==='1'}catch{return false}};
 const song=new Promise(r=>addEventListener('song',r,{once:true}));
-let state=app?'Getting ready':'',pct=0,ask=null;const subs=new Set(),tell=s=>{state=s;subs.forEach(f=>f())};
+let state=app?'Getting offline play ready':'',pct=0,ask=null;const subs=new Set(),tell=s=>{state=s;subs.forEach(f=>f())};
 const HOW=ios?'To add it to your Home Screen, tap the Share button in Safari, then “Add to Home Screen”.':'To add it to your Home Screen, open the browser menu and choose “Install app” or “Add to Home screen”.';
 if(app){if(home)mark(1);addEventListener('appinstalled',()=>{ask=null;mark(1)});navigator.getInstalledRelatedApps?.().then(l=>l.length&&mark(1)).catch(()=>{});
  // the browser only offers to install what is not installed, so an offer also means the icon has been removed
@@ -24,13 +24,15 @@ if(app){if(home)mark(1);addEventListener('appinstalled',()=>{ask=null;mark(1)});
 async function keep(){const c0=navigator.serviceWorker.controller;let r=null;
  // the newest published version, or the version this page was opened with if that has no copy yet
  for(const u of c0||!v?['sw.js',...(v?['sw.js?v='+v]:[])]:['sw.js?v='+v,'sw.js'])try{r=await navigator.serviceWorker.register(u);break}catch(e){if(!navigator.onLine)break}
- r??=await navigator.serviceWorker.getRegistration();if(!r)throw Error('no worker');await navigator.serviceWorker.ready;
+ r??=await navigator.serviceWorker.getRegistration();if(!r)throw Error('no worker');
+ // a worker that cannot install never becomes ready: say so instead of waiting for ever
+ const n_=r.installing;await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>{n_?.addEventListener('statechange',()=>n_.state==='redundant'&&!r.active&&no(Error('not installed')));setTimeout(()=>no(Error('no worker')),90000)})]);
  const w=r.active,L=await new Promise((ok,no)=>{const c=new MessageChannel;c.port1.onmessage=e=>ok(e.data);setTimeout(()=>no(Error('no list')),8000);w.postMessage('list',[c.port2])});
  const C=await caches.open(L.cache),have=new Set((await C.keys()).map(q=>new URL(q.url).pathname)),todo=L.files.filter(f=>!have.has('/_c/'+f[1])),all=L.files.reduce((n,f)=>n+f[2],0);let left=todo.reduce((n,f)=>n+f[2],0),bad=0;
  const show=()=>{pct=Math.floor(100*(1-left/all));tell(left?`Saving the game to this device: ${pct}%`:'')};show();
  // the title song goes first, the copy waits for it
  await Promise.race([song,new Promise(r=>setTimeout(r,15000))]);
- const one=async()=>{for(let f;f=todo.shift();){for(let k=0;;k++)try{const q=await fetch(f[0]+(L.v?'?v='+L.v:''));if(!q.ok)throw Error(f[0]+' '+q.status);const b=await q.arrayBuffer();if(await sum(b)!==f[1])throw Error(f[0]+' changed');await C.put('/_c/'+f[1],new Response(b,{headers:{'content-type':q.headers.get('content-type')??''}}));left-=f[2];show();break}catch(e){if(k>2){bad++;console.warn(e);break}await new Promise(r=>setTimeout(r,800*2**k))}}};
+ const one=async()=>{for(let f;f=todo.shift();){for(let k=0;;k++)try{const q=await fetch(f[0]+(L.v?'?v='+L.v:''));if(!q.ok)throw Error(f[0]+' '+q.status);const b=await q.arrayBuffer();if(f[0]!=='index.html'&&await sum(b)!==f[1])throw Error(f[0]+' changed');await C.put('/_c/'+f[1],new Response(b,{headers:{'content-type':q.headers.get('content-type')??''}}));left-=f[2];show();break}catch(e){if(k>2){bad++;console.warn(e);break}await new Promise(r=>setTimeout(r,800*2**k))}}};
  await Promise.all([one(),one(),one(),one()]);if(bad)return tell(`Saved ${pct}% of the game. Open it again with internet to finish`);await C.put('/_c/done',new Response('1'));tell('Ready to play without internet')}
 const sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
 // full screen: the browser's own where it has one. In Websim's frame that may be switched off, then the page of its own does the job. An iPhone has neither, only the Home Screen
