@@ -242,6 +242,31 @@ def overworld():
         if name=='B': S.line('fiddle',MB,t0,90,0,1.,4); S.line('oboe',MB,t0,62,-12,1.,2)
         b+=len(ch)
     return S,sec,b*4
+def ride():
+    """On horseback: a gallop. The low strings and a shaker keep the hoofbeat (long, short short), a trumpet-like horn line over wide open chords. G major, 152."""
+    S=Song(152); A=S.add
+    MA='G4:1 B4:.5 D5:.5 G5:2 | F#5:1 E5:.5 D5:.5 E5:2 | C5:1 E5:.5 G5:.5 A5:1.5 G5:.5 | F#5:2 D5:2 | G5:1 F#5:.5 G5:.5 B5:2 | A5:1 G5:.5 F#5:.5 E5:2 | C5:1 D5:.5 E5:.5 G5:1 E5:1 | %s'
+    MB='E5:1.5 G5:.5 B5:2 | A5:1.5 G5:.5 E5:2 | C5:1.5 E5:.5 A5:1 G5:1 | F#5:3 D5:1 | E5:1.5 G5:.5 B5:1 D6:1 | C6:1.5 B5:.5 A5:2 | G5:1 A5:1 B5:1 G5:1 | A5:4'
+    ARR=[('I',['G','C','G','D']),('A',['G','Em','C','D','G','Em','C','D']),('A',['G','Em','C','D','G','Em','D','G']),('B',['Em','C','Am','D','Em','C','G','D']),('A',['G','Em','C','D','G','Em','D','G']),('A',['G','Em','C','D','G','Em','C','D'])]
+    b=0; sec={}; n=0
+    for name,ch in ARR:
+        t0=b*4; sec[name+(str(n) if name=='A' else '')]=t0
+        for i,c in enumerate(ch):
+            t=t0+4*i; r=tones(c,36)[0]; q=voiced(c,55)
+            for k in range(4):
+                for o_,v in((0,92),(.5,62),(.75,70)): A('upright',t+k+o_,r if k%2==0 else (r+7 if r<43 else r-5),.42 if o_==0 else .2,v)
+                for o_,v in((0,64),(.5,44),(.75,52)): A('hand',t+k+o_,70,.1,v)
+                A('hand',t+k,64 if k%2==0 else 63,.3,72 if k%2==0 else 58)
+                for o_,v in((.5,66),(.75,58)):
+                    for x in q: A('harp',t+k+o_,x+12,.4,v-8)
+            for x in q: A('pad',t,x,3.95,64)
+        if name=='A':
+            m=MA%('D5:1 E5:1 F#5:2' if n in(0,3) else 'G5:3 -:1'); S.line('flute' if n%2==0 else 'fiddle',m,t0,94,0,.94,6); S.line('oboe',m,t0,66,-12,.94,3)
+            if n>=2: S.line('fiddle',m,t0,78,0 if n%2==0 else -12,.96,3)
+            n+=1
+        if name=='B': S.line('fiddle',MB,t0,94,0,1.,5); S.line('flute',MB,t0,60,12 if False else 0,.98,2)
+        b+=len(ch)
+    return S,sec,b*4
 def shore():
     """The strange beach: slow guitar, a flute that is not sure where it is. Waves go in underneath afterwards. F major with a warm bIII."""
     S=Song(66); A=S.add; ARR=[('A',['F','C2','Gm','Bb','F','Am','Bb','C2']),('B',['Bb','F','Eb','C2','Dm','Am','Bb','C2'])]; ARR=ARR*2; b=0; sec={}
@@ -362,7 +387,7 @@ def waves():
     for c in(0,1):
         band=lambda m,q:(lambda z:z/z.std())(np.fft.irfft(np.exp(-.5*(np.log2(np.maximum(fr,1)/m)/q)**2)*np.exp(2j*np.pi*R.random(len(fr)))/np.maximum(fr,20)**.5,n)); ph=(t*K-.05*c)%1; up=np.where(ph<.32,(ph/.32)**2.2,np.exp(-(ph-.32)*4.6)); ph2=(t*(K+3)+.4+.07*c)%1; u2=np.where(ph2<.4,(ph2/.4)**2,np.exp(-(ph2-.4)*5)); w[:,c]=band(420,1.0)*(.16+.8*up)+band(2600,.8)*up**1.6*.55+band(900,.8)*u2*.35
     w*=.075; L=len(x); x=x*.72; x+=w[(np.arange(L)-a)%n]; print('beach peak %.2f'%np.abs(x).max(),'seam %.4f'%np.abs(x[e]-x[e-1]).max()); save('beach',x*min(1,.93/np.abs(x).max()))
-JOBS={'castle':lambda:looped('castle',castle,'A0','A1',8),'beach':lambda:(looped('beach',shore,'A0','A1',8),waves()),'map':lambda:looped('map',overworld,'A0','A3',8),'battle':lambda:looped('battle',battle,'A0','A1',8),'boss':lambda:looped('boss',boss,'A0','A1',8),'town':lambda:looped('town',town,'A0','A2',8),'title':lambda:looped('title',title,'A0','A1',8),'win':lambda:cue('win',win,8.6),'lose':lambda:cue('lose',lose,7.5)}
+JOBS={'castle':lambda:looped('castle',castle,'A0','A1',8),'beach':lambda:(looped('beach',shore,'A0','A1',8),waves()),'ride':lambda:looped('ride',ride,'A0','A3',8),'map':lambda:looped('map',overworld,'A0','A3',8),'battle':lambda:looped('battle',battle,'A0','A1',8),'boss':lambda:looped('boss',boss,'A0','A1',8),'town':lambda:looped('town',town,'A0','A2',8),'title':lambda:looped('title',title,'A0','A1',8),'win':lambda:cue('win',win,8.6),'lose':lambda:cue('lose',lose,7.5)}
 LOOP={}
 for k in sys.argv[2:] or JOBS: JOBS[k]()
 f=OUT+'/loops.json'; o=json.load(open(f)) if os.path.exists(f) else {}; o.update(LOOP); json.dump(o,open(f,'w'))

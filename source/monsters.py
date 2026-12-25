@@ -335,6 +335,43 @@ def scorpion():
     clip('Hurt',32,[(0,q()),(4,q(.24,.05,-14,-10,head=(-10,0,10),arm_L=(-20,0,20))),(13,q(.14,-.08,4,4)),(32,q())]); clip('Dodge',36,[(0,q()),(6,q(.0,-.08,0,-6)),(13,q(.46,.10,-6,-8)),(21,q(.34,-.06,2,4)),(36,q())])
     dd={**{f'leg{j}_L':(0,-34,0) for j in range(4)},**{f'shin{j}_L':(0,70,0) for j in range(4)},'arm_L':(10,0,-16)}; a=q(.2,.10,0,10,**dd); a['hips']=(8,96,0,.10,.20,-.06); b=q(.2,.10,0,16,**dd); b['hips']=(4,176,0,.14,.24,-.16)
     clip('Die',50,[(0,q()),(6,q(.24,.16,-22,-14,arm_L=(-40,0,20))),(18,a),(27,b),(50,b)])
+def antlion():
+    """the one at the bottom of the pit: a round bristly body, a flat head and two long hooked jaws with teeth on the inside"""
+    Z=.40; bone('hips',(0,0,Z)); lit=lambda N:.60+.54*np.clip(N[:,2:3]*.5+.5,0,1); dark,mid,sand=(.17,.105,.07),(.44,.30,.18),(.80,.62,.40)
+    def shell(P,N): n=fbm(P,6); c=mix(mid,sand,ss(.42,.70,n+.10*N[:,2])[:,None]); c=mix(c,dark,(ss(.56,.72,fbm(P+3,11))*.75)[:,None]); return np.c_[c*(.80+.38*fbm(P,22))[:,None]*lit(N),np.ones(len(P))]
+    def legc(P,N): return np.c_[mix(mid,dark,ss(.40,.65,fbm(P,10))[:,None])*lit(N),np.ones(len(P))]
+    legs6(legc,[(-.20,.62,-.50,Z+.20),(-.08,.80,-.10,Z+.24),(.06,.76,.34,Z+.22)],Z,.042)
+    bone('abd1',(0,.10,Z),'hips'); bone('abd2',(0,.55,Z+.04),'abd1'); bone('head',(0,-.26,Z+.02),'hips')
+    ring=lambda P:(P[:,1]*6.0+.35)%1
+    def belly(P,N): c=shell(P,N); f=ring(P); c[:,:3]=mix(c[:,:3],dark,(ss(.86,.97,f)+ss(.12,.0,f)*.8)[:,None]*.8); c[:,:3]=mix(c[:,:3],(.88,.74,.52),(ss(.10,.02,np.abs(P[:,0]))*ss(.1,.6,N[:,2])*.35)[:,None]); return c
+    A=ell((0,.46,Z+.10),(.45,.50,.36)); group([(A,'abd1'),(ell((0,.86,Z+.03),(.25,.24,.20)),'abd2')],belly,k=.10,mod=lambda P:.022*np.abs(np.sin((P[...,1]*6.0+.35)*pi))**.6*-1+.012,h=.0225,tris=2600)
+    group([(ell((0,-.02,Z+.05),(.255,.22,.195)),'hips'),(ell((0,-.22,Z+.02),(.150,.14,.115)),'hips')],shell,k=.06,h=.0165,tris=900)
+    ey=[ell((.205*s+.0*q,-.50-.045*q,Z+.075-.012*q),(.027,.027,.024)) for s in(1,-1) for q in(0,1)]
+    def head(P,N): c=shell(P,N); c[:,:3]=mix(c[:,:3],dark,(ss(.10,.03,np.abs(np.abs(P[:,0])-.09))*ss(.2,.7,N[:,2])*.7)[:,None]); e=np.minimum.reduce([a(P) for a in ey]); c[:,:3]=mix((.98,.36,.05),c[:,:3],ss(-.002,.005,e)[:,None]); return c
+    group([(ell((0,-.46,Z+.03),(.215,.20,.088)),'head'),(ell((0,-.60,Z+.02),(.175,.09,.066)),'head')]+[(a,'head') for a in ey],head,k=.020,h=.0145,tris=1400)
+    for s,n in((1,'L'),(-1,'R')):
+        J=[V(.130*s,-.60,Z+.02),V(.330*s,-.80,Z+.03),V(.385*s,-1.06,Z+.05),V(.280*s,-1.30,Z+.07),V(.070*s,-1.42,Z+.08)]; R_=[.060,.056,.046,.032,.004]; bone('mand.'+n,J[0],'head')
+        def jaw(P,N): return np.c_[mix((.30,.13,.06),(.055,.035,.032),ss(-.75,-1.15,P[:,1])[:,None])*(.8+.4*fbm(P,14))[:,None]*(lit(N)+.35*np.clip(N[:,2:3],0,1)**6),np.ones(len(P))]
+        teeth=[(cap(J[i]+(J[i+1]-J[i])*u,J[i]+(J[i+1]-J[i])*u+V(-.135*s,-.05,.005)*z,.026*z,.003),'mand.'+n) for i,u,z in((1,.15,1.),(1,.95,1.25),(2,.85,1.0))]
+        group([(cap(J[i],J[i+1],R_[i],R_[i+1]),'mand.'+n) for i in range(4)]+teeth,jaw,k=.018,h=.0125,tris=1100)
+        group([(cap((.105*s,-.64,Z-.03),(.150*s,-.80,Z-.09),.024,.012),'head')],shell,k=.01,h=.0115,tris=120)
+    # stiff bristles in rows along the back and the flanks
+    sp=[]; r2=np.random.default_rng(3)
+    for y in(.12,.29,.46,.63,.79):
+        for a in np.linspace(-1.35,1.35,8)+r2.uniform(-.07,.07,8):
+            u=V(sin(a),0,cos(a)); t=np.linspace(.02,.7,240); q=V(0,y,Z+.10)+t[:,None]*u; o=q[int(np.argmin(np.abs(A(q))))]; L=r2.uniform(.12,.20)
+            sp.append((cap(o-u*.02,o+(u+V(0,.55,.1))*L,.017,.003),'abd1'))
+    for k in range(0,len(sp),10): group(sp[k:k+10],lambda P,N:np.c_[np.tile(V(.15,.09,.06),(len(P),1))*lit(N),np.ones(len(P))],k=.004,h=.0115,tris=420)
+    q=lambda y=0,z=0,rx=0,h=0,m=0,**k:{'hips':(rx,0,0,0,y,z),'head':(h,0,0),**lr({'mand.L':(0,0,m)}),**lr({a.replace('_','.'):b for a,b in k.items()})}
+    clip('Idle',72,[(0,q()),(18,q(0,.014,0,3,9)),(36,q(0,0,0,-2,0)),(50,q(0,.012,0,4,16)),(56,q(0,.012,0,4,-6)),(72,q())],True)
+    clip('Walk',26,[(0,q(0,0,0,0,6)),(13,q(0,.014,0,3,12)),(26,q(0,0,0,0,6))],True,gait(26,3)); clip('Run',14,[(0,q(0,.03,-4,-6,22)),(7,q(0,.06,2,-2,26)),(14,q(0,.03,-4,-6,22))],True,gait(14,3,27))
+    clip('Hit',56,[(0,q()),(12,q(.20,-.06,-10,-14,34)),(18,q(.24,-.07,-12,-18,42)),(22,q(-.40,.08,8,8,-14)),(27,q(-.38,.06,7,6,-12)),(40,q(-.06,0,0,2,4)),(56,q())])
+    clip('Chomp',84,[(0,q()),(10,q(.22,-.12,-18,-20,44)),(18,q(.26,-.12,-20,-24,48)),(23,q(-.34,.16,10,4,-16)),(30,q(-.30,.12,8,6,-14)),(36,q(-.28,.20,2,-14,6)),(41,q(-.30,.10,9,8,-16)),(49,q(-.28,.20,2,-14,6)),(54,q(-.30,.10,9,8,-16)),(66,q(-.10,.02,0,0,0)),(84,q())])
+    clip('Raise',56,[(0,q()),(10,q(.02,-.08,14,20,18)),(16,q(.04,-.10,16,26,14)),(21,q(-.04,.16,-20,-44,30)),(30,q(-.02,.10,-14,-30,26)),(56,q())])
+    clip('Sweep',56,[(0,q()),(12,q(.12,.02,-6,-8,40)),(18,q(.14,.02,-6,-8,46)),(22,q(-.42,.02,6,2,-16)),(28,q(-.40,.02,5,2,-14)),(56,q())])
+    clip('Hurt',32,[(0,q()),(4,q(.22,.05,-14,-16,30)),(13,q(.12,-.06,4,6,4)),(32,q())]); clip('Dodge',36,[(0,q()),(6,q(0,-.08,0,-6)),(13,q(.40,.08,-6,-8,20)),(21,q(.30,-.05,2,4)),(36,q())])
+    dd={**{f'leg{j}_L':(0,-34,0) for j in range(3)},**{f'shin{j}_L':(0,70,0) for j in range(3)}}; a=q(.2,.10,0,10,30,**dd); a['hips']=(8,96,0,.10,.20,.06); b=q(.2,.10,0,16,20,**dd); b['hips']=(4,176,0,.14,.24,.08)
+    clip('Die',50,[(0,q()),(6,q(.24,.16,-22,-20,44)),(18,a),(27,b),(50,b)])
 def horse():
     """a riding horse with a saddle. It is as tall as a real one: 1.50 m at the withers. Gaits are written leg by leg: phase, swing, and how far the joints fold while the hoof is in the air"""
     lit=lambda N:.60+.54*np.clip(N[:,2:3]*.5+.5,0,1); bay,deep,blk,cream=(.44,.20,.085),(.27,.115,.05),(.055,.042,.045),(.90,.84,.74)

@@ -13,7 +13,7 @@ def H(X,Y):
     base=np.where(c<0,np.maximum(-4.,c*.16),np.minimum(.14*c,.75)+ss(4,20,c)*(n*1.7-.2)); flat=lambda P,r:1-ss(r*.6,r*1.5,np.hypot(X-P[0],Y-P[1]))
     mt=lambda P,w,h:ss(w,w*.12,line(X,Y,P)+(n-.5)*9)*h*(.38+.44*rd+.34*r2); up=np.maximum.reduce([mt(WEST,12,14),mt(EAST,13,15),mt(SPUR,8,8),24*ss(20,1,np.hypot(X-PEAK[0],Y-PEAK[1])+(rd-.5)*5)**1.35*(.62+.42*rd)]); up=up*ss(1.5,8,c)*ss(2.0,5.5,line(X,Y,ROAD2))*ss(.9,3.6,line(X,Y,ROAD4))
     z=base+up+m*.22*ss(2,6,c); dune=ss(34,46,X)*ss(12,2,Y)*ss(3,9,c); z=z+dune*(.55*np.sin((X*.42+Y*.20)+3*n)*(.6+n)+.35)
-    f=np.maximum(np.maximum(flat(TOWN,10.5),flat(OASIS,7.5)),np.maximum(flat(CRYS,4),flat(TOWER,4.5))); z=z*(1-f)+1.35*f; pr=np.hypot(X-PIT[0],Y-PIT[1])+(n-.5)*.7; pk=ss(6.5,4.6,pr); z=z*(1-pk)+1.55*pk+.45*np.exp(-((pr-3.7)/.75)**2)-1.25*ss(3.4,.6,pr); rv=line(X,Y,RIVER)+(fbm(X,Y,.16)-.5)*2.0; w=1.5+.03*np.maximum(0,14-Y); lake=np.hypot((X+31)/9.5,(Y-17)/6.5)+(n-.5)*.5
+    f=np.maximum(np.maximum(flat(TOWN,10.5),flat(OASIS,7.5)),np.maximum(flat(CRYS,4),flat(TOWER,4.5))); z=z*(1-f)+1.35*f; pr=np.hypot(X-PIT[0],Y-PIT[1])+(n-.5)*.7; pk=ss(8.6,6.2,pr); z=z*(1-pk)+1.75*pk+.42*np.exp(-((pr-5.3)/.9)**2)-2.35*ss(4.9,.2,pr); rv=line(X,Y,RIVER)+(fbm(X,Y,.16)-.5)*2.0; w=1.5+.03*np.maximum(0,14-Y); lake=np.hypot((X+31)/9.5,(Y-17)/6.5)+(n-.5)*.5
     cut=np.maximum(ss(w+2.4,w-.4,rv),ss(1.32,.92,lake))*ss(-3,2,c); return z*(1-cut)-1.05*cut
 # the way up the mountain, cut into the slope with the same bends, clearings and cliff as the real trail (peak.py). TU: metres of the real trail
 YS=.205; GX,GY=16.6,31.5; SPOT=[(33,5.2),(63,5.6),(94,7.6)]; tu=lambda Y:(np.asarray(Y,float)-GY)/YS; wy=lambda t:GY+YS*np.asarray(t,float)
@@ -29,10 +29,10 @@ def slope(X,Y,e=.7): return np.hypot((H(X+e,Y)-H(X-e,Y))/(2*e),(H(X,Y+e)-H(X,Y-e
 def ground(X,Y):
     z=H(X,Y); c=coast(X,Y); n=fbm(X,Y,.5)-.5; st=slope(X,Y); rd=np.minimum.reduce([line(X,Y,P) for P in(ROAD,ROAD2,ROAD3,ROAD4,ROAD5,ROAD6)])+n*.7; sand=np.maximum.reduce([ss(.46+n*.16,.26,z),ss(34+n*7,41+n*7,X)*ss(13+n*6,5+n*6,Y)*ss(3.6,2.4,z),ss(1.0,.55,rd)*.95])
     t=tu(Y); a_=np.abs(X-px(t)); up_=ss(-1,4,t)*ss(CT+2,CT-1,t); gr=up_*ss(wd(t)+.75,wd(t)+.10,a_+n*.6); st=st*(1-gr); hi=ss(9,7,a_)*ss(-1,6,t)*ss(CT+20,CT+8,t)*.75; sand=np.maximum(sand,up_*ss(96,90,t)*ss(.46,.24,a_+n*.35)*.95)
-    pit_=ss(7.6,6.0,np.hypot(X-PIT[0],Y-PIT[1])); sand=np.maximum(sand,pit_); rock=np.maximum(ss(.75,1.15,st+n*.4),ss(3.6,6.2,z+n*2))*(1-pit_)*(1-gr); snow=(1-hi)*ss(7.2,9.6,z+n*3.2)*ss(1.9,1.1,st+n*.3); return sand*(1-rock),rock,snow
+    pit_=ss(9.4,7.4,np.hypot(X-PIT[0],Y-PIT[1])); sand=np.maximum(sand,pit_); rock=np.maximum(ss(.75,1.15,st+n*.4),ss(3.6,6.2,z+n*2))*(1-pit_)*(1-gr); snow=(1-hi)*ss(7.2,9.6,z+n*3.2)*ss(1.9,1.1,st+n*.3); return sand*(1-rock),rock,snow
 F0=lambda x,y:float(H(x,y))
 def ground_mesh(step=1.25,k=4,box_=(96,96,115,118)):      # the whole country, with a finer net where the mountain path is
-    x0,y0,x1,y1=EXT; nx,ny=round((x1-x0)/step),round((y1-y0)/step); xs=np.linspace(x0,x1,nx+1); ys=np.linspace(y0,y1,ny+1); X,Y=np.meshgrid(xs,ys); Z=H(X,Y); I0,J0,I1,J1=box_; f=lambda q:face(q,[(p[0],-p[1]) for p in q],'ground',(1,1,1),'ground',True)
+    x0,y0,x1,y1=EXT; nx,ny=round((x1-x0)/step),round((y1-y0)/step); xs=np.linspace(x0,x1,nx+1); ys=np.linspace(y0,y1,ny+1); X,Y=np.meshgrid(xs,ys); Z=H(X,Y)-1.1*ss(6.0,4.9,np.hypot(X-PIT[0],Y-PIT[1])); I0,J0,I1,J1=box_; f=lambda q:face(q,[(p[0],-p[1]) for p in q],'ground',(1,1,1),'ground',True)
     for j in range(ny):
         for i in range(nx):
             if not(I0<=i<I1 and J0<=j<J1): f([(X[a],Y[a],Z[a]) for a in((j,i),(j,i+1),(j+1,i+1),(j+1,i))])
@@ -174,13 +174,8 @@ with at(*TOWN,1.35,38.3-90,KS):
 ktp=kw(-27,-56); print('watchtower',ktp,min(float(line(V(ktp[0]),V(ktp[1]),P)[0]) for P in(ROAD,ROAD2,ROAD3)))
 with at(*TOWN,1.35,38.3-90,KS):
   with at(0,-18,0): ktower(-27,-56,2.5,9.5,None,False,2.6); [rock(-27+R.uniform(-5,5),-56+R.uniform(-5,5),kz(-27,-56)-.1,R.uniform(.4,.9),'stone',False,False) for _ in range(10)]
-# --- the old tower on the western cape, and the crystal in the desert
+# --- the old tower on the western cape, seen from far
 with at(*TOWER,1.3): lathe([(1.9,-.3),(1.7,.35),(1.25,.4),(1.05,3.2),(1.25,3.35),(1.25,3.8),(1.0,3.8),(1.0,3.3)],'stone',n=12,smooth=False,tint=(.86,.88,.98)); box((.5,-.9,3.9),(.5,.4,.5),'stone',(.86,.88,.98)); [box((cos(a)*1.12,sin(a)*1.12,z),(.2,.2,.34),'glow',(.4,1.2,1.2),rz=np.degrees(a)) for a,z in((-1.6,1.1),(-1.0,2.2),(.6,1.6),(3.4,2.3))]; post(1.95); [rock(cos(a)*2.6,sin(a)*2.6,0,.35) for a in(-.5,1.2,2.9)]
-with at(*CRYS,1.0):
-    for x,y,h,r,l in((0,0,5.2,.85,(.5,.2)),(1.1,.3,2.9,.50,(1.0,.3)),(-.9,.5,2.4,.45,(-.9,.4)),(.2,-1.0,1.7,.36,(.2,-.8)),(-.6,-.8,1.1,.26,(-.5,-.4))): 
-        n=6; a=[2*pi*i/n for i in range(n)]; P=lambda t,r_:V(x+l[0]*t,y+l[1]*t,h*t-.4); b=[P(0,0)+V(cos(q)*r*.7,sin(q)*r*.7,0) for q in a]; m=[P(.72,0)+V(cos(q)*r,sin(q)*r,0) for q in a]; tp=P(1,0)
-        for i in range(n): k=(i+1)%n; c=[(.30,1.0,1.05),(.40,1.2,1.2),(.24,.78,.92)][i%3]; quad(b[i],b[k],m[k],m[i],'glow',c); tri(m[i],m[k],tp,'glow',tuple(np.array(c)*1.15))
-    post(1.5); [rock(cos(a)*2.3,sin(a)*2.3,0,.4) for a in(0,1.4,2.6,4.2)]
 # --- the way up the mountain: two stones and a signpost
 gx,gy=16.6,31.5
 for q in(-1,1): box((gx+q*1.05,gy,F0(gx+q*1.05,gy)+.55),(.34,.34,1.3),'stone',(.86,.88,.98)); rock(gx+q*1.7,gy+.3,F0(gx+q*1.7,gy)-.05,.5,'rock',False); post(.25,gx+q*1.05,gy)
@@ -275,11 +270,19 @@ with at(*OASIS,1.35):
     [palm_(x,y,0,s) for x,y,s in((-1.5,.6,1.),(1.6,-.9,1.15),(-1.3,-1.4,.9),(5.2,2.0,1.1),(-5.4,1.6,1.0),(-4.6,-2.6,1.2),(4.8,-3.4,.95),(1.2,5.4,1.05))]
     for a,b in((2.0,3.1),(3.5,4.3),(5.1,6.1),(.0,1.2)): arc_wall(a,b,6.6,6.2)
 [palm_(x,y,F0(x,y),R.uniform(.8,1.1)) for x,y in((38,-28),(40,-41),(54,-28),(57,-31))]
-[lathe([(.10,0),(.12,.35),(.11,.62),(0,.74)],'pine',(x,y,F0(x,y)-.03),7,(.42,.78,.34)) for x,y in((45,-8),(49,-14),(56,-10),(66,-14),(72,-18),(38,-18),(54,-20),(68,-30),(72,-26))]
-_r=[.01,.55,1.05,1.6,2.2,2.8]; _p=lambda r,k:(PIT[0]+r*cos(k*pi/12),PIT[1]+r*sin(k*pi/12),F0(PIT[0]+r*cos(k*pi/12),PIT[1]+r*sin(k*pi/12))+.07-(.35 if r<.6 else 0))
-[quad(_p(r0,k),_p(r1,k),_p(r1,k+1),_p(r0,k+1),'rock',c) for (r0,r1),c in zip(zip(_r,_r[1:]),((.03,.02,.02),(.16,.11,.08),(.42,.31,.21),(.68,.54,.37),(.95,.80,.58))) for k in range(24)]
-for a in np.arange(0,6.2,.62): rock(PIT[0]+cos(a)*4.6,PIT[1]+sin(a)*4.6,F0(PIT[0]+cos(a)*4.6,PIT[1]+sin(a)*4.6)-.08,R.uniform(.10,.26),'rock',False)
-for x,y,q in((60.2,-35.6,30),(63.6,-36.6,-50)): pipe([(x,y,F0(x,y)-.1),(x+.1,y,F0(x,y)+.45),(x+.35,y+.05,F0(x,y)+.72),(x+.62,y+.1,F0(x,y)+.60)],[.07,.06,.045,.01],'plaster',5,(1.3,1.24,1.1))
+def cactus_(x,y,s,o):      # ribbed, with two arms, sitting in a little heap of sand
+    z=F0(x,y)-.05; c=(.46,.86,.38); u=(cos(o),sin(o))
+    lathe([(.11*s,0),(.145*s,.30*s),(.14*s,.95*s),(.09*s,1.20*s),(0,1.28*s)],'pine',(x,y,z),10,c)
+    for q,h in((1,.42),(-1,.62)): pipe([(x,y,z+h*s),(x+q*u[0]*.30*s,y+q*u[1]*.30*s,z+(h+.02)*s),(x+q*u[0]*.36*s,y+q*u[1]*.36*s,z+(h+.17)*s),(x+q*u[0]*.36*s,y+q*u[1]*.36*s,z+(h+.50)*s)],[.075*s,.085*s,.085*s,.05*s],'pine',7,c)
+    blob((x,y,z+1.30*s),(.06*s,.06*s,.05*s),'bloom',1,.1,(1.5,.42,.62)); [rock(x+cos(a)*.3*s,y+sin(a)*.3*s,F0(x,y)-.04,.09,'rock',False) for a in(o+1,o+3.2)]
+[cactus_(x,y,R.uniform(.85,1.2),R.uniform(0,3.1)) for x,y in((45,-8),(49,-14),(56,-10),(66,-14),(72,-18),(38,-18),(54,-20),(68,-30),(72,-26))]
+# the funnel has its own fine mesh of the same sand; the wide ground dips away under it. A dark mouth in the middle
+_r=[.42,.7,1.05,1.5,2.0,2.6,3.2,3.8,4.4,5.0,5.6,6.2]; _p=lambda r,k:(PIT[0]+r*cos(k*pi/24),PIT[1]+r*sin(k*pi/24),F0(PIT[0]+r*cos(k*pi/24),PIT[1]+r*sin(k*pi/24))+.02)
+for r0,r1 in zip(_r,_r[1:]):
+    for k in range(48): q=[_p(r0,k),_p(r1,k),_p(r1,k+1),_p(r0,k+1)]; face(q,[(a[0],-a[1]) for a in q],'ground',(1,1,1),'ground',True)
+for k in range(24): c=(PIT[0],PIT[1],F0(*PIT)-.30); tri(c,_p(.46,2*k),_p(.46,2*k+2),'rock',(.10,.07,.05))
+for a in np.arange(0,6.2,.62): rock(PIT[0]+cos(a)*6.1,PIT[1]+sin(a)*6.1,F0(PIT[0]+cos(a)*6.1,PIT[1]+sin(a)*6.1)-.08,R.uniform(.10,.26),'rock',False)
+for x,y,q in((59.0,-32.8,30),(65.8,-33.6,-50)): pipe([(x,y,F0(x,y)-.1),(x+.1,y,F0(x,y)+.45),(x+.35,y+.05,F0(x,y)+.72),(x+.62,y+.1,F0(x,y)+.60)],[.07,.06,.045,.01],'plaster',5,(1.3,1.24,1.1))
 # --- along the mountain path: what stands along the real one
 TP=lambda t,s,o:(float(px(t))+s*(float(wd(t))+o),float(wy(t))); tp=[]
 for _ in range(4000):
@@ -303,4 +306,4 @@ with at(dx,dy,dz-.03,0,.42):
     box((0,.22,1.6),(2.16,.36,3.24),'rock',(.80,.81,.86)); box((0,.02,1.7),(1.7,.08,2.5),'stone',(.70,.74,.76)); [blob((R.uniform(-1.05,1.05),-.05,R.uniform(1.4,3.3)),(.16,.08,.18),'leaf',1,.3,tv((.7,.95,.6),.12)) for _ in range(26)]
 SUN=(-.55,-.42,.60); sy=min(y for y in np.arange(-70,-30,.25) if F0(-16,y)>.45); print('start',sy); g=lambda x,y:[x,round(F0(x,y),2),round(-float(y),2)]
 def bl(X,Y): return (H(X,Y)<-.10)|(H(X,Y)>5.0)|(slope(X,Y)>1.25)|((tu(Y)>5)&(tu(Y)<CT+20)&(np.abs(X-px(tu(Y)))<9))
-finish('map',dict(sun=SUN,sun_k=4.3,sun_c=(1,.92,.80),soft=1.,sky=(.50,.66,1.0),sky_k=1.0,exp=2.7,vk=1.7,block=bl,extra=dict(mask=mask(EXT,1400,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],start=g(-16.,sy+1.2),town=g(*TOWN),bridge=g(bx,by),tower=g(*TOWER),crystal=g(*CRYS),oasis=g(OASIS[0],OASIS[1]-6.8),pit=g(PIT[0],PIT[1]),up=g(16.6,31.5))),ext=(-104,-84,104,84),cell=.4,samples=28,ground=(1660,1334),floor=H)
+finish('map',dict(sun=SUN,sun_k=4.3,sun_c=(1,.92,.80),soft=1.,sky=(.50,.66,1.0),sky_k=1.0,exp=2.7,vk=1.7,block=bl,extra=dict(mask=mask(EXT,1400,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],start=g(-16.,sy+1.2),town=g(*TOWN),bridge=g(bx,by),tower=g(*TOWER),oasis=g(OASIS[0],OASIS[1]-6.8),pit=g(PIT[0],PIT[1]),up=g(16.6,31.5))),ext=(-104,-84,104,84),cell=.4,samples=28,ground=(1660,1334),floor=H)

@@ -137,4 +137,8 @@ _c=lambda g,d=.16:lay((modes((3150,5230,7480,9900),(d,d*.8,d*.5,d*.3),(1,.8,.5,.
 out('coin',room(lay((_c(1.,.30),0,1),(_c(.8,.24),.34,.8),(_c(.6,.2),.58,.62),(_c(.5,.16),.74,.5),*[(_c(.3,.07),.84+.75*(1-.86**i),.42*.95**i) for i in range(16)]),1.0,.38,700,14000),.70)
 # a cobra: a rush of air that opens fast, wavers and dies away
 _t=t_(1.15); _n=noise(1.15); out('hiss',room((sweep(_n,np.interp(_t,[0,.12,.5,1.15],[3200,6200,5400,3800]),1.5)+.5*filt(_n,4500,11000))*np.interp(_t,[0,.05,.22,.75,1.15],[0,1,.75,.5,0])*(1+.22*np.sin(2*np.pi*23*_t)),.25,.14,900,12000),.50)
+# a horse: a whinny that starts high, falls and shakes, and a snort at the end; and one hoof on dry ground
+_t=t_(1.35); _f=np.interp(_t,[0,.10,.30,.80,1.35],[620,1180,1040,620,330])*(1+np.interp(_t,[0,.15,.4,1.2],[0,.02,.10,.13])*np.sin(2*np.pi*np.cumsum(np.interp(_t,[0,1.35],[13,8.5]))/SR)); _p=2*np.pi*np.cumsum(_f)/SR
+_v=sum(np.sin(_p*k_)*g_ for k_,g_ in((1,1.),(2,.75),(3,.55),(4,.30),(5,.2),(6,.12)))+.5*noise(1.35); _v=drive(_v*.6,1.7); out('neigh',room(lay((filt(sweep(_v,np.interp(_t,[0,.3,1.35],[1500,2300,1200]),1.2)+.45*_v,300,7500)*np.interp(_t,[0,.05,.35,1.0,1.35],[0,1,.9,.45,0]),0,1),(filt(noise(.35),250,3200)*env(.35,.03,.10)*(1+.8*np.sign(np.sin(2*np.pi*31*t_(.35)))),1.22,.9)),.5,.22),.55)
+out('hoof',lay((thump(150,58,.22,.05),0,1.),(filt(crack(.03,2600,.006),400,5000),0,.5),(filt(noise(.12),300,2200)*env(.12,.004,.03),.01,.5)),.62)
 stone()

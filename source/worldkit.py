@@ -393,8 +393,8 @@ def gwin(w,h,lit=0,t=(.95,.97,1.08),d=.16):
     box((0,-d*.75,-b*.42),(w+b*3.2,d*1.5,b*.8),'stone',tuple(np.array(t)*1.06))
 
 def fruit(kind,x,y,z,r=.055):
-    if kind=='bread': blob((x,y,z),(r*1.9,r*1.25,r*.95),'bloom',1,.06,tv((1.30,.74,.32),.08)); return
-    t={'apple':(1.45,.17,.12),'gold':(1.62,1.18,.16),'green':(.62,1.12,.20)}[kind]; blob((x,y,z),{'apple':(r,r,r*.92),'gold':(r*1.18,r*.88,r*.88),'green':(r*.90,r*.90,r*1.18)}[kind],'bloom',1,.03,tv(t,.10)); beam((x,y,z+r*.8),(x+r*.2,y,z+r*1.35),.010,mat='beam')
+    if kind=='bread': blob((x,y,z),(r*1.9,r*1.25,r*.95),'plaster',1,.06,tv((1.30,.74,.32),.08)); return
+    t={'apple':(1.45,.17,.12),'gold':(1.62,1.18,.16),'green':(.62,1.12,.20)}[kind]; blob((x,y,z),{'apple':(r,r,r*.92),'gold':(r*1.18,r*.88,r*.88),'green':(r*.90,r*.90,r*1.18)}[kind],'plaster',1,.03,tv(t,.10)); beam((x,y,z+r*.8),(x+r*.2,y,z+r*1.35),.010,mat='beam')
 def fruitbowl(kind,x,y,z,r=.30):
     """a clay bowl with a heap of real fruit in it"""
     lathe([(r*.42,0),(r*.50,.02),(r*.92,.12),(r*1.04,.17),(r*.96,.175),(r*.80,.10),(0,.08)],'plaster',(x,y,z),14,{'apple':(.50,.78,.98),'gold':(.92,.52,.34),'green':(1.1,.92,.66),'bread':(.96,.66,.42)}[kind]); q=.058 if kind!='bread' else .066

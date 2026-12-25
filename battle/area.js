@@ -6,6 +6,7 @@ import{SHAKE}from'./shake.js';
 export const LOOK={
  house:{fog:[0x2a2230,40,90],sky:0x120e16,ground:[]},
  inn:{fog:[0x2a1e1a,40,90],sky:0x120c0a,ground:[]},
+ smithy:{fog:[0x1c100c,40,90],sky:0x0c0605,ground:[]},
  lodge:{fog:[0x2a1c12,40,90],sky:0x100a06,ground:[]},
  hut:{fog:[0x2a1c12,40,90],sky:0x100a06,ground:[]},
  town:{fog:[0xcfe0ee,95,430],sky:[0x5f9fe0,0xd9e9f4],ground:['grass','cobble','dirt','dirt'],lift:1.0},
@@ -17,6 +18,7 @@ export const LOOK={
  peak:{fog:[0xc6dcea,40,330],sky:[0x4a90d8,0xdcecf2],ground:['grass','dirt','rock','snow'],lift:1.0},
  crypt:{fog:[0x070b16,26,90],sky:0x04060c,ground:[]},
  oasis:{fog:[0xeadcc0,70,430],sky:[0x3c8ede,0xf4e6cc],ground:['sand','dirt','rock','grass'],lift:1.0},
+ pit:{fog:[0xeadcc0,60,400],sky:[0x3c8ede,0xf4e6cc],ground:['sand','dirt','rock','grass'],lift:1.0},
  dunes:{fog:[0xeadcc0,60,400],sky:[0x3c8ede,0xf4e6cc],ground:['sand','dirt','rock','grass'],lift:1.0},
  court:{fog:[0x8f94ac,28,210],sky:[0x4a5478,0xb4b0c4],ground:['grass','cobble','dirt'],lift:1.0},
  flight:{fog:[0x8c9cc4,46,330],sky:[0x5c8fd4,0xf0d4b4],ground:[],lift:1.0},
@@ -77,7 +79,7 @@ export async function loadArea(name,slow=false){
   else if(m==='plank'&&name==='bridge'){u.map={value:await tex(file(m))};      // every board gets its own piece of wood, colour, nails and wear
    f=`uniform sampler2D map,lm;uniform float cm,lk;varying vec2 u,u1;varying vec3 k,wp;float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}void main(){float a=(wp.x+10.714)/.46584,i=floor(a),x=a-i,r=h2(vec2(i,3.)),r2=h2(vec2(i,7.));vec2 q=vec2((r>.5?x:1.-x)*.94+.03,wp.z/3.2+r2*5.),g=vec2(wp.x/.4,wp.z/3.2);vec3 t=textureGrad(map,q,dFdx(g),dFdy(g)).rgb;t*=mix(.72,1.18,r2);t=mix(t,vec3(dot(t,vec3(.33)))*vec3(1.04,1.,.93),r*.12);t*=vec3(1.30,1.04,.70);float w=n2(wp.xz*1.3)*.6+n2(wp.xz*5.)*.4;t*=.74+.46*w;float walk=smoothstep(2.6,.6,abs(wp.z+(w-.5)));t=mix(t,t*1.16+.012,walk*.6);
    float ed=min(x,1.-x);t*=.45+.55*smoothstep(.03,.12,ed);float nz=min(min(abs(wp.z-2.16),abs(wp.z+2.16)),abs(wp.z)),nd=length(vec2((min(abs(x-.24),abs(x-.76)))*.4,nz));t*=1.-.35*smoothstep(.055,.012,nd);t=mix(t,vec3(.05,.045,.045),smoothstep(.0145,.0105,nd));vec3 l=pow(texture2D(lm,u1).rgb,vec3(2.2))*lk;gl_FragColor=fin(t*k*cm*l,1.);#include <colorspace_fragment>\n}`}
-  else if(m==='sea'){u.map={value:await tex(file('water'))};u.skyC={value:new T.Color(L.sky[1])};f=`uniform sampler2D map;uniform vec3 skyC;uniform float cm,time;varying vec3 k,wp;void main(){float D=k.r*cm*4.-.4;vec2 p=wp.xz;float n=texture2D(map,p/9.+vec2(time*.012,time*.007)).g,n2=texture2D(map,p.yx/5.3-vec2(time*.017,time*.010)).g,h=n+n2-1.;D+=.05*sin(time*.8+p.x*.09)+h*.05;
+  else if(m==='sea'){u.map={value:await tex(file('water'))};u.skyC={value:new T.Color(L.sky[1])};f=`uniform sampler2D map;uniform vec3 skyC;uniform float cm,time;varying vec3 k,wp;void main(){if(length(wp.xz-vec2(62.,38.))<5.5)discard;float D=k.r*cm*4.-.4;vec2 p=wp.xz;float n=texture2D(map,p/9.+vec2(time*.012,time*.007)).g,n2=texture2D(map,p.yx/5.3-vec2(time*.017,time*.010)).g,h=n+n2-1.;D+=.05*sin(time*.8+p.x*.09)+h*.05;
    vec3 c=mix(vec3(.30,.74,.70),vec3(.035,.25,.46),smoothstep(.1,3.2,D));c*=.92+h*.55;vec3 v=normalize(cameraPosition-wp);float fr=pow(1.-clamp(v.y,0.,1.),4.);c=mix(c,skyC*.95,fr*.62);
    float sp=smoothstep(.72,.95,n*n2*1.9+.22*fr);c+=vec3(1.,.97,.88)*sp*.55;float fo=smoothstep(.13+h*.10,.02,D)+smoothstep(.10,.0,abs(fract(D*1.25+time*.10+h*.35)-.5))*smoothstep(1.15,.15,D)*.55;c=mix(c,vec3(1.),clamp(fo,0.,1.)*.88);
    float al=mix(.42,.97,smoothstep(.0,1.5,D));al=max(al,clamp(fo,0.,1.)*.9)*smoothstep(-.10,.03,D);gl_FragColor=fin(c,al);#include <colorspace_fragment>\n}`}
