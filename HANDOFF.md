@@ -24,3 +24,10 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 ## Still to do
 - The blue room behind the door under the mountain (the owner said: later).
 - Ideas not asked for yet: none.
+
+## Draft 17, last additions
+- Mega antlion (size 4.3, 820 HP), pit rebuilt 1.6 times larger (`source/pit.py`). New moves in `game.js`: `snapAt`, `boulders`, `frenzy` (below half HP), `stream` (sand running all the time).
+- Options: "Tap to move" (`fb-tap`, off by default). Path finding is `plot`/`tapAt` in `world.js`; always runs. Right click menu is blocked on the page.
+- Giant catching you: `cutOff` in `flight.js`, used by `pounce` and `caught`.
+- Ghost knight B in the giant fight stands beside the giant.
+- tests/: tp (tap to move), gc (catch scene), kb (knights), pos (distance of foes to walls), op (options).

@@ -7,7 +7,7 @@ from mathutils import Vector,Matrix,Euler
 from skimage.measure import marching_cubes
 from scipy.interpolate import PchipInterpolator
 from PIL import Image
-WHO=os.environ.get('WHO','slime'); OUT=sys.argv[1] if len(sys.argv)>1 else '.'; T0=time.time(); SZ=1024
+WHO=os.environ.get('WHO','slime'); OUT=sys.argv[1] if len(sys.argv)>1 else '.'; T0=time.time(); SZ=2048 if WHO=='antlion' else 1024
 V=lambda *a:np.array(a,float); nz=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-9); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); mix=lambda a,b,t:np.asarray(a,float)*(1-t)+np.asarray(b,float)*t
 rg=np.random.default_rng(5); LAT=rg.random((32,32,32))
 def noise(P):
@@ -29,7 +29,9 @@ def ell(c,r,rot=None):
 def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
 BONES={}; GROUPS=[]                    # name:(head,parent)   groups: dict(parts=[(sdf,bone)],k,cut,h,col,tris)
 def bone(n,h,p=None): BONES[n]=(V(*h),p)
-def group(parts,col,k=.04,cut=None,h=.02,tris=2500,mod=None,soft=.03): GROUPS.append(dict(parts=parts,col=col,k=k,cut=cut,h=h,tris=tris,mod=mod,soft=soft))
+def group(parts,col,k=.04,cut=None,h=.02,tris=2500,mod=None,soft=.03):
+    if WHO=='antlion': h,tris=h*.74,int(tris*1.9)      # it is shown four times as big as the others
+    GROUPS.append(dict(parts=parts,col=col,k=k,cut=cut,h=h,tris=tris,mod=mod,soft=soft))
 def sheet(verts,faces,bone_,col): GROUPS.append(dict(verts=np.array(verts,float),faces=faces,bone=bone_,col=col))
 def field(g,P):
     d=None
