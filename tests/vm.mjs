@@ -1,0 +1,2 @@
+import {all,voiceId} from '/home/user/hero/battle/lines.js';import fs from 'fs';const D='/home/user/hero/battle/audio/voice/',w=new Set(all().map(([a,b])=>voiceId(a,b)+'.mp3')),h=fs.readdirSync(D);
+const m=[...w].filter(x=>!h.includes(x)),u=h.filter(x=>!w.has(x));console.log('need',w.size,'missing',m.length,'unused',u.length);if(process.argv[2]){fs.mkdirSync(process.argv[2],{recursive:true});for(const x of u)fs.renameSync(D+x,process.argv[2]+'/'+x)}

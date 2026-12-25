@@ -25,6 +25,22 @@ def hurdle(F,A,lift,who):
     if who=='mage':
         for q in(pre,top,ld): q.update(arr(dict(l=(.25,-.24,.98),lb=(-.25,-.9,.3))))
     return spline([(0,a),(3,pre),(9,top),(13,{**top,'fL':V(.09,-.44,.40,-4,0),'fR':V(-.16,.30,.60,66,-10)}),(18,ld),(22,z)],22,False)
+def slide(F,A,lift,who):
+    """feet first under something chest high: down on the right hip (5), left leg stretched out in front, the right hand trailing on the floor, up again (17) and running (24)"""
+    a=flee(F,A,lift,who)[0]; m=who=='mage'
+    pre={**a,**arr(dict(hp=(0,.02,-.30),hr=(4,0,-10),sp=(4,0,0),ch=(6,0,4),hd=(-6,0,4),fL=(.10,-.52,.14,-18,0),fR=(-.12,.10,.10,20,10),l=(.34,-.32,.92),r=(-.36,.22,.74)))}
+    dn={**a,**arr(dict(hp=(0,.06,-.60),hr=(-26,0,-16),sp=(8,0,2),ch=(10,0,8),hd=(12,0,10),fL=(.10,-.86,.13,-26,0),fR=(-.17,-.26,.09,-4,-24),l=(.30,-.40,.66),lb=(-.4,-.7,.6),r=(-.40,.40,.16),rb=(.3,-.8,.2)))}
+    up_={**a,**arr(dict(hp=(0,-.06,-.32),hr=(24,0,-4),sp=(6,0,0),ch=(4,0,0),hd=(-18,0,2),fL=(.09,-.30,.09,0,0),fR=(-.12,.26,.16,36,10),l=(.32,-.02,.86),r=(-.32,-.28,.92)))}
+    if m:
+        for q in(pre,dn,up_): q.update(arr(dict(l=(.26,-.30,.80 if q is not dn else .56),lb=(-.25,-.9,.3))))
+    return spline([(0,a),(3,pre),(6,dn),(11,{**dn,'hp':V(0,.05,-.605),'hr':V(-23,0,-14)}),(15,dn),(20,up_),(25,a)],25,False)
+def stumble(F,A,lift,who):
+    """caught a foot on something: pitches forward, arms flung out, three wild steps, and running again"""
+    a=flee(F,A,lift,who)[0]
+    b={**a,**arr(dict(hp=(.02,-.10,-.16),hr=(36,4,-10),sp=(8,0,0),ch=(4,0,8),hd=(-26,0,0),fL=(.10,.34,.40,60,0),fR=(-.10,-.24,.10,0,0),l=(.44,-.50,1.02),lb=(-.3,-.6,.7),r=(-.46,-.36,1.16),rb=(.3,-.6,.7)))}
+    c={**b,**arr(dict(hp=(-.03,-.14,-.27),hr=(46,-5,10),fL=(.12,-.46,.12,-4,0),fR=(-.10,.36,.30,56,0),l=(.40,-.62,.70),r=(-.44,-.10,1.12)))}
+    d={**b,**arr(dict(hp=(.02,-.08,-.17),hr=(28,3,-6),fL=(.10,.30,.30,50,0),fR=(-.10,-.36,.11,-4,0),l=(.40,-.16,1.10),r=(-.38,-.44,.98)))}
+    return spline([(0,a),(4,b),(10,c),(16,d),(24,a)],24,False)
 # ---- the sword. It lies across both palms, his hands .54 apart; Owen's go between them
 PALM=dict(rb=(-1,0,.12),lb=(1,0,.12),pR=(-.7,.55,-1),pL=(.7,.55,-1),op=(10,),opR=(10,),hR=(0,-1,.10),hL=(0,-1,.10),hw=(.85,))
 def king(RS):

@@ -59,6 +59,8 @@ export function makeArmor({scene,clock,sfx,floor,snap,shade}){
  return{dress,
   // returns true when plates came off
   chip(a){const r=a.hp/a.max,s=r<=.34?2:r<=.67?1:0;if(s<=a.lost)return false;const from=a.lost;a.lost=s;loose(a,k=>rank(k)>from&&rank(k)<=s,1);a.sm.material=a.sm.material.map((m,i)=>i>0&&i<=s?off:m);return true},
-  burst(a,cam,puff,stays){loose(a,k=>k!=='ghost'&&(rank(k)===0||rank(k)>a.lost),1.25);a.root.visible=a.sh.visible=false;a.gone=true;if(!stays)leave(a,cam,puff)},
+  // the blow that would have finished it: every plate flies off at once and only the ghost inside is left standing for the rest of the combo
+  bare(a){if(a.bared)return;a.bared=true;loose(a,k=>k!=='ghost'&&(rank(k)===0||rank(k)>a.lost),1.25);a.sm.material=[a.gm,a.gm,a.gm,a.gm]},
+  burst(a,cam,puff,stays){if(!a.bared)loose(a,k=>k!=='ghost'&&(rank(k)===0||rank(k)>a.lost),1.25);a.root.visible=a.sh.visible=false;a.gone=true;if(!stays)leave(a,cam,puff)},
   tick(d){plates(d);staffTick(d);for(let i=live.length;i--;){const p=live[i];if(p.ghost&&p.f(d)){scene.remove(p.o);p.o.material.dispose();live.splice(i,1)}}},
   clear(){for(const p of live.splice(0)){scene.remove(p.o);p.o.material.dispose();if(!p.ghost)p.g.dispose();if(p.sh){scene.remove(p.sh);p.sh.geometry.dispose();p.sh.material.dispose()}}},get count(){return live.length},get list(){return live}}}

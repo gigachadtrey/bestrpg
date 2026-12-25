@@ -91,26 +91,28 @@ def blob(c,r,mat='leaf',sub=2,wob=.22,tint=(1,1,1),flat=0):
     return p
 def solid(w,d,x=0,y=0,pad=0): c=M[0]@V(x,y,0)+M[1]; ax=nz(M[0]@V(1,0,0)); s=np.linalg.norm(M[0]@V(1,0,0)); COL.append(('b',c[0],c[1],ax[0],ax[1],w/2*s+pad,d/2*s+pad))
 def post(r,x=0,y=0): c=M[0]@V(x,y,0)+M[1]; COL.append(('c',c[0],c[1],r))
+PROPS=[]      # small things that wobble when somebody bumps into them: x, height, z, radius, what they sound like
+def prop(r,k,q=(0,0,0)): c=M[0]@V(*q)+M[1]; s=float(np.linalg.norm(M[0]@V(1,0,0))); PROPS.append([round(float(c[0]),2),round(float(c[2]),2),round(-float(c[1]),2),round(r*s,2),k])
 def walk(*q): WALK.append([M[0]@V(*p)+M[1] for p in q])
 
 # ------------------------------------------------------------------ props
 def barrel(x,y,z=0,s=1.):
     with at(x,y,z,R.uniform(0,90),s):
-        lathe([(.24,0),(.30,.18),(.32,.40),(.30,.62),(.24,.80)],'plank',n=10,tint=tv((.92,.86,.82))); lathe([(.24,.80),(.22,.77),(0,.77)],'plank',n=10)
+        prop(.35,1); lathe([(.24,0),(.30,.18),(.32,.40),(.30,.62),(.24,.80)],'plank',n=10,tint=tv((.92,.86,.82))); lathe([(.24,.80),(.22,.77),(0,.77)],'plank',n=10)
         for h,r in((.10,.285),(.30,.325),(.52,.325),(.70,.285)): lathe([(r-.004,h-.025),(r+.006,h-.022),(r+.006,h+.022),(r-.004,h+.025)],'iron',n=10)
         post(.32)
 def crate(x,y,z=0,s=.62,rz=None,top=None,col=True):
     with at(x,y,z,R.uniform(-12,12) if rz is None else rz):
-        box((0,0,s/2),(s,s,s),'plank',tv((1,.95,.88)),top=top)
+        prop(s*.76,1); box((0,0,s/2),(s,s,s),'plank',tv((1,.95,.88)),top=top)
         for a in(-1,1):
             for b in(-1,1): box((a*s/2,b*s/2,s/2),(.07,.07,s+.02),'beam')
             for h in(.04,s-.04): box((0,a*s/2,h),(s,.05,.08),'beam',rot=True); box((a*s/2,0,h),(.05,s,.08),'beam',rot=True)
         if col: solid(s,s)
 def sack(x,y,z=0,s=1.,t=(.80,.68,.50)):
-    with at(x,y,z,R.uniform(0,360),s): lathe([(.17,0),(.25,.06),(.27,.22),(.22,.40),(.10,.50),(.06,.53),(.11,.60)],'cloth',n=9,tint=tv(t)); post(.25)
+    with at(x,y,z,R.uniform(0,360),s): prop(.29,2); lathe([(.17,0),(.25,.06),(.27,.22),(.22,.40),(.10,.50),(.06,.53),(.11,.60)],'cloth',n=9,tint=tv(t)); post(.25)
 def pot(x,y,z=0,s=1.,plant=True,t=(.86,.50,.36)):
     with at(x,y,z,R.uniform(0,360),s):
-        lathe([(.12,0),(.18,.10),(.20,.26),(.22,.28),(.22,.33),(.17,.33),(.16,.29),(0,.29)],'plaster',n=10,tint=t)
+        prop(.25,0); lathe([(.12,0),(.18,.10),(.20,.26),(.22,.28),(.22,.33),(.17,.33),(.16,.29),(0,.29)],'plaster',n=10,tint=t)
         if plant: blob((0,0,.46),(.24,.24,.20),'bloom' if plant=='b' else 'leaf',1)
 class tilt:
     """rotate everything inside by a (degrees) about the x axis, then b about y, around point p"""
@@ -256,6 +258,7 @@ def regrid(area,ext,cell,floor,light):
     for k,a in(('h',np.clip((Hf-g['zmin'])*500,0,65535).astype(np.uint16)),('d',np.clip((D+2)/6*255,0,255).astype(np.uint8))): p,t,n=J['at'][k]; b=a.tobytes(); assert n==a.size and t==a.dtype.name; B[p:p+len(b)]=b
     open(f'{o}/{area}.bin','wb').write(B); json.dump(J,open(f'{o}/{area}.json','w'),separators=(',',':')); np.save(f'{o}/{area}_d.npy',D); np.save(f'{o}/{area}_h.npy',Hf); print(area,'grid renewed %.0fs'%(time.time()-T0)); sys.stdout.flush(); os._exit(0)
 def finish(area,light,ext=None,cell=.25,samples=48,size=2048,ground=None,density=None,floor=None):
+    if os.environ.get('PROPS'): open(os.environ['PROPS'],'w').write(json.dumps(PROPS)); sys.stdout.flush(); os._exit(0)
     print(area,'faces',len(F_),'%.0fs'%(time.time()-T0)); sc=bpy.context.scene
     if os.environ.get('GRID'): regrid(area,ext,cell,floor,light)
     for o in list(sc.objects): bpy.data.objects.remove(o)      # the startup cube would sit in the middle of the room and block the light
@@ -333,7 +336,7 @@ def finish(area,light,ext=None,cell=.25,samples=48,size=2048,ground=None,density
     for i,f in enumerate(F_):
         n=len(f[0]); t=ar(f[3],n)
         if f[2] in VC and f[2] not in('glow','flame','far') and f[5]: t=t*np.array([lit(p,V(*q),np.asarray(f[5][2])@np.eye(3) if False else p-nz(V(*q)),f[5][3]) for p,q in zip(f[0],f[5][1])])/light.get('vk',1.)
-        w_=np.asarray(f[1],float); w_=w_*0 if f[2]=='ground' else w_-np.floor(w_.min(0)) if np.abs(w_).max()>30 else w_; assert np.abs(w_).max()<40,(f[2],np.abs(w_).max(),np.asarray(f[0]).tolist())
+        w_=np.asarray(f[1],float); w_=w_*0 if f[2] in('ground','far') else w_-np.floor(w_.min(0)) if np.abs(w_).max()>30 else w_; assert np.abs(w_).max()<40,(f[2],np.abs(w_).max(),np.asarray(f[0]).tolist())
         P.append(f[0]);U.append(w_);U2.append(np.array(RU.get(i,[(size-.5,size-.5)]*n))/size);C_.append(t); FA.append(np.full(n,f[2] in('far','sea'))); k=(f[4],f[2]); IDX.setdefault(k,[]).extend([nv,nv+1,nv+2]+([nv,nv+2,nv+3] if n==4 else [])); nv+=n
     P=np.concatenate(P); g=np.stack([P[:,0],P[:,2],-P[:,1]],1).astype(np.float32); U=np.concatenate(U).astype(np.float32); U2=np.clip(np.concatenate(U2)*65535,0,65535).astype(np.uint16); CM=2.; C_=np.clip(np.concatenate(C_)/CM*255,0,255).astype(np.uint8)
     # weld identical corners
@@ -369,3 +372,46 @@ def terrain(ext,step,H,mat='ground'):
     x0,y0,x1,y1=ext; nx,ny=round((x1-x0)/step),round((y1-y0)/step); xs=np.linspace(x0,x1,nx+1); ys=np.linspace(y0,y1,ny+1); X,Y=np.meshgrid(xs,ys); Z=H(X,Y)
     for j in range(ny):
         for i in range(nx): q=[(j,i),(j,i+1),(j+1,i+1),(j+1,i)]; face([(X[a],Y[a],Z[a]) for a in q],[(X[a],-Y[a]) for a in q],mat,(1,1,1),'ground',True)
+
+def gwin(w,h,lit=0,t=(.95,.97,1.08),d=.16):
+    """a pointed castle window on a wall that faces -y, standing on z=0: leaded glass deep between dressed stones, with a sill. lit: 0 dark, 1 candle light, 2 cold light"""
+    a=w*.85; n=5; e=[(w/2*(1-(i/n)**1.7),h-a+a*sin(pi/2*i/n)**.92) for i in range(n+1)]; L=[(-w/2,0)]+[(-x,z) for x,z in e]; Rr=[(w/2,0)]+e
+    lo,hi=(((.07,.10,.19),(.30,.42,.62)),((.95,.46,.12),(1.5,1.05,.48)),((.12,.50,.62),(.55,1.15,1.25)))[lit]; col=lambda z:tuple(np.array(lo)+(np.array(hi)-np.array(lo))*(z/h if lit!=1 else 1-abs(z/h-.4)))
+    for i in range(len(L)-1):
+        (x0,z0),(x1,z1)=L[i],L[i+1]; f=[V(x0,-.02,z0),V(-x0,-.02,z0),V(-x1,-.02,z1),V(x1,-.02,z1)]; c=[col(z0),col(z0),col(z1),col(z1)]
+        if abs(x1)<1e-6: face(f[:3],[(0,0)]*3,'glow',c[:3])
+        else: face(f,[(0,0)]*4,'glow',c)
+    k=w*.045; [box((0,-.05,(h-a*.15)/2),(k,.03,h-a*.15),'iron',(.5,.5,.6))]; m=max(2,int(round(h/w*1.5)))
+    for i in range(1,m): z=(h-a)*i/(m-1) if m>1 else 0; box((0,-.045,z),(w,.025,k),'iron',(.5,.5,.6))
+    b=w*.24
+    for s in(-1,1):
+        q=max(2,int(round((h-a)/(w*.55)))); zz=(h-a)/q
+        for i in range(q): box((s*(w/2+b*(.5+.18*(i%2))),-d/2,zz*(i+.5)),(b*(1+.36*(i%2)),d,zz*.95),'stone',tuple(np.array(t)*(1.0 if i%2 else .92)))
+        for i in range(n):
+            (x0,z0),(x1,z1)=e[i],e[i+1]; g=lambda x,z:(x+b*1.05*cos(pi/2*((z-(h-a))/a)),z+b*1.15*(z-(h-a))/a); o0,o1=g(x0,z0),g(x1,z1); P=[(s*x0,-d,z0),(s*o0[0],-d,o0[1]),(s*o1[0],-d,o1[1]),(s*x1,-d,z1)]; tt=tuple(np.array(t)*(.94+.12*(i%2)))
+            quad(*(P if s>0 else P[::-1]),'stone',tt); U=[(s*x0,-.02,z0),(s*x0,-d,z0),(s*x1,-d,z1),(s*x1,-.02,z1)]; quad(*(U if s>0 else U[::-1]),'stone',tuple(np.array(t)*.6)); O=[(s*o0[0],-d,o0[1]),(s*o0[0],0,o0[1]),(s*o1[0],0,o1[1]),(s*o1[0],-d,o1[1])]; quad(*(O if s>0 else O[::-1]),'stone',tuple(np.array(t)*.9))
+    box((0,-d*.75,-b*.42),(w+b*3.2,d*1.5,b*.8),'stone',tuple(np.array(t)*1.06))
+
+def fruit(kind,x,y,z,r=.055):
+    if kind=='bread': blob((x,y,z),(r*1.9,r*1.25,r*.95),'bloom',1,.06,tv((1.30,.74,.32),.08)); return
+    t={'apple':(1.45,.17,.12),'gold':(1.62,1.18,.16),'green':(.62,1.12,.20)}[kind]; blob((x,y,z),{'apple':(r,r,r*.92),'gold':(r*1.18,r*.88,r*.88),'green':(r*.90,r*.90,r*1.18)}[kind],'bloom',1,.03,tv(t,.10)); beam((x,y,z+r*.8),(x+r*.2,y,z+r*1.35),.010,mat='beam')
+def fruitbowl(kind,x,y,z,r=.30):
+    """a clay bowl with a heap of real fruit in it"""
+    lathe([(r*.42,0),(r*.50,.02),(r*.92,.12),(r*1.04,.17),(r*.96,.175),(r*.80,.10),(0,.08)],'plaster',(x,y,z),14,{'apple':(.50,.78,.98),'gold':(.92,.52,.34),'green':(1.1,.92,.66),'bread':(.96,.66,.42)}[kind]); q=.058 if kind!='bread' else .066
+    for n,rr,h in((8,.72,.135),(5,.42,.205),(1,0,.285)):
+        if kind=='bread' and n==8: n=5
+        o=R.uniform(0,6.28)
+        for i in range(n): a=o+i*2*pi/n; fruit(kind,x+cos(a)*r*rr,y+sin(a)*r*rr,z+h+R.uniform(-.008,.008),q*R.uniform(.93,1.08))
+def daisies(x,y,z=0,s=.5,n=5,cols=((1.75,1.72,1.62),),g=(.46,.92,.24)):
+    """a clump of real flowers: bent blades of grass, thin stems, heads with separate cupped petals round a raised yellow middle"""
+    p=V(x,y,z-.03); up=lambda v,m,t:face(v,[(.1,.1),(.9,.1),(.5,.9),(.1,.9)][:len(v)],m,t,('n',[(0,0,1)]*len(v),p,1),False)
+    for i in range(11):
+        a=R.uniform(0,2*pi); r=R.uniform(0,.42)*s; h=R.uniform(.45,.95)*s; o=p+V(cos(a)*r,sin(a)*r,0); b=a+R.uniform(-.8,.8); w=V(-sin(b),cos(b),0)*.030*(.6+s); lean=V(cos(b),sin(b),0)*h*R.uniform(.12,.40); m=o+lean*.35+V(0,0,h*.62); t=o+lean+V(0,0,h); c=tv(g,.16); lo=tuple(np.array(c)*.62)
+        up([o-w,o+w,m+w*.7,m-w*.7],'bloom',lo); up([m-w*.7,m+w*.7,t],'bloom',tuple(np.array(c)*1.18))
+    for i in range(n):
+        a=R.uniform(0,2*pi); r=R.uniform(.05,.46)*s; h=R.uniform(.75,1.15)*s; o=p+V(cos(a)*r*.6,sin(a)*r*.6,0); c=p+V(cos(a)*r,sin(a)*r,h); w=V(-sin(a),cos(a),0)*.007; up([o-w,o+w,c+w,c-w],'bloom',tuple(np.array(g)*.8))
+        nn=nz(V(cos(a)*.45+R.uniform(-.25,.25),sin(a)*.45+R.uniform(-.25,.25),1)); e1=nz(np.cross(nn,V(.3,.9,.1))); e2=np.cross(nn,e1); q=R.uniform(.040,.056)*(.75+.5*s); col=cols[int(R.integers(len(cols)))]; a0=R.uniform(0,6.28)
+        for k in range(7):
+            u=a0+k*2*pi/7; d=e1*cos(u)+e2*sin(u); v=e1*-sin(u)+e2*cos(u); A=c+d*q*.22; T=c+d*q*1.12+nn*q*.26; mid=c+d*q*.72+nn*q*.06; cc=tuple(np.array(col)*(.90+.14*(k%2)))
+            up([A,mid-v*q*.30,T],'bloom',cc); up([A,T,mid+v*q*.30],'bloom',tuple(np.array(cc)*.93))
+        for k in range(5): u,u2=k*2*pi/5,(k+1)*2*pi/5; up([c+(e1*cos(u)+e2*sin(u))*q*.34+nn*q*.05,c+(e1*cos(u2)+e2*sin(u2))*q*.34+nn*q*.05,c+nn*q*.30],'bloom',(1.75,1.12,.16))

@@ -156,15 +156,40 @@ def hornet():
     def rings(P): sh=P.shape; return np.zeros(sh[:-1])
     group([(cap((0,.16,Z+.0),(0,.27,Z-.005),.045,.050),'abd1'),(ell((0,.43,Z-.04),(.170,.20,.170),(-10,0,0)),'abd1'),(ell((0,.62,Z-.12),(.185,.19,.175),(-28,0,0)),'abd2'),(ell((0,.80,Z-.26),(.135,.17,.130),(-42,0,0)),'abd3'),(ell((0,.90,Z-.37),(.075,.13,.075),(-50,0,0)),'abd3')],abdomen,k=.05,h=.016,tris=2600)
     group([(cap((0,.95,Z-.44),(0,1.01,Z-.62),.024,.015),'abd3'),(cap((0,1.01,Z-.62),(0,.985,Z-.80),.015,.002),'abd3')],lambda P,N:np.c_[mix((.10,.05,.03),(.55,.30,.12),np.clip(N[:,2]*.5+.5,0,1)[:,None]),np.ones(len(P))],k=.01,h=.0085,tris=260)
-    hang=lr({'leg0.L':(18,14,0),'shin0.L':(0,16,0),'leg1.L':(10,16,0),'leg2.L':(-14,18,0),'shin2.L':(-12,0,0)})
-    def buzz(i,a=1.): f=(1 if i%2 else -1)*a; g=(i*2.4)%(2*pi); return lr({'wingF.L':(8*cos(g),-34*f+8*sin(g),0),'wingB.L':(-6*cos(g),-30*f+5*sin(g),0)})
+    hang=lr({'leg0.L':(20,16,0),'shin0.L':(-4,18,0),'leg1.L':(12,18,0),'shin1.L':(4,8,0),'leg2.L':(-12,20,0),'shin2.L':(-14,4,0)})
+    def buzz(i,a=1.):      # a stroke every three frames: down and forward, up and back. The hind pair follows a little later
+        o={}
+        for n,s in(('L',1),('R',-1)):
+            f,b=2*pi*i/3,2*pi*i/3-.7; o['wingF.'+n]=(9*cos(f)*a,-s*(56*sin(f)+6)*a,-s*13*cos(f)*a); o['wingB.'+n]=(-7*cos(b)*a,-s*(50*sin(b)+4)*a,-s*9*cos(b)*a)
+        return o
+    def alive(L,k=1,amp=1.,w0=1.):      # nothing on it is ever still: each leg swings on its own, the feet a little after the legs, the feelers search, the belly pumps
+        def o(i):
+            a=amp(i) if callable(amp) else amp; t=2*pi*i/L*k; q=buzz(i,w0(i) if callable(w0) else w0)
+            for n,s in(('L',1),('R',-1)):
+                for j in range(3): h=t+j*2.1+(0 if s>0 else 1.3); q[f'leg{j}.'+n]=(a*11*sin(h),s*a*7*sin(h+.9),s*a*7*cos(h)); q[f'shin{j}.'+n]=(a*17*sin(h-.9),s*a*13*sin(h-.4),0)
+                h=t*2+(0 if s>0 else 2.); q['ant.'+n]=(a*13*sin(h),s*a*5*sin(h*.5*2+1),s*a*11*cos(h)); q['jaw.'+n]=(0,0,s*a*(5+5*sin(t*2)))
+            q['abd1']=(a*3*sin(t*2),0,a*3*sin(t)); q['abd2']=(a*5*sin(t*2-.6),0,a*4*sin(t-.7)); q['abd3']=(a*7*sin(t*2-1.2),0,a*5*sin(t-1.4)); return q
+        return o
     q=lambda x=0,y=0,z=0,rx=0,ry=0,**k:{**hang,'hips':(rx,ry,0,x,y,z),**lr({a.replace('_','.'):b for a,b in k.items()})}
-    clip('Idle',60,[(0,q()),(15,q(.04,0,.05,2,3,jaw_L=(0,0,14))),(30,q(0,0,.09,0,0,abd2=(-6,0,0))),(45,q(-.04,0,.04,-2,-3,jaw_L=(0,0,12))),(60,q())],True,buzz)
-    for n,L,k in(('Walk',30,.6),('Run',20,1.)): clip(n,L,[(0,q(0,0,0,16*k,3)),(L//2,q(0,0,.05,20*k,-3,abd1=(8,0,0))),(L,q(0,0,0,16*k,3))],True,buzz)
-    clip('Hit',54,[(0,q()),(12,q(0,.30,.26,-22,0,abd1=(10,0,0),jaw_L=(0,0,20))),(17,q(0,.32,.28,-34,0,abd1=(-16,0,0),abd2=(-20,0,0),abd3=(-18,0,0))),(22,q(0,-.55,-.08,-46,0,abd1=(-34,0,0),abd2=(-34,0,0),abd3=(-20,0,0),leg0_L=(-30,0,0),leg1_L=(-34,0,0))),(27,q(0,-.55,-.06,-44,0,abd1=(-30,0,0),abd2=(-32,0,0),abd3=(-18,0,0),leg0_L=(-26,0,0))),(38,q(0,.10,.16,-10,0)),(54,q())],False,buzz)
-    clip('Raise',54,[(0,q()),(12,q(0,.05,.22,-18,0,abd1=(12,0,0),jaw_L=(0,0,26))),(40,q(0,.05,.26,-22,0,abd1=(14,0,0),jaw_L=(0,0,30))),(54,q())],False,lambda i:{**buzz(i,1.3),'hips':(2*sin(i*2.3),3*sin(i*1.7),0)} if 8<i<44 else buzz(i))
-    clip('Hurt',32,[(0,q()),(4,q(.06,.34,-.10,-28,18,abd1=(-24,0,0),leg0_L=(-30,0,10),leg2_L=(20,0,0))),(14,q(-.03,.22,-.22,12,-14)),(32,q())],False,buzz); clip('Dodge',34,[(0,q()),(8,q(.34,.36,.22,-14,30)),(18,q(.36,.34,.14,-6,12)),(34,q())],False,buzz)
-    clip('Die',50,[(0,q()),(5,q(0,.24,.0,-26,14)),(18,q(.05,.20,-.55,30,60,abd1=(-20,0,0))),(26,q(.10,.20,-1.03,8,150,abd1=(-24,0,0),abd2=(-26,0,0),leg0_L=(0,-50,0),leg1_L=(0,-56,0),leg2_L=(0,-50,0),shin0_L=(0,60,0),shin1_L=(0,60,0),shin2_L=(0,60,0))),(30,q(.10,.20,-.99,8,158,abd1=(-20,0,0),abd2=(-20,0,0),leg0_L=(0,-50,0),leg1_L=(0,-56,0),leg2_L=(0,-50,0),shin0_L=(0,60,0),shin1_L=(0,60,0),shin2_L=(0,60,0))),(50,q(.10,.20,-1.04,8,160,abd1=(-30,0,0),abd2=(-34,0,0),leg0_L=(0,-62,0),leg1_L=(0,-66,0),leg2_L=(0,-62,0),shin0_L=(0,80,0),shin1_L=(0,80,0),shin2_L=(0,80,0)))],False,lambda i:buzz(i,max(0,1-i/22)))
+    def legs(a,b,c,sa=(0,18,0),sb=(0,8,0),sc=(-14,4,0)): return dict(leg0_L=a,leg1_L=b,leg2_L=c,shin0_L=sa,shin1_L=sb,shin2_L=sc)
+    back=legs((44,20,14),(38,24,18),(22,26,14),(34,14,0),(30,10,0),(22,6,0)); cock=legs((-30,-14,-10),(-6,-10,4),(24,4,14),(-34,-8,0),(-16,-6,0),(20,0,0)); grab=legs((-52,-4,-46),(-46,2,-44),(-40,6,-38),(-26,30,-10),(-24,34,-10),(-30,26,-8)); hold=legs((-44,14,-40),(-40,18,-38),(-34,18,-32),(-18,58,-10),(-16,58,-10),(-22,48,-8)); fling=legs((-46,-34,-26),(6,-44,0),(40,-34,26),(-24,-26,0),(6,-34,0),(28,-22,0)); curl=legs((-18,58,-16),(0,64,0),(18,58,16),(-10,76,0),(0,84,0),(10,76,0))
+    clip('Idle',60,[(0,q(head=(2,0,0))),(10,q(.05,0,.03,2,5,head=(-3,-4,12))),(24,q(.02,-.03,.10,-2,-2,head=(4,0,14))),(36,q(-.06,.0,.06,2,-6,head=(-2,5,-10))),(48,q(-.03,.03,-.02,-1,2,head=(6,0,-12))),(60,q(head=(2,0,0)))],True,alive(60,2))
+    clip('Walk',30,[(0,q(0,0,0,13,3,head=(-9,0,0),**back)),(15,q(0,0,.06,17,-3,head=(-13,0,0),**back)),(30,q(0,0,0,13,3,head=(-9,0,0),**back))],True,alive(30,1,.9))
+    clip('Run',21,[(0,q(0,0,0,24,4,head=(-20,0,0),abd1=(-8,0,0),ant_L=(34,0,0),**back)),(10,q(0,0,.06,29,-4,head=(-24,0,0),abd1=(-12,0,0),ant_L=(38,0,0),**back)),(21,q(0,0,0,24,4,head=(-20,0,0),abd1=(-8,0,0),ant_L=(34,0,0),**back))],True,alive(21,1,.8,1.1))
+    # rears up with its legs spread, folds its belly under and drives the sting in while all six legs hold on; then it tears itself loose
+    calm=lambda a,b:(lambda i:1-.85*ss(a-4,a,i)*ss(b+6,b,i))
+    clip('Hit',54,[(0,q()),(7,q(0,.16,.10,4,0,head=(6,0,0),**back)),(13,q(0,.34,.32,-24,0,head=(18,0,0),abd1=(14,0,0),abd2=(12,0,0),abd3=(8,0,0),jaw_L=(0,0,30),ant_L=(-24,0,14),**cock)),(17,q(0,.36,.36,-36,0,head=(28,0,0),abd1=(6,0,0),abd2=(2,0,0),abd3=(-4,0,0),jaw_L=(0,0,36),ant_L=(-30,0,18),**cock)),(22,q(0,-.55,-.08,-46,0,head=(34,0,0),abd1=(-36,0,0),abd2=(-36,0,0),abd3=(-24,0,0),jaw_L=(0,0,-6),ant_L=(30,0,0),**grab)),(25,q(0,-.57,-.05,-43,0,head=(28,0,0),abd1=(-30,0,0),abd2=(-30,0,0),abd3=(-16,0,0),jaw_L=(0,0,-8),ant_L=(16,0,0),**hold)),(29,q(0,-.55,-.09,-47,0,head=(34,0,0),abd1=(-37,0,0),abd2=(-38,0,0),abd3=(-26,0,0),jaw_L=(0,0,-4),ant_L=(24,0,0),**hold)),(37,q(0,.06,.20,-6,0,head=(-4,0,0),abd1=(14,0,0),abd2=(18,0,0),abd3=(20,0,0),jaw_L=(0,0,16),ant_L=(-22,0,0),**fling)),(45,q(0,.05,.06,5,0,head=(4,0,0),abd1=(-5,0,0),abd2=(-7,0,0),abd3=(-8,0,0))),(54,q())],False,alive(30,1,calm(13,30),1.1))
+    clip('Raise',54,[(0,q()),(6,q(0,0,-.08,8,0,head=(8,0,0),**curl)),(14,q(0,.05,.26,-24,0,head=(14,0,0),abd1=(16,0,0),abd2=(10,0,0),jaw_L=(0,0,34),ant_L=(-26,0,20),**fling)),(27,q(0,.05,.22,-20,0,head=(20,0,0),abd1=(-8,0,0),abd2=(-16,0,0),abd3=(-18,0,0),jaw_L=(0,0,8),ant_L=(-14,0,26),**cock)),(40,q(0,.05,.28,-24,0,head=(12,0,0),abd1=(16,0,0),abd2=(12,0,0),jaw_L=(0,0,36),ant_L=(-28,0,18),**fling)),(54,q())],False,lambda i:(lambda b:{**b,'hips':(2.4*sin(i*2.3),3.4*sin(i*1.7),0)} if 8<i<44 else b)(alive(18,1,.9,1.25)(i)))
+    clip('Hurt',32,[(0,q()),(4,q(.06,.36,-.10,-30,20,head=(-26,10,16),abd1=(-26,0,0),abd2=(-24,0,0),abd3=(-18,0,0),ant_L=(38,0,0),jaw_L=(0,0,28),**fling)),(10,q(.02,.30,-.24,6,-20,head=(16,-8,-12),abd1=(16,0,0),abd2=(18,0,0),abd3=(16,0,0),ant_L=(-26,0,0),**back)),(18,q(-.05,.14,-.08,12,10,head=(8,0,6),abd1=(-6,0,0),abd2=(-10,0,0),ant_L=(12,0,0))),(32,q())],False,alive(16,1,1.,1.15))
+    clip('Dodge',34,[(0,q()),(4,q(-.05,0,-.05,4,-12,**curl)),(10,q(.36,.36,.24,-16,34,head=(8,-18,0),abd1=(8,0,-10),abd2=(8,0,-14),ant_L=(24,0,0),**back)),(18,q(.36,.34,.14,-4,-8,head=(2,6,0),abd1=(0,0,8),abd2=(0,0,12),**fling)),(26,q(.12,.12,.06,4,-12)),(34,q())],False,alive(17,1,.8,1.15))
+    # the wings give out, it drops, lands on its back and the legs fold up one after the other
+    dd=lambda k:{**{f'leg{j}_L':tuple(np.array(a)*(1-k[j])+np.array(b)*k[j]) for j,(a,b) in enumerate((((-20,-26,-14),(-14,58,-12)),((0,-30,0),(0,64,0)),((20,-26,14),(14,58,12))))},**{f'shin{j}_L':(0,-10+92*k[j],0) for j in range(3)}}
+    def last(i):
+        b=alive(12,1,max(0,1-i/20)*1.2,max(0,1-i/20))(i); k=(np.exp(-(i-26)/9.) if i>26 else 0)
+        for n,s in(('L',1),('R',-1)):
+            for j in range(3): b[f'shin{j}.'+n]=tuple(np.array(b[f'shin{j}.'+n])+V(0,s*26*k*sin(i*1.9+j*2+s),0)); b[f'leg{j}.'+n]=tuple(np.array(b[f'leg{j}.'+n])+V(9*k*sin(i*1.6+j+s),s*9*k*sin(i*1.5+j*2),0))
+        return b
+    clip('Die',50,[(0,q()),(5,q(0,.24,.0,-26,14,head=(-24,0,14),ant_L=(34,0,0),**fling)),(12,q(.02,.22,-.20,4,-24,head=(12,0,-10),abd1=(-14,0,0),**back)),(20,q(.06,.20,-.66,24,80,abd1=(-20,0,0),abd2=(-14,0,0),head=(10,0,0),**dd((0,0,0)))),(26,q(.10,.20,-1.03,8,150,abd1=(-24,0,0),abd2=(-26,0,0),head=(-14,0,0),ant_L=(-20,0,0),**dd((.1,0,.1)))),(30,q(.10,.20,-.98,8,160,abd1=(-16,0,0),abd2=(-16,0,0),head=(-6,0,0),**dd((.7,.2,.4)))),(37,q(.10,.20,-1.04,8,158,abd1=(-28,0,0),abd2=(-32,0,0),head=(-16,0,0),**dd((1,.8,.75)))),(50,q(.10,.20,-1.04,8,160,abd1=(-32,0,0),abd2=(-38,0,0),abd3=(-20,0,0),head=(-18,0,0),ant_L=(-26,0,-14),**dd((1,1,1))))],False,last)
 # ================================================================ the giant grasshopper
 def hopper():
     Z=.66; bone('hips',(0,0,Z)); bone('head',(0,-.40,Z+.08),'hips'); bone('jaw',(0,-.60,Z-.10),'head'); bone('abd1',(0,.18,Z),'hips'); bone('abd2',(0,.62,Z-.03),'abd1')
@@ -194,23 +219,79 @@ def hopper():
     group([(ell((0,-.24,Z+.09),(.165,.26,.185)),'hips'),(ell((0,-.02,Z+.0),(.150,.24,.160)),'hips'),(cap((0,-.36,Z+.08),(0,-.47,Z+.10),.10),'head')],pro,k=.05,mod=lambda P:-.018*ss(.030,.0,abs(P[...,0]))*ss(.15,.25,P[...,2]-Z),h=.0165,tris=2000)
     def bel(P,N): f=(P[:,1]*9.5)%1; c=mix(g2,tan,ss(-.02,-.10,P[:,2]-Z)[:,None]); return np.c_[c*(1-.50*ss(.80,.95,f)*ss(1.01,.97,f))[:,None]*(.85+.3*fbm(P,12))[:,None]*lit(N),np.ones(len(P))]
     group([(ell((0,.22,Z+.0),(.145,.24,.150)),'abd1'),(cap((0,.28,Z-.0),(0,.66,Z-.02),.135,.098),'abd1'),(cap((0,.66,Z-.02),(0,.98,Z+.02),.098,.038),'abd2'),(cap((.02,.98,Z+.03),(.03,1.08,Z+.075),.017,.004),'abd2'),(cap((-.02,.98,Z+.03),(-.03,1.08,Z+.075),.017,.004),'abd2')],bel,k=.05,mod=lambda P:.007*np.abs(np.sin(P[...,1]*9.5*pi)),h=.0165,tris=1500)
-    q=lambda y=0,z=0,rx=0,**k:{'hips':(rx,0,0,0,y,z),**lr({a.replace('_','.'):b for a,b in k.items()})}
-    # crouch: body down, legs fold so that the feet stay where they are
-    cr=q(.05,-.16,-3,thigh_L=(-19,0,0),shin_L=(33,0,0),foot_L=(-12,0,0),leg0_L=(0,-22,0),shin0_L=(0,34,0),leg1_L=(0,-22,0),shin1_L=(0,34,0))
-    lp=lambda y,z,rx,**k:q(y,z,rx,thigh_L=(44,0,0),shin_L=(-74,0,0),foot_L=(-30,0,0),leg0_L=(-24,16,0),shin0_L=(-10,26,0),leg1_L=(20,20,0),shin1_L=(0,26,0),**k)
-    fly=lambda i,a,b:lr({'wing.L':(0,(-52+(26 if i%2 else -26))*ss(a,a+3,i)*ss(b,b-4,i),26*ss(a,a+3,i)*ss(b,b-4,i))})
-    clip('Idle',76,[(0,q()),(20,q(0,-.012,0,ant_L=(-10,0,0),jaw=(8,0,0))),(38,q(0,0,0,head=(3,0,8),abd1=(-3,0,0))),(56,q(0,-.012,0,ant_L=(8,0,4),jaw=(9,0,0),head=(0,0,-6))),(76,q())],True)
-    st=lambda a:lr({'leg0.L':(0,0,16*a),'leg1.L':(0,0,-16*a),'thigh.L':(6*a,0,0),'shin.L':(-6*a,0,0)})
-    def wk(L): 
-        def o(i): a=sin(2*pi*i/L); r=st(1); return {k:(v[0]*a,v[1]*a,v[2]*a*(1)) if k.endswith('L') else (-v[0]*a,v[1]*a,v[2]*a) for k,v in r.items()}
+    # ---- six feet on the ground. Body, head, feelers and wings are posed by hand; the legs are solved for, so that a foot stays exactly where it is put
+    from scipy.optimize import least_squares
+    LEG={}
+    for s,n in((1,'L'),(-1,'R')):
+        for j,(y,fx,fy) in enumerate(((-.27,.30,-.30),(-.04,.36,.05))): LEG[f'{j}{n}']=([f'leg{j}.'+n,f'shin{j}.'+n],V((.11+fx)*s,y+fy,.03),None)
+        LEG['h'+n]=(['thigh.'+n,'shin.'+n,'foot.'+n],V(.33*s,.74,.05),V(0,-.20,-.022))
+    def Rm(a): a=np.radians(a); cx,cy,cz=np.cos(a); sx,sy,sz=np.sin(a); return np.array([[cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx],[sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx],[-sy,cy*sx,cy*cx]])
+    def solve(leg,hip,goal,flat,x0):
+        N,f,toe=LEG[leg]; H=[BONES[b][0] for b in N]; R0=Rm(hip[:3]); O=BONES['hips'][0]; T=O+np.array(hip[3:6]); to=lambda p:T+R0@(p-O)
+        def f_(x):
+            A=Rm(x[:3]*60); B=Rm((x[3]*60,x[4]*60*(toe is None),0)); knee=H[1]; p=H[0]+A@(knee+B@(f-knee)-H[0]); r=[(to(p)-goal)*12]
+            if toe is not None: C=Rm((x[5]*60,0,0)); d=R0@A@B@C@toe; r.append((d-toe*(1-flat)-flat*toe)*4 if flat>=0 else d*0)
+            return np.r_[np.concatenate(r),x*V(.10,.10,.10,.06,.06,.06),(x-x0)*.05]
+        return least_squares(f_,x0,method='lm',max_nfev=60).x
+    def feet(name,keys,loop=False,over=None):
+        """keys: [(frame,{leg:(dx,dy,dz,air)})], legs 0 1 h, L given and R mirrored unless named. air 0: from the resting place on the ground. air 1: carried along by the body"""
+        fr=CLIPS[name]; n=len(fr)-1; ex=[]
+        for k,q in keys:
+            o={}
+            for a in LEG: v=q.get(a,q.get(a[0],(0,0,0,0))); s=1 if a in q or a[1]=='L' else -1; o[a]=(v[0]*s,v[1],v[2],v[3] if len(v)>3 else 0)
+            ex.append((k,o))
+        X=np.array([k for k,_ in ex],float); C={}
+        for a in LEG:
+            Y=np.array([o[a] for _,o in ex],float); x=X
+            if loop: x=np.r_[X[:-1]-n,X,X[1:]+n]; Y=np.r_[Y[:-1],Y,Y[1:]]
+            C[a]=PchipInterpolator(x,Y)
+        for a,(N,f,toe) in LEG.items():
+            x=np.zeros(6)
+            for r in range(2 if loop else 1):
+                for i in range(n+1):
+                    g=C[a](i)+(np.array(over(i).get(a,(0,0,0,0)),float) if over else 0); hip=fr[i].get('hips',V(0,0,0,0,0,0,1,1,1)); O=BONES['hips'][0]; w=np.clip(g[3],0,1); p=f+g[:3]; b=O+hip[3:6]+Rm(hip[:3])@(p-O); goal=p*(1-w)+b*w; goal[2]=max(goal[2],.03) if w<.99 or name!='Die' else goal[2]
+                    x=solve(a,hip,goal,1-w,x); fr[i][N[0]]=np.r_[x[:3]*60,V(0,0,0,1,1,1)]; fr[i][N[1]]=np.r_[x[3]*60,x[4]*60*(toe is None),V(0,0,0,0,1,1,1)]
+                    if toe is not None: fr[i][N[2]]=np.r_[x[5]*60,V(0,0,0,0,0,1,1,1)]
+    q=lambda y=0,z=0,rx=0,x=0,ry=0,rz=0,**k:{'hips':(rx,ry,rz,x,y,z),**lr({a.replace('_','.'):b for a,b in k.items()})}
+    def bits(L,k=1,amp=1.):      # feelers, jaws, breath
+        def o(i):
+            a=amp(i) if callable(amp) else amp; t=2*pi*i/L*k; r={}
+            for n,s in(('L',1),('R',-1)): h=t+(0 if s>0 else 2.2); r['ant.'+n]=(a*15*sin(h),s*a*5*cos(h),s*a*12*sin(h*2+.6))
+            r['jaw']=(a*(5+6*sin(t*3)),0,0); r['abd1']=(a*2.2*sin(t*2),0,a*2*sin(t)); r['abd2']=(a*4*sin(t*2-.8),0,a*4*sin(t-.8)); return r
         return o
-    clip('Walk',28,[(0,q()),(7,q(0,.012)),(14,q()),(21,q(0,.012)),(28,q())],True,wk(28))
-    clip('Run',26,[(0,cr),(5,cr),(10,lp(0,.40,-16)),(16,lp(0,.62,2)),(22,lp(0,.24,10)),(26,cr)],True,lambda i:fly(i,7,22))
-    clip('Hit',56,[(0,q()),(11,cr),(15,cr),(19,lp(-.30,.52,-24)),(22,lp(-.52,.34,14,jaw=(28,0,0),head=(16,0,0))),(27,q(-.42,-.10,6,jaw=(-4,0,0),head=(18,0,0),thigh_L=(-14,0,0),shin_L=(24,0,0),foot_L=(-9,0,0))),(34,cr),(43,lp(.02,.22,-6)),(49,cr),(56,q())],False,lambda i:fly(i,16,24))
-    clip('Raise',56,[(0,q()),(12,q(.02,.05,-14,head=(-10,0,0))),(42,q(.02,.05,-14,head=(-10,0,0))),(56,q())],False,lambda i:{**fly(i,10,44),**lr({'thigh.L':(6*sin(i*2.6)*(10<i<44),0,0)})})
-    clip('Hurt',32,[(0,q()),(4,q(.24,.05,-20,head=(-22,10,14),ant_L=(-30,0,0),leg0_L=(-40,0,0))),(13,q(.16,-.12,6,head=(12,0,-6),thigh_L=(-14,0,0),shin_L=(24,0,0))),(32,q())]); clip('Dodge',36,[(0,q()),(5,cr),(12,lp(.42,.40,-10)),(19,cr),(20,cr),(36,q())],False,lambda i:fly(i,6,17))
-    dd=dict(leg0_L=(0,-46,0),shin0_L=(0,86,0),leg1_L=(0,-46,0),shin1_L=(0,86,0),thigh_L=(-30,0,0),shin_L=(66,0,0),foot_L=(40,0,0),head=(20,0,0),abd1=(-10,0,0)); a=q(.2,.02,0,**dd); a['hips']=(6,100,0,.12,.18,-.40); b=dict(a); b['hips']=(4,166,0,.16,.20,-.42)
-    clip('Die',50,[(0,q()),(6,q(.24,.12,-26,head=(-20,0,10))),(18,a),(27,b),(50,b)])
+    def fly(i,a,b,w=1.):
+        e=ss(a,a+3,i)*ss(b,b-4,i)*w; o={}
+        for n,s in(('L',1),('R',-1)): o['wing.'+n]=(6*e*cos(2*pi*i/3),-s*(46+38*sin(2*pi*i/3))*e,s*34*e)
+        return o
+    both=lambda *F:(lambda i:{k:v for f in F for k,v in f(i).items()})
+    clip('Idle',76,[(0,q()),(12,q(.015,-.02,0,.02,2,1,head=(2,0,6))),(24,q(.03,-.03,-2,-.03,-3,0,head=(10,4,10))),(34,q(.03,-.035,-2,-.03,-3,0,head=(14,8,12))),(44,q(.03,-.03,-2,-.03,-3,0,head=(9,3,9))),(56,q(0,0,0,.02,2,-1,head=(-4,0,-10))),(68,q(-.01,-.015,1,.01,1,0,head=(0,0,-4))),(76,q())],True,bits(76,2))
+    # it cleans a feeler with one front foot, later it shifts a middle foot and taps with a hind one
+    feet('Idle',[(0,{}),(18,{}),(25,{'0L':(-.22,-.10,.52,0)}),(30,{'0L':(-.26,-.16,.40,0)}),(35,{'0L':(-.22,-.10,.54,0)}),(40,{'0L':(-.26,-.16,.38,0)}),(48,{}),(52,{'1R':(-.03,.03,.09)}),(56,{'1R':(-.04,.05,0)}),(59,{'hR':(0,-.02,.10),'1R':(-.04,.05,0)}),(62,{'1R':(-.04,.05,0)}),(65,{'hR':(0,-.02,.08),'1R':(-.02,.03,.07)}),(68,{}),(76,{})],True)
+    clip('Walk',28,[(0,q(0,-.01,0,0,2,3)),(7,q(0,.02,1)),(14,q(0,-.01,0,0,-2,-3)),(21,q(0,.02,1)),(28,q(0,-.01,0,0,2,3))],True,bits(28))
+    def tread(i):
+        o={}
+        for a in LEG: ph=(i/28+{'0L':0,'1R':0,'hL':.08,'0R':.5,'1L':.5,'hR':.58}[a])%1; S=.21; o[a]=(0,-S+2*S*ph/.5,0,0) if ph<.5 else (0,S*cos((ph-.5)*2*pi),(.15 if a[0]!='h' else .10)*sin((ph-.5)*2*pi),0)
+        return o
+    feet('Walk',[(0,{}),(28,{})],True,tread)
+    TK={'0':(-.10,.26,.20,1),'1':(-.12,.24,.18,1)}      # front legs folded against the chest
+    trail_={**TK,'h':(-.06,.62,.18,1)}; reach_={'0':(-.04,-.16,.10,1),'1':(-.04,-.10,.08,1),'h':(-.02,-.36,.20,1)}
+    clip('Run',26,[(0,q(.02,-.20,-2,head=(8,0,0))),(4,q(-.04,-.14,-10,head=(6,0,0))),(8,q(-.06,.26,-20,head=(14,0,0),abd1=(8,0,0),ant_L=(26,0,0))),(14,q(0,.60,-4,head=(4,0,0),abd1=(-4,0,0),ant_L=(34,0,0))),(20,q(.02,.32,10,head=(-8,0,0),abd1=(-10,0,0),ant_L=(10,0,0))),(23,q(.02,-.02,5,head=(-2,0,0),ant_L=(-16,0,0))),(26,q(.02,-.20,-2,head=(8,0,0)))],True,both(bits(26,1,.5),lambda i:fly(i,6,22)))
+    feet('Run',[(0,{'0':(0,-.10,0),'1':(0,-.08,0),'h':(0,-.16,0)}),(4,{'0':(0,.14,.05),'1':(0,.12,0),'h':(0,.06,0)}),(8,{**TK,'h':(0,.34,.05)}),(12,trail_),(16,{**TK,'h':(-.04,.20,.20,1)}),(20,reach_),(23,{'0':(0,-.22,0),'1':(0,-.18,0),'h':(0,-.24,.06)}),(26,{'0':(0,-.10,0),'1':(0,-.08,0),'h':(0,-.16,0)})],True)
+    # down on its haunches, off the ground, and both hind feet land on you at frame 22. It kicks itself away again
+    CR=dict(head=(10,0,0)); kick={'0':(-.14,.22,.26,1),'1':(-.14,.20,.24,1),'h':(-.16,-1.36,.44,1)}
+    clip('Hit',56,[(0,q()),(6,q(.03,-.06,2,head=(6,0,0),ant_L=(-14,0,0))),(12,q(.12,-.24,-6,ant_L=(30,0,0),**CR)),(15,q(.13,-.25,-8,ant_L=(34,0,0),**CR)),(18,q(-.12,.34,-26,head=(18,0,0),abd1=(6,0,0),ant_L=(38,0,0),jaw=(18,0,0))),(22,q(-.40,.62,-46,head=(36,0,0),abd1=(-16,0,0),abd2=(-12,0,0),ant_L=(-10,0,0),jaw=(30,0,0))),(25,q(-.36,.60,-42,head=(32,0,0),abd1=(-10,0,0),ant_L=(-26,0,0),jaw=(26,0,0))),(31,q(.02,.42,-14,head=(10,0,0),abd1=(8,0,0),ant_L=(20,0,0))),(36,q(.10,-.02,4,head=(-4,0,0),ant_L=(-18,0,0))),(40,q(.10,-.20,2,ant_L=(10,0,0),**CR)),(48,q(.03,.015,-1)),(56,q())],False,both(bits(28,1,.5),lambda i:fly(i,15,36)))
+    feet('Hit',[(0,{}),(15,{}),(17,{'0':(0,.04,.10,.3),'1':(0,.04,.06,.2)}),(19,{'0':kick['0'],'1':kick['1'],'h':(-.06,-.46,.30,1)}),(22,kick),(25,{**kick,'h':(-.14,-1.20,.40,1)}),(30,{'0':(0,-.10,.08,1),'1':(0,-.06,.06,1),'h':(-.04,-.30,.22,1)}),(35,{'0':(0,0,.04,.4),'1':(0,0,.03,.3),'h':(0,-.06,.06,.3)}),(37,{}),(56,{})])
+    # it stands on its front legs and saws with the hind ones
+    clip('Raise',56,[(0,q()),(10,q(.0,.07,8,head=(-14,0,0),ant_L=(-20,0,14))),(20,q(.0,.05,7,.0,2,head=(-18,0,8),ant_L=(-26,0,18))),(32,q(.0,.08,9,.0,-2,head=(-16,0,-8),ant_L=(-18,0,20))),(44,q(.0,.06,8,head=(-14,0,0),ant_L=(-24,0,14))),(56,q())],False,both(bits(14,1,.7),lambda i:fly(i,8,46,.55)))
+    feet('Raise',[(0,{}),(4,{}),(10,{'h':(-.04,-.08,.40,1)}),(44,{'h':(-.04,-.08,.40,1)}),(51,{}),(56,{})],False,lambda i:{'hL':(0,.05*sin(i*1.9)*(9<i<45),.17*sin(i*1.9)*(9<i<45),0),'hR':(0,-.05*sin(i*1.9)*(9<i<45),-.17*sin(i*1.9)*(9<i<45),0)})
+    clip('Hurt',32,[(0,q()),(4,q(.26,.06,-24,.05,12,6,head=(-24,12,16),abd1=(-14,0,0),ant_L=(42,0,0),jaw=(26,0,0))),(9,q(.30,-.08,-6,.06,8,8,head=(18,-6,-10),abd1=(10,0,0),ant_L=(-30,0,0))),(15,q(.20,-.17,5,.02,-5,3,head=(10,0,-4),ant_L=(16,0,0))),(24,q(.05,-.03,0,0,1,0,head=(-3,0,0))),(32,q())],False,bits(16,1,.7))
+    feet('Hurt',[(0,{}),(4,{'0':(.12,-.10,.52,.8),'1':(.12,.04,.18,.4),'h':(.02,.06,0)}),(9,{'0':(.06,.14,.16,.3),'1':(.05,.20,0),'hL':(.04,.24,.09),'hR':(-.04,.08,0)}),(14,{'0':(.02,.20,0),'1':(.05,.20,0),'hL':(.04,.26,0),'hR':(-.04,.22,.08)}),(18,{'0':(.02,.20,0),'1L':(.03,.10,.10),'1R':(-.05,.20,0),'h':(.03,.20,0)}),(23,{'0L':(.01,.08,.10),'0R':(-.02,.20,0),'1R':(-.03,.08,.09),'hL':(.02,.10,.06),'hR':(-.03,.20,0)}),(28,{'0R':(0,.06,.08),'hR':(0,.08,.05)}),(32,{})])
+    clip('Dodge',36,[(0,q()),(4,q(-.04,-.22,6,**CR)),(8,q(.16,.24,14,head=(-10,0,0),ant_L=(-22,0,0))),(12,q(.42,.42,-4,head=(4,0,0),ant_L=(-28,0,0))),(17,q(.46,.02,-6,ant_L=(16,0,0))),(20,q(.46,-.18,-2,**CR)),(27,q(.22,.05,-4)),(31,q(.03,-.07,1)),(36,q())],False,both(bits(18,1,.5),lambda i:fly(i,5,18)))
+    feet('Dodge',[(0,{}),(5,{}),(8,{'0':(0,-.14,.06,.2),'1':(0,-.08,.04,.2),'h':(-.06,.10,.14,1)}),(12,{'0':(-.02,-.10,.12,1),'1':(-.04,.02,.12,1),'h':(-.04,.0,.16,1)}),(17,{'0':(0,.44,0),'1':(0,.44,0),'h':(0,.46,0)}),(22,{'0':(0,.46,0),'1':(0,.46,0),'h':(0,.46,0)}),(27,{'0':(0,.22,.10),'1':(0,.24,.09),'h':(0,.26,.09)}),(31,{}),(36,{})])
+    # knocked over, it lies on its back, the legs kick and fold up one after the other
+    clip('Die',50,[(0,q()),(5,q(.24,.14,-28,.0,6,0,head=(-24,0,14),ant_L=(40,0,0),jaw=(28,0,0))),(11,q(.22,.16,-8,.06,48,0,head=(10,0,-8),abd1=(-10,0,0))),(18,q(.18,-.36,4,.12,104,0,head=(18,0,0),abd1=(-14,0,0),ant_L=(-20,0,0))),(26,q(.20,-.42,4,.16,166,0,head=(-6,0,0),abd1=(-4,0,0))),(31,q(.20,-.39,4,.16,170,0,head=(12,0,0),abd1=(-12,0,0))),(50,q(.20,-.42,4,.16,166,0,head=(22,0,0),abd1=(-14,0,0),abd2=(-12,0,0),ant_L=(-26,0,0),jaw=(12,0,0)))],False,bits(12,1,lambda i:max(0,1-i/26)))
+    cl={'0':(-.24,.20,.36,1),'1':(-.28,-.08,.36,1),'h':(-.14,-.42,.34,1)}; op={'0':(.02,-.06,.12,1),'1':(.04,0,.12,1),'h':(.04,.0,.10,1)}; md=lambda k:{a:tuple(np.array(op[a])*(1-k[n])+np.array(cl[a])*k[n]) for n,a in enumerate(op)}
+    feet('Die',[(0,{}),(5,{'0':(.10,-.10,.44,.9),'1':(.10,.0,.2,.6),'h':(0,.08,0)}),(11,md((0,0,0))),(18,md((.4,.3,.2))),(26,md((.1,.2,.1))),(31,md((.8,.3,.3))),(38,md((1,.85,.6))),(45,md((1,1,1))),(50,md((1,1,1)))],False,lambda i:{a:(0,.10*k*sin(i*1.5+n*1.7),.13*k*sin(i*1.8+n*2.3),0) for n,a in enumerate(LEG) for k in[ss(16,24,i)*np.exp(-max(0,i-28)/8.)]})
 # ================================================================ the desert: scorpion, cobra, sand worm
 def legs6(skin,L,Z,r=.036):
     """L: (y at the body, foot x, foot y, knee height). Two bones a side for each leg"""
@@ -254,6 +335,76 @@ def scorpion():
     clip('Hurt',32,[(0,q()),(4,q(.24,.05,-14,-10,head=(-10,0,10),arm_L=(-20,0,20))),(13,q(.14,-.08,4,4)),(32,q())]); clip('Dodge',36,[(0,q()),(6,q(.0,-.08,0,-6)),(13,q(.46,.10,-6,-8)),(21,q(.34,-.06,2,4)),(36,q())])
     dd={**{f'leg{j}_L':(0,-34,0) for j in range(4)},**{f'shin{j}_L':(0,70,0) for j in range(4)},'arm_L':(10,0,-16)}; a=q(.2,.10,0,10,**dd); a['hips']=(8,96,0,.10,.20,-.06); b=q(.2,.10,0,16,**dd); b['hips']=(4,176,0,.14,.24,-.16)
     clip('Die',50,[(0,q()),(6,q(.24,.16,-22,-14,arm_L=(-40,0,20))),(18,a),(27,b),(50,b)])
+def horse():
+    """a riding horse with a saddle. It is as tall as a real one: 1.50 m at the withers. Gaits are written leg by leg: phase, swing, and how far the joints fold while the hoof is in the air"""
+    lit=lambda N:.60+.54*np.clip(N[:,2:3]*.5+.5,0,1); bay,deep,blk,cream=(.44,.20,.085),(.27,.115,.05),(.055,.042,.045),(.90,.84,.74)
+    bone('hips',(0,.10,1.16)); bone('chest',(0,-.20,1.20),'hips'); bone('neck1',(0,-.50,1.34),'chest'); bone('neck2',(0,-.74,1.66),'neck1'); bone('head',(0,-.94,1.97),'neck2'); bone('jaw',(0,-1.02,1.86),'head')
+    for s,n in((1,'L'),(-1,'R')): bone('ear.'+n,(.055*s,-.93,2.08),'head')
+    eyes=[ell((.088*s,-1.085,1.925),(.022,.030,.030)) for s in(1,-1)]; nost=[ell((.046*s,-1.425,1.645),(.016,.018,.022)) for s in(1,-1)]
+    def coat(P,N):
+        n=fbm(P,5); c=mix(bay,deep,(ss(.42,.75,n)*.55)[:,None]); c=mix(c,deep,(ss(1.02,.86,P[:,2])*.6)[:,None]); c=mix(c,(.56,.30,.15),(ss(.0,-.8,N[:,2])*ss(.85,1.0,P[:,2])*.55)[:,None]); return np.c_[c*(.90+.18*fbm(P,24))[:,None]*lit(N),np.ones(len(P))]
+    group([(ell((0,-.36,1.17),(.255,.34,.335)),'chest'),(ell((0,.05,1.13),(.265,.46,.305)),'hips'),(ell((0,.46,1.20),(.262,.34,.315)),'hips'),(ell((0,-.30,1.40),(.10,.28,.12)),'chest'),
+        *[(ell((.145*s,-.42,1.08),(.125,.20,.30)),'chest') for s in(1,-1)],*[(ell((.150*s,.50,1.06),(.130,.23,.31)),'hips') for s in(1,-1)],
+        (cap((0,-.47,1.28),(0,-.72,1.62),.205,.150),'neck1'),(cap((0,-.72,1.62),(0,-.93,1.93),.150,.108),'neck2')],coat,k=.10,h=.026,tris=4200,soft=.09)
+    def face(P,N):
+        c=coat(P,N); c[:,:3]=mix(c[:,:3],cream,(ss(.040,.018,np.abs(P[:,0])+.02*(fbm(P,14)-.5))*ss(-1.0,-1.06,P[:,1])*ss(1.66,1.72,P[:,2]))[:,None]); c[:,:3]=mix(c[:,:3],(.12,.085,.08),ss(1.74,1.63,P[:,2])[:,None]*.85); e=np.minimum.reduce([a(P) for a in eyes]); c[:,:3]=mix((.035,.020,.018),c[:,:3],ss(-.002,.006,e)[:,None]); g=np.minimum.reduce([ell((.094*s,-1.095,1.938),(.007,.007,.007))(P) for s in(1,-1)]); c[:,:3]=mix((.95,.93,.9),c[:,:3],ss(-.001,.004,g)[:,None]); q=np.minimum.reduce([a(P) for a in nost]); c[:,:3]=mix((.03,.02,.02),c[:,:3],ss(-.004,.008,q)[:,None]); return c
+    group([(ell((0,-1.01,1.93),(.098,.150,.135),(-30,0,0)),'head'),(cap((0,-1.10,1.88),(0,-1.36,1.68),.092,.066),'head'),(ell((0,-1.39,1.655),(.066,.066,.062)),'head'),(ell((0,-1.03,1.80),(.072,.11,.10)),'head'),*[(a,'head') for a in eyes]],face,k=.055,h=.0165,tris=2000,soft=.03,mod=lambda P:.006*np.exp(-(np.minimum.reduce([a(P) for a in nost])/.012)**2))
+    group([(cap((0,-1.14,1.755),(0,-1.34,1.615),.050,.036),'jaw')],face,k=.02,h=.015,tris=300)
+    for s,n in((1,'L'),(-1,'R')): group([(cap((.052*s,-.945,2.05),(.066*s,-.965,2.13),.030,.026),'ear.'+n),(cap((.066*s,-.965,2.13),(.062*s,-.975,2.205),.026,.004),'ear.'+n)],coat,k=.012,h=.0115,tris=240)
+    # legs: black below the knee, two white socks, dark hooves
+    for s,n in((1,'L'),(-1,'R')):
+        x=.155*s; bone('fu.'+n,(x,-.44,1.06),'chest'); bone('fk.'+n,(x,-.45,.60),'fu.'+n); bone('fp.'+n,(x,-.45,.20),'fk.'+n); bone('ht.'+n,(x,.50,1.08),'hips'); bone('hg.'+n,(x,.40,.84),'ht.'+n); bone('hc.'+n,(x,.67,.58),'hg.'+n); bone('hp.'+n,(x,.65,.20),'hc.'+n)
+        def leg(P,N,sock=n=='L'):
+            c=coat(P,N); c[:,:3]=mix(c[:,:3],np.array(blk)*lit(N),ss(.72,.46,P[:,2])[:,None]); 
+            if sock: c[:,:3]=mix(c[:,:3],np.array(cream)*lit(N),(ss(.30,.27,P[:,2]+.03*(fbm(P,16)-.5)))[:,None])
+            c[:,:3]=mix(c[:,:3],np.array((.16,.125,.11))*lit(N)*(.8+.4*fbm(P*V(1,1,6),9))[:,None],ss(.088,.080,P[:,2])[:,None]); return c
+        hoof=lambda y,b:[(cap((x,y-.055,.125),(x,y-.075,.062),.044,.054),b),(cap((x,y-.075,.062),(x,y-.082,.030),.056,.066),b)]
+        group([(cap((x,-.43,1.02),(x,-.45,.62),.098,.056),'fu.'+n),(ell((x,-.455,.60),(.056,.058,.068)),'fk.'+n),(cap((x,-.45,.58),(x,-.45,.22),.043,.037),'fk.'+n),(ell((x,-.445,.20),(.046,.050,.046)),'fp.'+n),(cap((x,-.45,.19),(x,-.50,.115),.037,.038),'fp.'+n),*hoof(-.45,'fp.'+n)],leg,k=.022,h=.0165,tris=1100,cut=lambda P:-P[...,2]+.002)
+        group([(cap((x,.48,1.04),(x,.42,.84),.150,.110),'ht.'+n),(cap((x,.42,.84),(x,.65,.60),.105,.052),'hg.'+n),(ell((x,.67,.585),(.048,.062,.064)),'hc.'+n),(cap((x,.665,.56),(x,.65,.22),.044,.038),'hc.'+n),(ell((x,.655,.20),(.046,.050,.046)),'hp.'+n),(cap((x,.65,.19),(x,.60,.115),.037,.038),'hp.'+n),*hoof(.65,'hp.'+n)],leg,k=.024,h=.0165,tris=1200,cut=lambda P:-P[...,2]+.002)
+    # mane, forelock and tail: strands that lie against each other
+    def hair(P,N): n=fbm(P*V(5,1.2,1.2),7); return np.c_[mix(blk,(.17,.115,.095),ss(.35,.75,n)[:,None])*lit(N),np.ones(len(P))]
+    L=[]
+    for i in range(9):
+        t=i/8; y=-.36-.56*t; z=1.50+.60*t-.05*sin(pi*t); b='neck1' if t<.5 else 'neck2'; L+=[(cap((.0,y+.02,z),(.075+.02*(i%2),y+.045,z-.13),.036,.030),b),(cap((.075+.02*(i%2),y+.045,z-.13),(.118+.012*(i%3),y+.02+.02*(i%2),z-.30-.03*(i%2)),.030,.008),b)]
+    group(L,hair,k=.022,h=.0165,tris=1500); group([(cap((0,-.96,2.10),(.010,-1.09,2.045),.032,.026),'head'),(cap((.010,-1.09,2.045),(.018,-1.185,1.93),.026,.005),'head')],hair,k=.015,h=.0125,tris=260)
+    T=[(0,.76,1.36),(0,.91,1.22),(0,.97,.98),(0,.96,.72)]; pr='hips'
+    for i,p in enumerate(T): bone(f'tl{i}',p,pr); pr=f'tl{i}'
+    group([(cap(T[0],T[1],.045,.062),'tl0'),(cap(T[1],T[2],.062,.085),'tl1'),(cap(T[2],T[3],.085,.075),'tl2'),(cap(T[3],(0,.93,.46),.075,.012),'tl3')],hair,k=.03,h=.018,tris=900,soft=.05)
+    # tack: a woven blanket, the saddle with its two flaps, girth, stirrups, bridle
+    red=lambda P,N:np.c_[np.where((np.abs(np.abs(P[:,0:1])-.255)<.016)|(np.abs(P[:,1:2]+.02)>.325),np.array([[.92,.70,.24]]),np.array([[.60,.10,.12]]))*(.85+.3*fbm(P,40))[:,None]*lit(N),np.ones(len(P))]
+    lea=lambda P,N:np.c_[mix((.30,.135,.055),(.46,.235,.10),ss(.3,.7,fbm(P,11))[:,None])*lit(N),np.ones(len(P))]
+    body=lambda P:np.minimum(ell((0,.05,1.13),(.265,.46,.305))(P),np.minimum(ell((0,-.36,1.17),(.255,.34,.335))(P),ell((0,-.30,1.40),(.10,.28,.12))(P)))
+    group([(lambda P:np.abs(body(P)-.022)-.012,'hips')],red,cut=lambda P:np.maximum(np.maximum(np.abs(P[...,1]+.02)-.36,1.12-P[...,2]),np.abs(P[...,0])-.32),h=.0185,tris=1500)
+    group([(ell((0,.0,1.475),(.135,.25,.050)),'hips'),(ell((0,.215,1.535),(.140,.060,.060)),'hips'),(cap((0,-.205,1.475),(0,-.235,1.585),.050,.026),'hips'),*[(ell((.205*s,-.01,1.36),(.075,.20,.155),(0,-38*s,0)),'hips') for s in(1,-1)]],lea,k=.05,h=.0165,tris=1500)
+    for s,n in((1,'L'),(-1,'R')):
+        bone('sr.'+n,(.285*s,-.02,1.30),'hips'); group([(cap((.285*s,-.02,1.32),(.305*s,-.02,.93),.016,.013),'sr.'+n)],lea,k=.01,h=.010,tris=160)
+        group([(cap((.305*s,-.02,.93),(.255*s,-.02,.82),.010),'sr.'+n),(cap((.305*s,-.02,.93),(.360*s,-.02,.82),.010),'sr.'+n),(cap((.25*s,-.02,.815),(.365*s,-.02,.815),.014),'sr.'+n)],lambda P,N:np.c_[np.ones((len(P),3))*V(.80,.66,.34)*lit(N),np.ones(len(P))],k=.006,h=.008,tris=240)
+    hd=lambda P:np.minimum(cap((0,-1.10,1.88),(0,-1.36,1.68),.092,.066)(P),ell((0,-1.01,1.93),(.098,.150,.135),(-30,0,0))(P)); ax=nz(V(0,-.26,-.20)); band=lambda c,w:(lambda P:np.maximum(np.abs(hd(P)-.012)-.007,np.abs((P-V(*c))@ax)-w))
+    group([(band((0,-1.27,1.75),.012),'head')],lea,h=.0095,tris=420); group([(band((0,-1.02,1.94),.012),'head')],lea,h=.0100,tris=460)
+    for s in(1,-1): group([(cap((.094*s,-1.05,1.90),(.083*s,-1.27,1.735),.009),'head')],lea,h=.008,tris=120); group([(cap((.080*s,-1.30,1.705),(.150*s,-.80,1.52),.008),'neck2'),(cap((.150*s,-.80,1.52),(.055*s,-.30,1.60),.008),'neck1')],lea,k=.005,h=.008,tris=260)
+    # ---- movement. +x turns a hanging leg backwards
+    def step(ph,sw,fold,front,duty):
+        ph=ph%1
+        if ph<duty: a=-sw+2*sw*ph/duty; f=0
+        else: u=(ph-duty)/(1-duty); a=sw-2*sw*(u*u*(3-2*u)); f=sin(pi*u)**1.15
+        return a,f
+    def gait4(L_,P4,sf,sh,fold,duty,hoofs=1.):
+        def o(i):
+            t=i/L_; q={}
+            for n,front,ph in P4:
+                a,f=step(t+ph,sf if front else sh,fold,front,duty)
+                if front: q['fu.'+n]=(a-fold*.42*f,0,0); q['fk.'+n]=(fold*1.35*f,0,0); q['fp.'+n]=(fold*.75*f*hoofs+max(0,a)*.25,0,0)
+                else: q['ht.'+n]=(a*.85-fold*.42*f,0,0); q['hg.'+n]=(a*.15+fold*.78*f,0,0); q['hc.'+n]=(-fold*.62*f,0,0); q['hp.'+n]=(fold*.80*f*hoofs+max(0,a)*.25,0,0)
+            return q
+        return o
+    tail=lambda i,L_,k,l:{f'tl{j}':(l*(1-.2*j)+k*.35*sin(2*pi*i/L_*2-j*.7),0,k*sin(2*pi*i/L_-j*.8)) for j in range(4)}
+    def both(*F): return lambda i:{k:v for f in F for k,v in f(i).items()}
+    q=lambda **k:{a.replace('_','.'):b for a,b in k.items()}
+    clip('Idle',120,[(0,q()),(30,q(neck1=(3,0,0),head=(-2,0,0),chest=(1,0,0))),(60,q(neck1=(1,0,5),head=(0,0,8),ear_L=(0,0,-24))),(90,q(neck1=(4,0,1),head=(-3,0,0),ear_R=(0,0,26))),(120,q())],True,lambda i:{**tail(i,120,9,0),'hg.R':(6,0,0),'ht.R':(-7,0,0),'hc.R':(-9,0,0),'hp.R':(18,0,0)})
+    clip('Graze',150,[(0,q(neck1=(58,0,0),neck2=(38,0,0),head=(-30,0,0))),(40,q(neck1=(60,0,5),neck2=(39,0,3),head=(-32,0,5))),(85,q(neck1=(57,0,-4),neck2=(38,0,-3),head=(-29,0,-4))),(150,q(neck1=(58,0,0),neck2=(38,0,0),head=(-30,0,0)))],True,lambda i:{**tail(i,75,12,0),'jaw':(5+5*sin(i*2*pi/15),0,0)})
+    clip('Walk',36,[(0,q(neck1=(4,0,0))),(9,q(neck1=(-1,0,0),hips=(0,0,0,0,0,.012))),(18,q(neck1=(4,0,0))),(27,q(neck1=(-1,0,0),hips=(0,0,0,0,0,.012))),(36,q(neck1=(4,0,0)))],True,both(gait4(36,(('L',False,0),('L',True,.75),('R',False,.5),('R',True,.25)),19,20,38,.62),lambda i:tail(i,36,7,0)))
+    clip('Run',17,[(0,q(hips=(-5,0,0,0,0,.02),neck1=(8,0,0),head=(6,0,0))),(5,q(hips=(1,0,0,0,0,.09),neck1=(16,0,0),head=(-2,0,0),chest=(3,0,0))),(10,q(hips=(6,0,0,0,0,.05),neck1=(19,0,0),head=(-4,0,0),chest=(4,0,0))),(14,q(hips=(1,0,0,0,0,-.01),neck1=(10,0,0),head=(3,0,0))),(17,q(hips=(-5,0,0,0,0,.02),neck1=(8,0,0),head=(6,0,0)))],True,both(gait4(17,(('L',False,.0),('R',False,.88),('L',True,.62),('R',True,.48)),43,38,66,.34),lambda i:{**tail(i,17,8,42),'sr.L':(9*sin(2*pi*i/17),0,0),'sr.R':(9*sin(2*pi*i/17),0,0)}))
+    clip('Raise',64,[(0,q()),(10,q(hips=(5,0,0,0,0,-.05),neck1=(12,0,0))),(24,q(hips=(-30,0,0,0,.12,.14),neck1=(-8,0,0),head=(10,0,0),fu_L=(-50,0,0),fk_L=(82,0,0),fu_R=(-34,0,0),fk_R=(66,0,0),fp_L=(30,0,0),fp_R=(30,0,0),ht_L=(27,0,0),ht_R=(27,0,0),jaw=(16,0,0))),(40,q(hips=(-28,0,0,0,.12,.13),neck1=(-6,0,0),head=(12,0,0),fu_L=(-32,0,0),fk_L=(64,0,0),fu_R=(-52,0,0),fk_R=(84,0,0),fp_L=(30,0,0),fp_R=(30,0,0),ht_L=(25,0,0),ht_R=(25,0,0),jaw=(12,0,0))),(54,q(hips=(4,0,0,0,0,-.04),neck1=(8,0,0))),(64,q())],False,lambda i:tail(i,64,10,14*ss(8,24,i)*ss(60,44,i)))
 def cobra():
     # two flat coils on the ground, then the neck stands up and carries a hood that can open (bone hood, scaled across) and a head with a real jaw
     lit=lambda N:.60+.54*np.clip(N[:,2:3]*.5+.5,0,1); back,dk,gold,cream=(.05,.30,.31),(.02,.10,.13),(.86,.60,.16),(.93,.82,.55)

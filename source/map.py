@@ -15,12 +15,32 @@ def H(X,Y):
     z=base+up+m*.22*ss(2,6,c); dune=ss(34,46,X)*ss(12,2,Y)*ss(3,9,c); z=z+dune*(.55*np.sin((X*.42+Y*.20)+3*n)*(.6+n)+.35)
     f=np.maximum(np.maximum(flat(TOWN,10.5),flat(OASIS,7.5)),np.maximum(flat(CRYS,4),flat(TOWER,4.5))); z=z*(1-f)+1.35*f; pr=np.hypot(X-PIT[0],Y-PIT[1])+(n-.5)*.7; pk=ss(6.5,4.6,pr); z=z*(1-pk)+1.55*pk+.45*np.exp(-((pr-3.7)/.75)**2)-1.25*ss(3.4,.6,pr); rv=line(X,Y,RIVER)+(fbm(X,Y,.16)-.5)*2.0; w=1.5+.03*np.maximum(0,14-Y); lake=np.hypot((X+31)/9.5,(Y-17)/6.5)+(n-.5)*.5
     cut=np.maximum(ss(w+2.4,w-.4,rv),ss(1.32,.92,lake))*ss(-3,2,c); return z*(1-cut)-1.05*cut
+# the way up the mountain, cut into the slope with the same bends, clearings and cliff as the real trail (peak.py). TU: metres of the real trail
+YS=.205; GX,GY=16.6,31.5; SPOT=[(33,5.2),(63,5.6),(94,7.6)]; tu=lambda Y:(np.asarray(Y,float)-GY)/YS; wy=lambda t:GY+YS*np.asarray(t,float)
+px=lambda t:GX+.30*6.4*np.sin(np.asarray(t,float)*.075)*ss(0,14,np.asarray(t,float))+.042*np.maximum(0,np.asarray(t,float))
+wd=lambda t:.26*(2.5+sum(r*.72*np.exp(-((np.asarray(t,float)-c)/(r*1.05))**4) for c,r in SPOT)); BASE=lambda t:1.62+.37*np.interp(t,[0,8,24,27,39,54,57,69,84,88,104],[0,.8,4.2,4.4,4.4,9.0,9.2,9.2,14.0,14.4,14.4]); CT=102.6
+H0_=H
+def H(X,Y):
+    X,Y=np.asarray(X,float),np.asarray(Y,float); z=H0_(X,Y); t=tu(Y); d=X-px(t); a=np.abs(d); w=wd(t); n=fbm(X,Y,.5); m=fbm(X+9,Y,1.3)-.5; fl=BASE(t); west=d<0
+    drop=ss(40,47,t)*ss(82,75,t)*west; side=fl+ss(w+.10,w+2.2,a)*(1.3+1.5*n)*np.where(west,.75,1.)+m*.30*ss(w,w+.7,a); far_=np.where(west,np.minimum(z,fl+3.2+2.5*n),np.maximum(z,fl+3.)); g=side+(far_-side)*ss(w+1.2,w+np.where(west,7.5,5.),a)
+    dn=fl-ss(w,w+1.6,a)*(1.6+1.2*n)+m*.3*ss(w,w+.6,a); g=g*(1-drop)+(dn+(np.minimum(z,fl+1.)-dn)*ss(w+2.2,w+6,a))*drop; wall=ss(CT+.6,CT+5,t+2*m); g=np.maximum(g,g*(1-wall)+np.maximum(z,fl+3.6+1.4*n)*wall)
+    k=ss(-1,6,t)*ss(9.5,6.5,a)*ss(CT+26,CT+10,t); return z*(1-k)+g*k
 def slope(X,Y,e=.7): return np.hypot((H(X+e,Y)-H(X-e,Y))/(2*e),(H(X,Y+e)-H(X,Y-e))/(2*e))
 def ground(X,Y):
     z=H(X,Y); c=coast(X,Y); n=fbm(X,Y,.5)-.5; st=slope(X,Y); rd=np.minimum.reduce([line(X,Y,P) for P in(ROAD,ROAD2,ROAD3,ROAD4,ROAD5,ROAD6)])+n*.7; sand=np.maximum.reduce([ss(.46+n*.16,.26,z),ss(34+n*7,41+n*7,X)*ss(13+n*6,5+n*6,Y)*ss(3.6,2.4,z),ss(1.0,.55,rd)*.95])
-    pit_=ss(7.6,6.0,np.hypot(X-PIT[0],Y-PIT[1])); sand=np.maximum(sand,pit_); rock=np.maximum(ss(.75,1.15,st+n*.4),ss(3.6,6.2,z+n*2))*(1-pit_); snow=ss(7.2,9.6,z+n*3.2)*ss(1.9,1.1,st+n*.3); return sand*(1-rock),rock,snow
+    t=tu(Y); a_=np.abs(X-px(t)); up_=ss(-1,4,t)*ss(CT+2,CT-1,t); gr=up_*ss(wd(t)+.75,wd(t)+.10,a_+n*.6); st=st*(1-gr); hi=ss(9,7,a_)*ss(-1,6,t)*ss(CT+20,CT+8,t)*.75; sand=np.maximum(sand,up_*ss(96,90,t)*ss(.46,.24,a_+n*.35)*.95)
+    pit_=ss(7.6,6.0,np.hypot(X-PIT[0],Y-PIT[1])); sand=np.maximum(sand,pit_); rock=np.maximum(ss(.75,1.15,st+n*.4),ss(3.6,6.2,z+n*2))*(1-pit_)*(1-gr); snow=(1-hi)*ss(7.2,9.6,z+n*3.2)*ss(1.9,1.1,st+n*.3); return sand*(1-rock),rock,snow
 F0=lambda x,y:float(H(x,y))
-terrain(EXT,1.25,H)
+def ground_mesh(step=1.25,k=4,box_=(96,96,115,118)):      # the whole country, with a finer net where the mountain path is
+    x0,y0,x1,y1=EXT; nx,ny=round((x1-x0)/step),round((y1-y0)/step); xs=np.linspace(x0,x1,nx+1); ys=np.linspace(y0,y1,ny+1); X,Y=np.meshgrid(xs,ys); Z=H(X,Y); I0,J0,I1,J1=box_; f=lambda q:face(q,[(p[0],-p[1]) for p in q],'ground',(1,1,1),'ground',True)
+    for j in range(ny):
+        for i in range(nx):
+            if not(I0<=i<I1 and J0<=j<J1): f([(X[a],Y[a],Z[a]) for a in((j,i),(j,i+1),(j+1,i+1),(j+1,i))])
+    u=np.linspace(xs[I0],xs[I1],(I1-I0)*k+1); v=np.linspace(ys[J0],ys[J1],(J1-J0)*k+1); U,W_=np.meshgrid(u,v); Q=H(U,W_)
+    Q[0]=np.interp(u,xs,Z[J0]); Q[-1]=np.interp(u,xs,Z[J1]); Q[:,0]=np.interp(v,ys,Z[:,I0]); Q[:,-1]=np.interp(v,ys,Z[:,I1])      # the seam follows the coarse net
+    for j in range(len(v)-1):
+        for i in range(len(u)-1): f([(U[a],W_[a],Q[a]) for a in((j,i),(j,i+1),(j+1,i+1),(j+1,i))])
+ground_mesh()
 def sea():
     xs=np.arange(-112,112.1,2.); ys=np.arange(-90,90.1,2.); X,Y=np.meshgrid(xs,ys); Q=np.clip(-H(X,Y)+.4,0,4)/4; T=lambda q:(float(q),0,0)
     for j in range(len(ys)-1):
@@ -42,8 +62,10 @@ pl=[]; roads=lambda x,y:min(float(line(V(x),V(y),P)[0]) for P in(ROAD,ROAD2,ROAD
 for _ in range(60000):
     x,y=R.uniform(-96,96),R.uniform(-72,78); z=F0(x,y)
     if not .75<z<6.5 or roads(x,y)<1.5: continue
-    w=float(fbm(x,y,.045)); north=y>30+8*w; desert=x>31 and y<14; k=ss(.50,.60,w) if not north else ss(.36,.50,w); k=k*.95+.012
-    if desert or R.random()>k or float(slope(x,y))>.95 or any(np.hypot(x-p[0],y-p[1])<r for p,r in((TOWN,9),(CRYS,6),(TOWER,5),((-16,-52),7.5))): continue
+    w=float(fbm(x,y,.045)); north=y>30+8*w; desert=x>31 and y<14; t_=float(tu(y))
+    if -1<t_<CT+4 and abs(x-float(px(t_)))<float(wd(t_))+2.6: continue
+    k=ss(.50,.60,w) if not north else ss(.36,.50,w); k=k*.95+.012
+    if desert or R.random()>k or float(slope(x,y))>.95 or any(np.hypot(x-p[0],y-p[1])<r for p,r in((TOWN,11.5),(CRYS,6),(TOWER,5),((-16,-52),7.5))): continue
     if any((x-a)**2+(y-b)**2<.80 for a,b in pl[-900:]): continue
     pl.append((x,y)); fir(x,y,z-.05,R.uniform(.60,.95),z>4.2) if north or z>3.3 else broad(x,y,z-.05,R.uniform(.55,.95))
     if len(pl)>1150: break
@@ -70,27 +92,88 @@ def turret(x,y,r,h,roof=True,t=CS):
     [box((x+cos(a)*r*.99,y+sin(a)*r*.99,h*q),(.06,.12,.30),'glow',(.50,1.0,1.05),rz=degrees_(a)) for a,q in((pi,.72),(pi+.9,.5))] if roof else None
     post(r*1.15,x,y)
 degrees_=lambda a:float(np.degrees(a))
-with at(*TOWN,1.35,38.3,1.12):
-    c4=[(-3.6,-3.3),(3.4,-3.4),(3.5,3.3),(-3.5,3.4)]
-    turret(*c4[0],.72,2.3); turret(*c4[1],.72,1.5,False); turret(*c4[2],.78,2.7); turret(*c4[3],.72,1.9,False)
-    def curtain(p,q,h=1.35,gap=()):
-        p,q=V(*p),V(*q); L=np.hypot(*(q-p)); n=int(L/.55); r=float(np.degrees(np.arctan2(*(q-p)[::-1])))
-        for i in range(n):
-            c=p+(q-p)*(i+.5)/n; k=h if i not in gap else R.uniform(.25,.7)
-            with at(c[0],c[1],0,r):
-                box((0,0,k/2-.2),(L/n+.01,.36,k+.4),'stone',tv(CS,.05)); solid(L/n,.40)
-                if i%2 and i not in gap: box((0,-.10,k+.12),(.30,.16,.26),'stone',CS)
-                if i in gap: [rock(R.uniform(-.3,.3),R.uniform(-1.0,1.0),0,R.uniform(.12,.24),'stone') for _ in range(3)]
-    curtain(c4[0],c4[1],gap=(5,6,7)); curtain(c4[1],c4[2]); curtain(c4[2],c4[3],gap=(8,9)); curtain((-3.55,-3.3),(-3.55,-1.0)); curtain((-3.5,1.0),(-3.5,3.4))
-    turret(-3.7,-.95,.46,1.9,False); turret(-3.7,.95,.46,2.0); box((-3.62,0,1.75),(.62,1.6,.75),'stone',CS); box((-3.70,0,.62),(.30,1.2,1.5),'iron',(.12,.11,.16))     # gatehouse
-    with at(-3.95,.34,0,24): box((0,0,.62),(.07,.55,1.2),'plank',(.62,.46,.40))
-    with at(-4.45,-.60,.02,20): box((0,0,.05),(1.15,.56,.07),'plank',(.62,.46,.40))
-    box((.7,.2,1.3),(3.0,2.8,3.0),'stone',tv(CS)); [box((.7+a*1.36,.2+b*1.26,3.0),(.42,.42,.5),'stone',CS) for a in(-1,0,1) for b in(-1,0,1) if a or b]
-    quad((-.75,-1.25,2.82),(2.15,-1.25,2.82),(2.15,1.65,2.82),(-.75,1.65,2.82),'roof',CR); turret(1.5,1.1,.62,4.3); turret(-.45,-.85,.55,3.6); turret(1.9,-.9,.45,3.3,False)
-    [box((-.82,y,z),(.06,.24,.46),'glow',(.50,1.0,1.05)) for y in(-.2,.6,1.2) for z in(1.3,2.2)]
-    solid(3.0,2.8,.7,.2)
-    for x,y,k in((-2.4,-1.9,.8),(-2.2,2.3,.7),(2.6,2.6,.6)): pipe([(x,y,0),(x+.05,y,.5*k),(x-.10,y+.1,1.0*k),(x+.1,y+.3,1.5*k)],[.10*k,.08*k,.05*k,.01],'bark',5); pipe([(x-.03,y,.7*k),(x-.35,y-.1,1.2*k)],[.05*k,.01],'bark',4)
-    for _ in range(16): a=R.uniform(0,6.28); r_=R.uniform(4.6,6.0); rock(cos(a)*r_,sin(a)*r_,-.05,R.uniform(.10,.30),'stone',False) if not 2.7<a<3.6 else None
+# the same ground plan as court.py, seen from the outside: court metres times KS, with the gate looking down the road
+KS=.19; CX=(.80,.83,.95); CD=(.52,.54,.64); CF=(.46,.52,.70); KR=np.radians(38.3-90)
+def kw(x,y): y=y-18; return TOWN[0]+KS*(x*cos(KR)-y*sin(KR)),TOWN[1]+KS*(x*sin(KR)+y*cos(KR))
+kz=lambda x,y:(F0(*kw(x,y))-1.35)/KS
+kpost=lambda r,x=0,y=0:post(r*KS,x,y)
+def ktower(x,y,r,h,z=None,roof=False,broken=0,n=14):
+    z=kz(x,y) if z is None else z
+    with at(x,y,z):
+        lathe([(r*1.22,-2),(r*1.12,.8),(r,1.2),(r*.95,h)],'stone',n=n,tint=CX,smooth=False)
+        if broken:
+            for i in range(n): a=2*pi*(i+.5)/n; k=max(.15,broken*(.5+.5*sin(a+x))+R.uniform(-.3,.3)); box((cos(a)*r*.86,sin(a)*r*.86,h+k/2-.1),(.5,2*pi*r/n*.96,k+.2),'stone',tv(CX,.06),rz=degrees_(a))
+            lathe([(r*.8,h),(0,h-.02)],'iron',n=n,tint=(.12,.12,.16))
+        else:
+            lathe([(r*.95,h),(r*1.18,h+.35),(r*1.18,h+1.0),(r*1.02,h+1.0),(r*1.0,h+.2),(0,h+.2)],'stone',n=n,tint=CX,smooth=False); m=int(5*r**.5+3); [box((cos(a)*r*1.10,sin(a)*r*1.10,h+1.35),(.40,.62*r/1.6,.75),'stone',CX,rz=degrees_(a)) for a in 2*pi*np.arange(m)/m if R.random()<.85]
+        if roof: lathe([(r*1.25,0),(r*.72,1.15*r),(.04,2.9*r)],'roof',(0,0,h+1.0),n,CF)
+        for a,q in((-pi/2,.45),(-pi/2+.7,.72),(-pi/2-.6,.62),(-pi/2+.2,.86),(.4,.6),(2.5,.7)):
+            if h>5:
+                rr=(r+(r*.95-r)*q)*cos(pi/n)+.02
+                with at(cos(a)*rr,sin(a)*rr,h*q-.8,degrees_(a)+90): gwin(.62,1.65,int((a*7.3+q*13.1+x)%1<.24),d=.20)
+        kpost(r*1.2)
+def kwall(p,q,h,gap=()):
+    p,q=V(*p),V(*q); L=np.hypot(*(q-p)); n=int(round(L/2.0)); r=degrees_(np.arctan2(*(q-p)[::-1]))
+    for i in range(n):
+        c=p+(q-p)*(i+.5)/n; k=h if i not in gap else R.uniform(1.0,h*.55)
+        with at(c[0],c[1],kz(*c),r):
+            box((0,0,k/2-1),(L/n+.02,1.2,k+2),'stone',CX); solid(L/n,1.3); box((0,-.62,.1),(L/n+.02,.22,1.4),'stone',CD)
+            if i in gap: [box((R.uniform(-.7,.7),0,k+.18),(R.uniform(.5,.9),1.0,R.uniform(.3,.7)),'stone',tv(CX),rz=R.uniform(-9,9)) for _ in range(2)]; [rock(R.uniform(-1,1),R.uniform(-3.4,-1),0,R.uniform(.35,.8),'stone',False,False) for _ in range(5)]
+            else: [box((a*.5*L/n,-.30,k+.42),(.66,.46,.9),'stone',CX) for a in(-.5,.5) if R.random()<.85]; box((0,-.66,k-.12),(L/n+.02,.16,.28),'stone',CD)
+def kstrip(y0,y1,w,mat,up,col,n):      # a paved strip with a ragged edge
+    ys=np.linspace(y0,y1,n); e=[[(s*w*R.uniform(.90,1.08)*(.55 if k in(0,) else 1),y) for y,k in zip(ys,range(n))] for s in(-1,1)]; P=lambda q:(q[0],q[1],kz(*q)+up)
+    for k in range(n-1):
+        for f0,f1 in((0,.33),(.33,.67),(.67,1)):
+            m=lambda j,f:(e[0][j][0]*(1-f)+e[1][j][0]*f,ys[j]); a,b,c,d=P(m(k,f0)),P(m(k,f1)),P(m(k+1,f1)),P(m(k+1,f0)); uv=lambda q:(q[0]/9.,-q[1]/9.); face([a,b,c,d],[uv(q) for q in(a,b,c,d)],mat,col)
+def kdead(x,y,s=1.):
+    z=kz(x,y)-.1; a0=R.uniform(0,6.28); t=(.80,.76,.80); L=R.uniform(-.4,.4,2); q=lambda k:V(x+L[0]*k*k*s,y+L[1]*k*k*s,z+3.6*s*k); pipe([q(k) for k in(0,.3,.6,.85,1)],[.30*s,.21*s,.16*s,.09*s,.02],'bark',6,t); kpost(.5*s,x,y)
+    for i in range(7):
+        k=.42+.08*i; a=a0+i*2.4; p=q(k); l=(1.6-.9*k)*s; d=V(cos(a),sin(a),.75); e=p+d*l; pipe([p,p+d*l*.5+V(0,0,-.10),e],[.10*s,.06*s,.015],'bark',4,t); g=nz(d+V(sin(a)*.8,-cos(a)*.8,.2)); pipe([p+d*l*.55,p+d*l*.55+g*l*.5],[.05*s,.01],'bark',3,t)
+with at(*TOWN,1.35,38.3-90,KS):
+  with at(0,-18,0):
+    G=10.
+    for s in(-1,1): ktower(s*4.1,G,2.0,9.2,0,s>0,0 if s>0 else 1.6)
+    box((0,G+.5,7.0),(4.6,2.6,5.2),'stone',CX); [box((x,G-.9,9.9),(.62,.40,.7),'stone',CX) for x in(-1.6,-.5,1.7)]; box((0,G-.85,9.45),(4.6,.3,.25),'stone',CD)
+    for s in(-1,1): box((s*1.95,G+.2,1.7),(.9,2.0,5.4),'stone',(.92,.94,1.05))
+    for i in range(7): a=pi*(i+.5)/7; box((cos(a)*1.62,G-.86,3.0+sin(a)*1.35),(.62,.26,.72),'stone',(1,1.02,1.14))
+    [beam((x,G-.55,3.55),(x,G-.55,4.5),.09,mat='iron') for x in(-1.2,-.72,-.24,.24,.72,1.2)]
+    # a look inside: the red carpet, the stairs and the tall windows behind them
+    quad((-1.5,G-.2,.06),(1.5,G-.2,.06),(1.5,G+5,.06),(-1.5,G+5,.06),'stone',(.40,.40,.48)); quad((-.9,G-.2,.10),(.9,G-.2,.10),(.9,G+3,.10),(-.9,G+3,.10),'cloth',(.62,.13,.18)); quad((-.9,G+3,.10),(.9,G+3,.10),(.9,G+4.6,2.0),(-.9,G+4.6,2.0),'cloth',(.62,.13,.18))
+    quad((-1.6,G+4.7,0),(1.6,G+4.7,0),(1.6,G+4.7,4.6),(-1.6,G+4.7,4.6),'stone',(.34,.35,.44)); box((0,G+4.6,3.2),(.8,.1,1.5),'glow',(.95,.80,.45)); [quad((s*1.5,G+(4.7 if s<0 else -.2),0),(s*1.5,G+(-.2 if s<0 else 4.7),0),(s*1.5,G+(-.2 if s<0 else 4.7),4.6),(s*1.5,G+(4.7 if s<0 else -.2),4.6),'stone',(.40,.40,.48)) for s in(1,-1)]
+    def kleaf(w=1.5,h=3.5): box((w/2,0,h/2),(w,.16,h),'plank',(.66,.50,.44),skip=''); [box((w/2,-.09,q),(w+.02,.06,.20),'iron',(1.1,1,1),skip='') for q in(.5,1.75,3.0)]
+    with at(1.54,G-.42,.04,180-38): kleaf()
+    with at(-1.0,G-3.4,.14,24): box((0,0,.05),(1.5,3.5,.16),'plank',(.66,.50,.44),skip=''); [box((0,q,.15),(1.52,.20,.05),'iron',skip='') for q in(-1.2,0,1.2)]
+    for s,c in((-1,(.52,.12,.16)),(1,(.56,.13,.17))):
+        beam((s*4.1-.8,G-2.14,7.0),(s*4.1+.8,G-2.14,7.0),.10,mat='iron'); n=6
+        for i in range(n): u0,u1=s*4.1-.7+1.4*i/n,s*4.1-.7+1.4*(i+1)/n; b=[7-3.2*(1-.40*R.random()) for _ in(0,1)]; quad((u0,G-2.20,b[0]),(u1,G-2.20,b[1]),(u1,G-2.16,7),(u0,G-2.16,7),'cloth',c)
+        with at(s*2.4,G-1.6,0): lathe([(.14,0),(.08,.1),(.07,1.25),(.28,1.35),(.32,1.55),(.24,1.55),(0,1.45)],'iron',n=8); lathe([(.07,0),(.26,.18),(.15,.50),(0,.90)],'glow',(0,0,1.48),6,(.45,1.15,1.35))
+    kwall((6.0,G+.4),(20,G+1.4),5.4,(4,5)); kwall((-20,G+1.4),(-6.0,G+.4),5.4,(1,2,3)); ktower(21,G+1.5,2.3,8.6,None,False,2.2); ktower(-21.4,G+1.5,2.5,9.6,None,True); kwall((23,G+3),(35,G+10),4.6,(2,3)); kwall((-35,G+10),(-23.6,G+3),4.6,(3,))
+    # the back, which only shows out here on the map
+    ktower(35.5,G+11,2.0,6.6,None,False,1.8); ktower(-35.5,G+11,2.1,7.4,None,True); kwall((34.5,G+13),(17,G+29),4.6,(4,5,9)); kwall((-17,G+29),(-34.5,G+13),4.6,(3,8)); ktower(16,G+30,2.2,7.6,None,True); ktower(-16,G+30,2.2,8.2,None,False,2.4); kwall((14,G+30.5),(-14,G+30.5),4.6,(6,7))
+    box((0,30,8),(20,14,17),'stone',CX); solid(20,14,0,30); [box((x,y,17),(1.2,.6,1.2),'stone',CX) for x in np.arange(-9,9.1,2.2) for y in(22.95,37.05) if abs(x-4)>2 or y>30]; ktower(-11,23.5,3.0,21,0,True); ktower(11,23.5,2.8,15,0,False,3.4); ktower(3.5,30,3.2,27,0,True); ktower(-10,36.5,2.4,14,0,False,2.); ktower(10.4,36.5,2.4,17,0,True); box((0,33,17.6),(14,8,3),'stone',CX)
+    for x,y,r_ in[(x,23.0,0) for x in(-6,-2,2,6)]+[(x,37.0,180) for x in(-6,-2,2,6)]+[(-10.0,y,-90) for y in(28,32)]+[(10.0,y,90) for y in(28,32)]:
+        for z in(7.5,12.5):
+            with at(x,y,z-1.45,r_): gwin(1.25,2.9,2 if (x,y,z)==(2,23.0,12.5) else int((x,z) in((-6,7.5),(6,12.5),(10.0,7.5))),d=.24)
+    # the way up: bare earth, then cobbles, stone posts on both sides, bare trees, rubble, flowers
+    kstrip(-37,G-.4,4.7,'dirt',.10,(1,1,1),64); kstrip(-33,G-.4,2.6,'cobble',.20,(.94,.96,1.08),60)
+    for s in(-1,1):
+        for y in(-30,-22,-13,-5):
+            with at(s*3.7,y,kz(s*3.7,y),R.uniform(-8,8)): box((0,0,.45),(1.0,1.0,1.7),'stone',CX); box((0,0,1.36),(1.24,1.24,.22),'stone',CD); kpost(.7); (lathe([(.34,0),(.48,.28),(.40,.7),(0,.88)],'stone',(0,0,1.47),8,CX) if y in(-5,-22) else rock(1.1,.4,0,.4,'stone',False,False))
+    for x,y,s in((-7,-3,1.5),(8.4,-6,1.7),(-11,-12,1.8),(13.5,2,1.5),(-14,4,1.5),(7.6,-17,1.5),(-8,-20,1.5),(16,-14,1.7),(-17,-9,1.5),(24,3,1.6),(-27,4,1.7),(9,-28,1.5),(-10,-30,1.6),(32,6,1.4),(-38,14,1.5),(40,24,1.6),(-30,34,1.6),(28,40,1.5)): kdead(x,y,s)
+    for _ in range(90):
+        x,y=R.uniform(-34,34),R.uniform(-26,8)
+        if abs(x)>4.6 and (abs(x)<24 or y<2): rock(x,y,kz(x,y)-.05,R.uniform(.25,.8),'stone' if R.random()<.75 else 'rock',False,False)
+    for _ in range(620):
+        x,y=R.uniform(-38,38),R.uniform(-32,8)
+        if abs(x)<5.2 or y>G-4-.4*max(0,abs(x)-20)+3 and abs(x)<22: continue
+        z=kz(x,y); h=R.uniform(.7,1.3)
+        if roads(*kw(x,y))<1.7: continue
+        for a in(0,1.57): a+=x; c_,s_=cos(a)*h*.8,sin(a)*h*.8; face([(x-c_,y-s_,z-.05),(x+c_,y+s_,z-.05),(x+c_,y+s_,z+h),(x-c_,y-s_,z+h)],[(0,1),(1,1),(1,0),(0,0)],'tuft',tv((.86,.92,.60),.15))
+        if R.random()<.45: [lathe([(.17,0),(.0,.10)],'plaster',(x+R.uniform(-.6,.6),y+R.uniform(-.6,.6),z+h*R.uniform(.55,.95)),5,(1.5,1.5,1.35)) for _ in range(3)]
+    with at(10.5,-1.5,kz(10.5,-1.5),200,1.25): box((0,0,.55),(2.4,1.2,.14),'plank',(.7,.55,.45),skip=''); [lathe([(.62,-.06),(.62,.06),(.46,.06),(.46,-.06),(.62,-.06)],'beam',(x,q,.45),12,ax='y') for x,q in((-.7,.72),(.8,-.72))]; [box((0,q,.85),(2.4,.08,.42),'plank',(.6,.46,.38),skip='') for q in(-.58,.58)]; beam((1.2,.3,.5),(3.0,.4,.05),.10)
+ktp=kw(-27,-56); print('watchtower',ktp,min(float(line(V(ktp[0]),V(ktp[1]),P)[0]) for P in(ROAD,ROAD2,ROAD3)))
+with at(*TOWN,1.35,38.3-90,KS):
+  with at(0,-18,0): ktower(-27,-56,2.5,9.5,None,False,2.6); [rock(-27+R.uniform(-5,5),-56+R.uniform(-5,5),kz(-27,-56)-.1,R.uniform(.4,.9),'stone',False,False) for _ in range(10)]
 # --- the old tower on the western cape, and the crystal in the desert
 with at(*TOWER,1.3): lathe([(1.9,-.3),(1.7,.35),(1.25,.4),(1.05,3.2),(1.25,3.35),(1.25,3.8),(1.0,3.8),(1.0,3.3)],'stone',n=12,smooth=False,tint=(.86,.88,.98)); box((.5,-.9,3.9),(.5,.4,.5),'stone',(.86,.88,.98)); [box((cos(a)*1.12,sin(a)*1.12,z),(.2,.2,.34),'glow',(.4,1.2,1.2),rz=np.degrees(a)) for a,z in((-1.6,1.1),(-1.0,2.2),(.6,1.6),(3.4,2.3))]; post(1.95); [rock(cos(a)*2.6,sin(a)*2.6,0,.35) for a in(-.5,1.2,2.9)]
 with at(*CRYS,1.0):
@@ -197,6 +280,27 @@ _r=[.01,.55,1.05,1.6,2.2,2.8]; _p=lambda r,k:(PIT[0]+r*cos(k*pi/12),PIT[1]+r*sin
 [quad(_p(r0,k),_p(r1,k),_p(r1,k+1),_p(r0,k+1),'rock',c) for (r0,r1),c in zip(zip(_r,_r[1:]),((.03,.02,.02),(.16,.11,.08),(.42,.31,.21),(.68,.54,.37),(.95,.80,.58))) for k in range(24)]
 for a in np.arange(0,6.2,.62): rock(PIT[0]+cos(a)*4.6,PIT[1]+sin(a)*4.6,F0(PIT[0]+cos(a)*4.6,PIT[1]+sin(a)*4.6)-.08,R.uniform(.10,.26),'rock',False)
 for x,y,q in((60.2,-35.6,30),(63.6,-36.6,-50)): pipe([(x,y,F0(x,y)-.1),(x+.1,y,F0(x,y)+.45),(x+.35,y+.05,F0(x,y)+.72),(x+.62,y+.1,F0(x,y)+.60)],[.07,.06,.045,.01],'plaster',5,(1.3,1.24,1.1))
+# --- along the mountain path: what stands along the real one
+TP=lambda t,s,o:(float(px(t))+s*(float(wd(t))+o),float(wy(t))); tp=[]
+for _ in range(4000):
+    t=R.uniform(3,108); s=R.choice([-1,1]); o=.12+abs(R.normal(0,1.5)); x,y=TP(t,s,o); z=F0(x,y)
+    if o>4.2 or s<0 and 40<t<82 and o<1.3 or t>97 and o<.9 or t<8 and o<.7 or z>BASE(t)+3.4 or any((x-a)**2+(y-b)**2<.62**2 for a,b in tp): continue
+    tp.append((x,y)); (broad if t<46 and R.random()<.62 else lambda *q:fir(*q,False))(x,y,z-.06,R.uniform(.50,.85))
+    if len(tp)>120: break
+for t,s,o in((12,1,-.10),(20,-1,-.10),(30.5,1,-.25),(38,-1,-.25),(50,1,-.10),(59.5,1,-.25),(66,-1,-.3),(80,-1,-.1),(91,1,-.35)):
+    x,y=TP(t,s,o); z=F0(x,y); c=tv((.86,1.10,.74),.1); [blob((x+cos(a)*.13,y+sin(a)*.13,z+.13),(.17,.17,.16),'leaf',1,.24,c) for a in(0,2.1,4.2)]; blob((x,y,z+.25),(.18,.18,.16),'leaf',1,.24,c); [blob((x+cos(a)*.24,y+sin(a)*.24,z+.14+.05*(i%3)),(.03,.03,.03),'bloom',1,.05,[(1.2,.42,.46),(1.2,1.0,.55),(.85,.62,1.2)][i%3]) for i,a in enumerate(np.arange(0,6.2,1.04))]
+for t in np.arange(6,100,2.6):
+    for s in(-1,1):
+        if R.random()<.6 and not(s<0 and 41<t<80): x,y=TP(t,s,R.uniform(.05,.35)); rock(x,y,F0(x,y)-.04,R.uniform(.09,.26),'rock',False,False)
+q_=[TP(t,-1,-.02) for t in np.arange(43,79,3.2)]; [box((x,y,F0(x,y)+.14),(.05,.05,.40),'beam') for x,y in q_]
+for h_ in(.29,.19): pipe([(x,y,F0(x,y)+h_) for x,y in q_],.012,'hay',3)
+dx,dy=float(px(94)),float(wy(CT))-.10; dz=F0(dx,dy-.5)      # the cliff with the stone door
+with at(dx,dy,dz-.03,0,.42):
+    for s in(-1,1):
+        box((s*1.45,.55,1.7),(.75,1.5,3.8),'stone',(.80,.84,.86),rz=s*2); box((s*2.6,1.0,1.8),(1.7,1.6,4.2),'rock',(.95,.95,.98),rz=s*-6)
+        for a in((3.9,.7,0,1.5),(2.2,-.35,0,.55),(5.8,1.0,-.1,1.9),(1.7,2.0,4.6,1.7),(3.0,2.0,4.6,1.8)): rock(s*a[0],*a[1:],'rock',False,False)
+    box((0,.6,3.55),(3.9,1.6,.85),'stone',(.80,.84,.86)); box((0,1.0,4.6),(6.8,1.8,1.5),'rock',(.95,.95,.98)); [rock(*q,'rock',False,False) for q in((-1.6,.6,4.5,1.2),(1.5,.7,4.4,1.3),(0,.9,5.0,1.4))]
+    box((0,.22,1.6),(2.16,.36,3.24),'rock',(.80,.81,.86)); box((0,.02,1.7),(1.7,.08,2.5),'stone',(.70,.74,.76)); [blob((R.uniform(-1.05,1.05),-.05,R.uniform(1.4,3.3)),(.16,.08,.18),'leaf',1,.3,tv((.7,.95,.6),.12)) for _ in range(26)]
 SUN=(-.55,-.42,.60); sy=min(y for y in np.arange(-70,-30,.25) if F0(-16,y)>.45); print('start',sy); g=lambda x,y:[x,round(F0(x,y),2),round(-float(y),2)]
-def bl(X,Y): return (H(X,Y)<-.10)|(H(X,Y)>5.0)|(slope(X,Y)>1.25)
+def bl(X,Y): return (H(X,Y)<-.10)|(H(X,Y)>5.0)|(slope(X,Y)>1.25)|((tu(Y)>5)&(tu(Y)<CT+20)&(np.abs(X-px(tu(Y)))<9))
 finish('map',dict(sun=SUN,sun_k=4.3,sun_c=(1,.92,.80),soft=1.,sky=(.50,.66,1.0),sky_k=1.0,exp=2.7,vk=1.7,block=bl,extra=dict(mask=mask(EXT,1400,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],start=g(-16.,sy+1.2),town=g(*TOWN),bridge=g(bx,by),tower=g(*TOWER),crystal=g(*CRYS),oasis=g(OASIS[0],OASIS[1]-6.8),pit=g(PIT[0],PIT[1]),up=g(16.6,31.5))),ext=(-104,-84,104,84),cell=.4,samples=28,ground=(1660,1334),floor=H)

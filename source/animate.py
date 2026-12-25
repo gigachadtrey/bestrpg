@@ -317,6 +317,28 @@ def spCut3():
     hit=up(ST,hp=(.02,-.22,-.28),hr=(26,0,2),sp=(12,0,4),ch=(14,0,4),hd=(-34,0,-6),g=(.02,-.72,.80),b=(.02,-.96,-.28),fL=(.14,-.50,.10,-2,0),fR=(-.18,.30,.16,-40,38),coat=(34,16),tail=(34,0))
     hold=up(hit,hp=(.02,-.21,-.30),g=(.02,-.71,.785),coat=(8,5),tail=(2,0)); mid=up(ST,hp=(.01,-.08,-.13),hr=(10,0,-16),g=(-.02,-.44,1.0),b=(.24,-.86,.30),fL=(.13,-.36,.13,-4,-6),fR=(-.17,.28,.12,-54,12),coat=(8,6))
     return spline([(0,a),(6,sq),(14,air),(17,up(air,hp=(0,-.12,.38))),(20,cu),(23,hit),(36,hold),(46,mid),(56,ST)],56,False)
+# ---- Spear: the blade level at his hip, a flat-out charge, and one thrust that goes in at the front and out at the back
+HIP=dict(two=(1,),g=(-.23,-.02,1.02),b=(.05,-.995,.06),pR=(-.7,.6,-.2),pL=(.9,.3,-.4))
+def spearReady():
+    """turns his side to it, draws the blade back beside his face, lets the point sink level (14) and coils"""
+    f=dict(fL=(.13,-.36,.10,-4,0),fR=(-.19,.38,.12,-62,20)); hi=up(ST,**f,two=(1,),hp=(-.01,.08,-.14),hr=(4,0,-40),sp=(0,0,-8),ch=(-2,0,-14),hd=(-2,0,56),g=(-.24,.06,1.42),b=(.12,-.98,.14),pR=(-1,.3,.0),pL=(.6,-.2,-.8),coat=(6,6))
+    lo=up(ST,**{**HIP,'g':(-.25,.08,1.10)},**f,hp=(-.01,.13,-.25),hr=(16,0,-40),sp=(6,0,-6),ch=(6,0,-10),hd=(-22,0,50),coat=(10,8),tail=(8,0))
+    return spline([(0,ST),(8,hi),(16,lo),(22,up(lo,hp=(-.01,.15,-.27),g=(-.25,.10,1.09),coat=(5,3)))],22,False)
+def spearRun():
+    """flat out behind the point"""
+    o=gait(14,.50,.22,True)
+    for i,q in enumerate(o):
+        c=cos(2*pi*i/14); q.update({k:np.array(v,float) for k,v in dict(HIP,g=(-.20,-.06+.015*c,1.03+.012*c),coat=(36,8),tail=(40,5*c)).items()})
+        q['hp']=np.array(q['hp'],float)+V(0,-.05,-.08); q['hr']=np.array((22,0,-14-3*c)); q['sp']=np.array((9,0,-4+2*c)); q['ch']=np.array((8,0,-6+3*c)); q['hd']=np.array((-36,0,22-3*c))
+    return o
+def spearHit(z=0.,tilt=.0):
+    """lunges and drives it home up to the guard (5), leans on it (5 to 22), wrenches it out with a step back (30), shakes it off and stands ready again. z, tilt: for something low or tall"""
+    a=up(ST,**HIP,hp=(0,.0,-.18),hr=(18,0,-18),sp=(8,0,-6),ch=(8,0,-8),hd=(-30,0,28),fL=(.12,-.40,.16,-8,-10),fR=(-.17,.34,.16,-60,26),coat=(30,8),tail=(30,0))
+    B=(.0,-cos(tilt),sin(tilt)); L=dict(two=(1,),fL=(.13,-.56,.10,-2,0),fR=(-.18,.40,.13,-62,14),pR=(-.7,.4,-.7),pL=(.8,.3,-.6))
+    e=up(ST,**L,hp=(.01,-.28,-.27+z*.10),hr=(20-z*14,0,6),sp=(8-z*8,0,4),ch=(8-z*10,0,8),hd=(-28+z*8,0,-12),g=(-.02,-.80,1.14+z),b=B,coat=(34,10),tail=(34,0)); pr=up(e,hp=(.01,-.31,-.285+z*.10),g=(-.02,-.83,1.135+z),coat=(8,4),tail=(4,0))
+    tw=up(e,hp=(.01,-.24,-.25+z*.10),hr=(16-z*12,0,0),g=(-.05,-.70,1.13+z)); outp=up(ST,two=(1,),hp=(-.01,.10,-.15),hr=(6,0,-34),sp=(2,0,-8),ch=(0,0,-14),hd=(-8,0,48),fL=(.14,-.30,.12,-6,0),fR=(-.18,.36,.10,-58,10),g=(-.26,.02,1.16),b=(.08,-.98,.16),coat=(-8,8),tail=(-10,6))
+    fl=up(ST,two=(0,),hp=(-.01,.06,-.12),hr=(5,0,-38),ch=(0,0,-10),hd=(-6,0,48),fL=(.14,-.30,.10,-4,0),fR=(-.19,.34,.10,-60,4),g=(-.46,.04,1.00),b=(-.55,-.50,-.66),pR=(-.7,.5,-.5),l=(.24,-.34,1.10),lb=(-.4,-.5,.7),op=(14,),coat=(6,8))
+    return spline([(0,a),(5,e),(9,pr),(21,pr),(24,tw),(30,outp),(38,fl),(44,up(fl,hp=(-.01,.06,-.13),coat=(3,2))),(58,ST)],58,False)
 def xslash():
     """two diagonal cuts that cross on the target (frames 12 and 24), then a step back out of the light with the blade held wide (34)"""
     F1=dict(fL=(.14,-.42,.10,-4,0),fR=(-.18,.28,.13,-46,24)); w1=up(ST,hp=(-.02,.03,-.10),hr=(2,0,-46),sp=(-2,0,-10),ch=(-4,3,-14),hd=(-4,0,58),g=(-.32,-.02,1.52),b=(-.42,.62,.66),pR=(-1,.1,-.2),pL=(.4,-.6,-.7),coat=(4,2))
@@ -362,8 +384,8 @@ def getUp(S0,W={},side=1,L_=None):
     end=dict(S0,**{**C,'coat':S0.get('coat',(0,0)),'tail':S0.get('tail',(0,0))},kp=(0,0,0))
     return spline([(0,lie),(16,br),(30,lie),(46,turn_),(60,hand),(74,hand),(92,half),(104,sit),(113,via),(124,head),(131,shake),(138,head),(145,shake),(155,via),(166,look),(174,look),(186,look2),(195,look2),(207,sit),(222,lean),(242,rise),(262,end),(270,end)],270,False)
 C_=lambda:__import__('chase_moves')
-CLIPS={'Flee':lambda:C_().flee(16,.44,.26,'hero'),'Hurdle':lambda:C_().hurdle(16,.44,.26,'hero'),'Receive':lambda:C_().receive(SI),'Unlock':lambda:C_().unlock(SI),'UnlockHigh':lambda:C_().unlock(SI,1.50),'Sneak':lambda:low(gait(36,.25,.10,False,True)),'Crouch':lambda:crouch(SI),'Pocket':pocket,'Drink':lambda:drink(SI),'TakeIt':takeIt,'GetUp':lambda:getUp(SI),'MakeBed':lambda:__import__('home_moves').makeBed(SI),'FeelCrystal':lambda:__import__('home_moves').feelCrystal(SI),'Door':door,'coatTug':coatTug,'Idle':idle,'Walk':lambda:gait(30,.30,.07,False),'Run':lambda:gait(20,.44,.24,True),'Slash':slash,'XSlash':xslash,'swordSheathe':swordSheathe,'swordUnsheathe':swordUnsheathe,'walkUnsheathe':lambda:draw(30,.30,.07,False,2),'runUnsheathe':lambda:draw(20,.44,.24,True,2),'idleSheathed':idleSheathed,'walkSheathed':lambda:gait(30,.30,.07,False,True),'runSheathed':lambda:gait(20,.44,.24,True,True),'Guard':guard,'Hurt':hurt,'Cast':cast,'castLightning':castLightning,'castFireball':castFireball,'castHeal':castHeal,'spReady':spReady,'spDash':spDash,'spCut1':spCut1,'spCut2':spCut2,'spCut3':spCut3,'Weak':weak,'KO':ko,'Victory':victory}
-LOOPS=('Flee','Sneak','Crouch','spDash','Guard','Weak','walkUnsheathe','runUnsheathe','Idle','Walk','Run','idleSheathed','walkSheathed','runSheathed')
+CLIPS={'SpearReady':spearReady,'SpearRun':spearRun,'SpearHit':spearHit,'SpearLow':lambda:spearHit(-.30,-.24),'SpearHigh':lambda:spearHit(.36,.42),'Slide':lambda:C_().slide(16,.44,.26,'hero'),'Stumble':lambda:C_().stumble(16,.44,.26,'hero'),'Flee':lambda:C_().flee(16,.44,.26,'hero'),'Hurdle':lambda:C_().hurdle(16,.44,.26,'hero'),'Receive':lambda:C_().receive(SI),'Unlock':lambda:C_().unlock(SI),'UnlockHigh':lambda:C_().unlock(SI,1.50),'Sneak':lambda:low(gait(36,.25,.10,False,True)),'Crouch':lambda:crouch(SI),'Pocket':pocket,'Drink':lambda:drink(SI),'TakeIt':takeIt,'GetUp':lambda:getUp(SI),'MakeBed':lambda:__import__('home_moves').makeBed(SI),'FeelCrystal':lambda:__import__('home_moves').feelCrystal(SI),'Door':door,'coatTug':coatTug,'Idle':idle,'Walk':lambda:gait(30,.30,.07,False),'Run':lambda:gait(20,.44,.24,True),'Slash':slash,'XSlash':xslash,'swordSheathe':swordSheathe,'swordUnsheathe':swordUnsheathe,'walkUnsheathe':lambda:draw(30,.30,.07,False,2),'runUnsheathe':lambda:draw(20,.44,.24,True,2),'idleSheathed':idleSheathed,'walkSheathed':lambda:gait(30,.30,.07,False,True),'runSheathed':lambda:gait(20,.44,.24,True,True),'Guard':guard,'Hurt':hurt,'Cast':cast,'castLightning':castLightning,'castFireball':castFireball,'castHeal':castHeal,'spReady':spReady,'spDash':spDash,'spCut1':spCut1,'spCut2':spCut2,'spCut3':spCut3,'Weak':weak,'KO':ko,'Victory':victory}
+LOOPS=('SpearRun','Flee','Sneak','Crouch','spDash','Guard','Weak','walkUnsheathe','runUnsheathe','Idle','Walk','Run','idleSheathed','walkSheathed','runSheathed')
 def run(rig,sc):
     global CLIPS,LOOPS
     if K.DAX: import dax_moves as X; CLIPS,LOOPS=X.CLIPS,X.LOOPS

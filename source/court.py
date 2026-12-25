@@ -20,7 +20,9 @@ def tower(x,y,r,h,z=None,roof=False,broken=0,n=16):
             lathe([(r*.95,h),(r*1.18,h+.35),(r*1.18,h+1.0),(r*1.02,h+1.0),(r*1.0,h+.2),(0,h+.2)],'stone',n=n,tint=C,smooth=False); [box((cos(a)*r*1.10,sin(a)*r*1.10,h+1.3),(.34,.62*r/1.6,.62),'stone',C,rz=float(np.degrees(a))) for a in 2*pi*np.arange(int(5*r**.5+3))/int(5*r**.5+3) if R.random()<.8]
         if roof: lathe([(r*1.25,0),(r*.72,1.15*r),(.04,2.9*r)],'roof',(0,0,h+1.0),n,CR)
         for a,q in((-pi/2,.45),(-pi/2+.7,.72),(-pi/2-.6,.62),(-pi/2+.2,.86)):
-            if h>5: box((cos(a)*r*.97,sin(a)*r*.97,h*q),(.10,.34,1.15),'iron',(.12,.13,.20),rz=float(np.degrees(a)))
+            if h>5:
+                rr=(r+(r*.95-r)*q)*cos(pi/n)+.02
+                with at(cos(a)*rr,sin(a)*rr,h*q-.75,float(np.degrees(a))+90): gwin(.50,1.5,int((a*7.3+q*13.1+x)%1<.24))
         post(r*1.2)
 def curtain(p,q,h,gap=()):
     p,q=V(*p),V(*q); L=np.hypot(*(q-p)); n=int(round(L/2.0)); r=float(np.degrees(np.arctan2(*(q-p)[::-1])))
@@ -71,7 +73,9 @@ hall()
 # walls, towers and the keep behind
 curtain((6.0,G+.4),(20,G+1.4),5.4,(4,5)); curtain((-20,G+1.4),(-6.0,G+.4),5.4,(1,2,3)); tower(21,G+1.5,2.3,8.6,None,False,2.2); tower(-21.4,G+1.5,2.5,9.6,None,True); curtain((23,G+3),(36,G+10),4.6,(2,3)); curtain((-36,G+10),(-23.6,G+3),4.6,(3,))
 box((0,30,8),(20,14,17),'stone',C); [box((x,22.95,17),(1.2,.6,1.2),'stone',C) for x in np.arange(-9,9.1,2.2) if abs(x-4)>2]; tower(-11,23.5,3.0,21,0,True); tower(11,23.5,2.8,15,0,False,3.4); tower(3.5,30,3.2,27,0,True); box((0,33,17.6),(14,8,3),'stone',C)
-[box((x,22.96,z),(1.0,.12,2.4),'iron',(.12,.13,.20)) for x in(-6,-2,2,6) for z in(7.5,12.5) if (x,z)!=(2,12.5)]; box((2,22.94,12.5),(1.0,.10,2.4),'glow',(.35,.85,.95))
+for x in(-6,-2,2,6):
+    for z in(7.5,12.5):
+        with at(x,23.0,z-1.35): gwin(1.1,2.7,2 if (x,z)==(2,12.5) else int((x,z) in((-6,7.5),(6,12.5))))
 # rubble, dead trees, graves of old carts
 for _ in range(46): x,y=R.uniform(-19,19),R.uniform(-22,7.5); rock(x,y,F0(x,y)-.05,R.uniform(.12,.55),'stone' if R.random()<.7 else 'rock') if abs(x)>2.9 else None
 def dead(x,y,s=1.):

@@ -2,7 +2,7 @@
 import numpy as np,sys,os,subprocess,mido,tempfile
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-SR=44100; O=sys.argv[1]; os.makedirs(O,exist_ok=True); rg=np.random.default_rng(1); TMP=tempfile.mkdtemp(); SF='/usr/share/sounds/sf2/FluidR3_GM.sf2'
+SR=44100; ONLY=len(sys.argv)>2; O=sys.argv[1]; os.makedirs(O,exist_ok=True); rg=np.random.default_rng(1); TMP=tempfile.mkdtemp(); SF='/usr/share/sounds/sf2/FluidR3_GM.sf2'
 n_=lambda s:int(s*SR); t_=lambda s:np.arange(n_(s))/SR
 def fit(x,n): y=np.zeros(n); y[:min(n,len(x))]=x[:n]; return y
 def lay(*L):     # (sound, start seconds, gain)
@@ -73,6 +73,18 @@ g1=voice(lambda q:np.interp(q,[0,.18,.55,.85,1],[250,470,505,430,300]),2.1,.012,
 out('howl',room(lay((g1*e,0,1),(g2,.22,.40)),1.8,.5,250,4500),.72,.2)
 gr=voice(lambda q:np.interp(q,[0,.3,1],[62,78,54]),.8,.0,.10,((330,3,1),(760,4,.8),(1650,5,.4)),.25)*np.interp(t_(.8)/.8,[0,.15,.6,1],[0,1,.8,0])*(.65+.35*np.sign(np.sin(2*np.pi*31*t_(.8)))*1.)
 out('growl',room(drive(filt(gr,60,5200),2.2),.3,.18),.62,.08)
+# --- the stone door on the mountain: the whole ground growls, and rock is dragged over rock
+def grind():
+    s=3.6; t=t_(s); e=np.interp(t/s,[0,.06,.16,.45,.72,.93,1],[0,.35,1,.8,1,.55,0]); y=np.zeros(n_(s))
+    g=np.cumsum(rg.exponential(.017,400)); g=g[g<s-.2]      # the grains that catch and let go, a few dozen every second
+    for a in g: k=rg.uniform(.35,1); d=rg.uniform(.010,.045); f=rg.uniform(260,900); y[n_(a):n_(a)+n_(.16)]+=k*(modes((f,f*1.63,f*2.37,f*3.6),(d,d*.8,d*.5,d*.3),(1,.8,.55,.3),.16)+1.6*filt(noise(.16),300,3800)*np.exp(-t_(.16)/d))[:len(y[n_(a):n_(a)+n_(.16)])]
+    drag=filt(rg.normal(size=len(t)),170,1500)*(1+.9*np.clip(filt(rg.normal(size=len(t)),None,14)*30,-1,1.6)); hiss=filt(rg.normal(size=len(t)),1500,5200)*(1+.8*np.clip(filt(rg.normal(size=len(t)),None,22)*26,-1,1.5))
+    return drive((y/np.abs(y).max()*1.0+drag/np.abs(drag).max()*1.1+hiss/np.abs(hiss).max()*.28)*e,1.7)
+def quake_():
+    s=4.6; t=t_(s); e=np.interp(t/s,[0,.12,.3,.7,1],[0,.7,1,.85,0]); b=filt(rg.normal(size=len(t)),30,130)*(1+.6*np.clip(filt(rg.normal(size=len(t)),None,7)*40,-1,1.2)); m=filt(rg.normal(size=len(t)),110,420)*(1+.8*np.clip(filt(rg.normal(size=len(t)),None,11)*32,-1,1.4))
+    return drive((b/np.abs(b).max()+.55*m/np.abs(m).max()+.35*np.sin(2*np.pi*np.cumsum(46+5*np.sin(2*np.pi*.7*t))/SR))*e,1.9)
+def stone(): out('scrape',room(grind(),.9,.32,150,4000),.9,.25); out('rumble',room(quake_(),1.2,.3,90,1600),.9,.4)
+if ONLY: stone(); sys.exit()
 snap=lambda:lay((crack(.03,2600,.004),0,1),(modes((1900,2900,4100),(.012,.01,.008),(.6,.5,.4),.08),0,1))
 sn=voice(lambda q:np.interp(q,[0,.25,1],[150,210,96]),.34,0,.12,((520,3,1),(1200,4,.9),(2500,5,.5)),.3)*np.interp(t_(.34)/.34,[0,.1,.5,1],[0,1,.7,0])
 out('bite',room(drive(lay((sn,0,.8),(snap(),.05,1.1),(snap(),.075,.7),(thump(170,48,.3,.08),.055,1.1),(drive(body(.16,2200,.035),3),.055,.8)),1.8),.25,.2),.95)
@@ -125,3 +137,4 @@ _c=lambda g,d=.16:lay((modes((3150,5230,7480,9900),(d,d*.8,d*.5,d*.3),(1,.8,.5,.
 out('coin',room(lay((_c(1.,.30),0,1),(_c(.8,.24),.34,.8),(_c(.6,.2),.58,.62),(_c(.5,.16),.74,.5),*[(_c(.3,.07),.84+.75*(1-.86**i),.42*.95**i) for i in range(16)]),1.0,.38,700,14000),.70)
 # a cobra: a rush of air that opens fast, wavers and dies away
 _t=t_(1.15); _n=noise(1.15); out('hiss',room((sweep(_n,np.interp(_t,[0,.12,.5,1.15],[3200,6200,5400,3800]),1.5)+.5*filt(_n,4500,11000))*np.interp(_t,[0,.05,.22,.75,1.15],[0,1,.75,.5,0])*(1+.22*np.sin(2*np.pi*23*_t)),.25,.14,900,12000),.50)
+stone()

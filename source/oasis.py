@@ -24,12 +24,18 @@ def adobe(x,y,rz,w,d,h,c=0,col='b',up=None,dome=False,awn=None,dx=0,stairs=False
             quad((-w/2+.2,-d/2+.2,z0+h),(w/2-.2,-d/2+.2,z0+h),(w/2-.2,d/2-.2,z0+h),(-w/2+.2,d/2-.2,z0+h),'dirt',(1.3,1.2,1.05))
         shell(w,d,h); solid(w,d); f=-d/2+.02
         [beam((q,f+.3,h-.32),(q,f-.38,h-.32),.13,mat='beam') for q in np.arange(-w/2+.5,w/2-.2,.85)]
-        quad((dx-.52,f-.03,0),(dx+.52,f-.03,0),(dx+.52,f-.03,2.1),(dx-.52,f-.03,2.1),'plank',k); [box((dx+s*.60,f-.03,1.08),(.17,.18,2.2),'beam') for s in(-1,1)]; box((dx,f-.03,2.2),(1.42,.20,.18),'beam',rot=True); box((dx+.34,f-.07,1.0),(.05,.07,.16),'brass'); box((dx,f-.45,-.02),(1.5,.9,.16),'stone',(1.2,1.1,.92))
-        a=M[0]@V(dx,f-1.2,0)+M[1]; DOORS.append([round(float(a[0]),2),round(float(-a[1]),2)])
+        i_=len(DOORS); leaf_={0:'inn',2:'old',4:'smith'}.get(i_)
+        if leaf_:      # these two open: a real leaf on hinges, and a dark room behind it
+            quad((dx-.52,f-.03,0),(dx+.52,f-.03,0),(dx+.52,f-.03,2.1),(dx-.52,f-.03,2.1),'iron',(.05,.035,.03))
+            with dyn(leaf_,(dx-.51,f-.06,0)): [box((dx-.51+1.02*(j+.5)/5,f-.06,1.05),(.199,.045,2.09),'plank',tv(k,.10)) for j in range(5)]; [box((dx,f-.09,z_),(.94,.025,.13),'plank',tuple(np.array(k)*.72)) for z_ in(.38,1.68)]; box((dx+.38,f-.10,1.0),(.05,.07,.16),'brass')
+        else: quad((dx-.52,f-.03,0),(dx+.52,f-.03,0),(dx+.52,f-.03,2.1),(dx-.52,f-.03,2.1),'plank',k); box((dx+.34,f-.07,1.0),(.05,.07,.16),'brass')
+        [box((dx+s*.60,f-.03,1.08),(.17,.18,2.2),'beam') for s in(-1,1)]; box((dx,f-.03,2.2),(1.42,.20,.18),'beam',rot=True); box((dx,f-.45,-.02),(1.5,.9,.16),'stone',(1.2,1.1,.92))
+        a=M[0]@V(dx,f-1.2,0)+M[1]; n_=M[0]@V(0,-1,0); DOORS.append([round(float(a[0]),2),round(float(-a[1]),2),round(float(n_[0]),3),round(float(-n_[1]),3)])
         for q in(-1,1):
             xx=q*w*.32 if abs(q*w*.32-dx)>1.25 else None
             if xx is not None: win(xx,f-.02,1.05,c=k)
         for s in(-1,1):
+            if stairs and s>0: continue
             with at(s*w/2,0,0,90*s): win(R.uniform(-.8,.8),-.04,1.15,c=k)
         if up:
             uw,ud,uh,ux,uy=up
@@ -40,11 +46,26 @@ def adobe(x,y,rz,w,d,h,c=0,col='b',up=None,dome=False,awn=None,dx=0,stairs=False
             for s in(-1,1): beam((ax+s*(aw/2-.1),f-1.62,0),(ax+s*(aw/2-.1),f-1.62,2.08),.09); post(.14,ax+s*(aw/2-.1),f-1.62)
         if stairs:
             n=9
-            for i in range(n): box((w/2+.45,-d/2+.5+i*.32,(i+1)*h/n/2),(.85,.34,(i+1)*h/n),'plaster',tuple(np.array(t)*1.04))
+            for i in range(n): box((w/2+.29,-d/2+.5+i*.32,(i+1)*h/n/2-.05),(1.17,.34,(i+1)*h/n+.1),'plaster',tuple(np.array(t)*1.04))
             solid(.9,3.0,w/2+.45,-d/2+1.8)
 adobe(-14.5,8.5,62,6.2,5.2,2.9,0,'b',(3.2,3.0,2.3,-1.2,.8),awn=(1.9,2.2),dx=-.4)
 adobe(-7.5,15.2,18,5.6,4.8,2.8,1,'g',stairs=True); CLAY.append((.78,.62,.46)); DOOR['o']=(.52,.44,.36); adobe(3.2,16.6,-6,7.0,5.4,3.1,4,'o',dx=0); adobe(12.6,12.2,-42,5.8,5.0,2.8,3,'r',(3.0,2.8,2.2,1.1,.9),awn=(-1.6,2.2),dx=.9)
 adobe(16.2,2.0,-88,6.0,5.0,3.0,0,'y',stairs=True); adobe(14.0,-9.0,-122,5.6,5.0,2.8,2,'g',(2.8,2.8,2.2,-1.0,.8)); adobe(-16.4,-3.0,92,6.0,5.0,2.9,3,'y',awn=(1.6,2.4),dx=-1.0); adobe(-13.0,-13.6,130,5.4,4.8,2.8,1,'r',dome=.4)
+# the first of them, west of the pool, is the inn: a bed on the sign, a lamp and a palm beside the door
+with at(-14.5,8.5,min(0,F0(-14.5,8.5)),62):
+    f=-2.62; X_=-1.62
+    beam((X_,f+.05,2.72),(X_,f-1.02,2.72),.06,mat='iron'); beam((X_,f+.02,2.36),(X_,f-.55,2.70),.035,mat='iron'); [beam((X_,f-q,2.70),(X_,f-q,2.50),.018,mat='iron') for q in(.28,.92)]
+    box((X_,f-.60,2.12),(.09,1.02,.78),'plank',(.44,.80,1.08))
+    for s in(-1,1): e=X_+s*.055; box((e,f-.62,1.98),(.03,.74,.09),'plaster',(1.35,1.2,.95)); box((e,f-.28,2.10),(.03,.07,.34),'plaster',(1.35,1.2,.95)); box((e,f-.96,2.00),(.03,.07,.20),'plaster',(1.35,1.2,.95)); box((e,f-.42,2.08),(.035,.20,.10),'plaster',(1.5,1.4,1.2)); box((e,f-.72,2.07),(.032,.42,.09),'plaster',(1.35,.55,.36))
+    lathe([(.05,0),(.09,.05),(.11,.26),(.03,.32)],'glow',(.62,f-.22,1.95),6,(1.6,1.0,.45)); beam((.62,f,2.32),(.62,f-.24,2.32),.03,mat='iron')
+# the smithy, on the east side: a thick chimney with smoke, a hammer on the sign, an anvil and blades beside the door
+with at(16.2,2.0,min(0,F0(16.2,2.0)),-88):
+    f=-2.52; box((-1.5,1.2,3.3),(1.15,1.15,2.6),'plaster',(.86,.62,.46)); box((-1.5,1.2,4.62),(1.36,1.36,.20),'stone',(.9,.74,.62)); box((-1.5,1.2,4.80),(.80,.80,.18),'iron',(.12,.09,.08)); c_=M[0]@V(-1.5,1.2,4.9)+M[1]; SMOKE=[[round(float(c_[0]),2),round(float(c_[2]),2),round(-float(c_[1]),2)]]
+    X_=1.15; beam((X_,f+.05,2.72),(X_,f-1.02,2.72),.06,mat='iron'); [beam((X_,f-q,2.70),(X_,f-q,2.50),.018,mat='iron') for q in(.28,.92)]; box((X_,f-.60,2.12),(.09,1.02,.78),'plank',(.62,.40,.30))
+    for s in(-1,1): e=X_+s*.055; box((e,f-.60,2.02),(.03,.09,.52),'plaster',(1.35,1.05,.7)); box((e,f-.60,2.32),(.035,.50,.20),'plaster',(1.2,1.25,1.35))
+    with at(2.05,f-.85,0): box((0,0,.22),(.46,.46,.44),'beam'); box((0,0,.52),(.26,.30,.18),'iron',(.55,.55,.62)); box((0,0,.68),(.66,.26,.16),'iron',(.72,.72,.80)); lathe([(.10,0),(.0,.34)],'iron',(.33,0,.68),8,(.72,.72,.80),ax='x'); post(.42)
+    for i in range(4): x_=-1.15-.24*i; box((x_,f-.10,1.02),(.075,.022,1.10),'iron',(1.15,1.18,1.3)); box((x_,f-.10,1.60),(.24,.05,.05),'brass'); beam((x_,f-.10,1.60),(x_,f-.10,1.84),.04)
+    beam((-2.1,f-.07,1.50),(-.95,f-.07,1.50),.06); beam((-2.1,f-.07,.62),(-.95,f-.07,.62),.06); barrel(2.75,f-.5)
 for x,y,r_,c in((-20,17,30,1),(20,19,-30,0),(23,-3,-90,2),(-23,4,88,0),(10,24,-10,3),(-6,24,8,2)): adobe(x,y,r_,5.4,4.8,2.8+.3*(c%2),c,'bgyr'[c])
 # the elder's house, straight across the pool from the gate, is the oldest one: plaster gone in big pieces, cracks, boards on the windows, two beams that keep the wall up
 with at(3.2,16.6,min(0,F0(3.2,16.6)),-6):
@@ -67,7 +88,7 @@ with at(3.2,16.6,min(0,F0(3.2,16.6)),-6):
     lathe([(.05,0),(.09,.05),(.11,.26),(.03,.32)],'glow',(-.82,f-.25,1.78),6,(1.4,.85,.36)); beam((-.82,f,2.16),(-.82,f-.27,2.16),.03,mat='iron')
 # --- the pool with a low rim, the deep stone ring where the spring comes up
 [rock(PO[0]+cos(a)*PR[0]*1.16*R.uniform(.97,1.05),PO[1]+sin(a)*PR[1]*1.18*R.uniform(.97,1.05),-.08,R.uniform(.20,.42),'rock',False) for a in np.arange(0,6.28,.21)]
-a=np.linspace(0,2*pi,33); [tri((PO[0],PO[1],-.16),(PO[0]+cos(p)*PR[0]*1.16,PO[1]+sin(p)*PR[1]*1.16,-.16),(PO[0]+cos(q)*PR[0]*1.16,PO[1]+sin(q)*PR[1]*1.16,-.16),'water',(.62,1.25,1.35)) for p,q in zip(a,a[1:])]
+wx,wy=PR[0]*1.17,PR[1]*1.17; print('pool corners',[round(F0(PO[0]+i*wx,PO[1]+j*wy),2) for i in(-1,1) for j in(-1,1)]); face([(PO[0]+i*wx,PO[1]+j*wy,-.16) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))],[(i*wx/3,-j*wy/3) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))],'water',(.62,1.25,1.35))
 for q in np.linspace(-.78,.78,8): post(1.35,PO[0]+q*PR[0],PO[1]); post(1.3,PO[0]+q*PR[0]*.8,PO[1]+1.9); post(1.3,PO[0]+q*PR[0]*.8,PO[1]-1.9)
 lathe([(.95,-.7),(.95,.42),(1.08,.44),(1.08,.60),(.74,.60),(.74,.1)],'stone',PO+(0,),14,(1.15,1.08,.94),smooth=False); lathe([(.74,.36),(0,.42)],'water',PO+(0,),14,(.7,1.4,1.5))
 def palm(x,y,z,s=1.,far=False):
@@ -85,16 +106,16 @@ def palm(x,y,z,s=1.,far=False):
         post(.26)
 for x,y,s in((-6.4,5.6,1.),(-5.2,-.9,1.1),(5.8,6.0,1.05),(6.3,.4,.9),(-9.5,-9.2,1.),(8.6,-13.6,1.1),(8.2,19.6,1.),(-10.6,1.4,.85),(20.4,-13.4,1.),(-19.8,-9.8,1.05),(3.6,-19.6,.95),(-4.2,-18.4,1.05)): palm(x,y,F0(x,y),s)
 for _ in range(16): a=R.uniform(0,6.28); r=R.uniform(29,46); x,y=cos(a)*r,sin(a)*r; (abs(x)>7 or y>0) and palm(x,y,F0(x,y)-.1,R.uniform(.9,1.2),True)
-for _ in range(420):
-    a=R.uniform(0,6.28); k=R.uniform(1.22,1.62); x,y=PO[0]+cos(a)*PR[0]*k,PO[1]+sin(a)*PR[1]*k; tuft(x,y,F0(x,y),R.uniform(.22,.55),(1.0,1.05,.80))
+for _ in range(300):
+    a=R.uniform(0,6.28); k=R.uniform(1.22,1.62); x,y=PO[0]+cos(a)*PR[0]*k,PO[1]+sin(a)*PR[1]*k; daisies(x,y,F0(x,y),R.uniform(.26,.52),int(R.integers(3,7)),((1.75,1.72,1.62),(1.75,1.72,1.62),(1.7,1.0,1.15),(1.75,1.35,.45)))
 # --- market
 def stall(x,y,r,foods,c=(1,1,1)):
     with at(x,y,0,r):
         [box((a*1.3,b*.75,1.15 if b<0 else 1.3),(.09,.09,2.3 if b<0 else 2.6),'beam') for a in(-1,1) for b in(-1,1)]; quad((-1.6,-1.25,2.12),(1.6,-1.25,2.12),(1.6,.95,2.72),(-1.6,.95,2.72),'stripe',c); quad((1.6,-1.25,2.09),(-1.6,-1.25,2.09),(-1.6,.95,2.69),(1.6,.95,2.69),'stripe',tuple(np.array(c)*.8)); box((0,-.35,.42),(2.6,.9,.84),'plank',(.96,.86,.74))
         for i,f in enumerate(foods):
-            with at(-.86+i*.86,-.42,.98,0): a=.40; box((0,0,0),(.8,.72,.20),'plank'); quad((-a+.04,-.30,.11),(a-.04,-.30,.11),(a-.04,.30,.16),(-a+.04,.30,.16),None,art=f)
+            with at(-.86+i*.86,-.42,.98,0): a=.40; box((0,0,0),(.8,.72,.20),'plank'); fruitbowl(f,-.17,-.13,.10,.20); fruitbowl(f,.19,.12,.10,.21); [fruit(f,px_,py_,.155) for px_,py_ in((.24,-.20),(-.22,.21),(.09,-.25))]
         solid(2.8,1.5)
-stall(-7.6,-5.2,140,('gold','apple','green'),(1.2,.9,.5)); stall(7.4,-5.6,-140,('bread','gold','bread'),(.6,1.05,1.3)); pot(-9.0,-3.6); pot(-9.4,-4.4,0,.8,False); crate(-5.6,-6.9,0,.6,None,'apple'); sack(9.2,-4.2); sack(9.5,-5.0); barrel(5.8,-7.4); [pot(x,y,0,s,g) for x,y,s,g in((1.6,12.6,1.,True),(5.0,12.8,1.,True),(-11.0,11.0,.9,False),(11.9,-1.2,1.,True),(-12.4,-9.0,.9,False))]
+stall(-7.6,-5.2,140,('gold','apple','green'),(1.2,.9,.5)); stall(7.4,-5.6,-140,('bread','gold','bread'),(.6,1.05,1.3)); pot(-9.0,-3.6); pot(-9.4,-4.4,0,.8,False); crate(-5.6,-6.9,0,.6); [fruit('apple',-5.6+R.uniform(-.19,.19),-6.9+R.uniform(-.19,.19),.65+.05*(k_>8),.060) for k_ in range(14)]; sack(9.2,-4.2); sack(9.5,-5.0); barrel(5.8,-7.4); [pot(x,y,0,s,g) for x,y,s,g in((1.6,12.6,1.,True),(5.0,12.8,1.,True),(-11.0,11.0,.9,False),(11.9,-1.2,1.,True),(-12.4,-9.0,.9,False))]
 for x,y,r in((9.4,8.6,48),(-4.8,9.6,-150)): bench(x,y,0,r)
 cart_=(17.0,-15.0)
 with at(9.0,-17.0,0,24): cart(); solid(2.6,1.5)
@@ -102,7 +123,15 @@ with at(9.0,-17.0,0,24): cart(); solid(2.6,1.5)
 def line_(p,q,n,drop=.5):
     p,q=V(*p),V(*q); f=lambda t:p+(q-p)*t-V(0,0,drop*4*t*(1-t)); pipe([f(t) for t in np.linspace(0,1,9)],.014,'hay',4); e=nz((q-p)*V(1,1,0))
     for i in range(n): c=f((i+.5)/n); col=[(1.3,.50,.36),(.42,.86,1.2),(1.3,1.0,.42),(.5,1.0,.70)][i%4]; a,b,d=c-e*.22,c+e*.22,c-V(0,0,.52); tri(a,d,b,'cloth',col); tri(b,d,a,'cloth',tuple(np.array(col)*.85))
-line_((-3.3,GY+1.0,4.3),(3.3,GY+1.0,4.3),10,.35); line_((-10.6,-12.6,3.0),(11.5,-10.6,3.0),26,1.0); line_((-9.6,13.0,3.0),(.2,14.2,3.4),14,.6)
+line_((-3.3,GY+2.1,4.3),(3.3,GY+2.1,4.3),10,.35); line_((-10.6,-12.6,3.0),(11.5,-10.6,3.0),26,1.0); line_((-9.6,13.0,3.0),(.2,14.2,3.4),14,.6)
+# --- the hitching place by the gate: a rail, a trough, hay, and a roof of cloth against the sun
+with at(8.8,-18.0,0,-8):
+    for x in(-1.7,0,1.7): box((x,.95,.55),(.13,.13,1.15),'beam'); post(.12,x,.95)
+    beam((-1.95,.95,.98),(1.95,.95,.98),.10); beam((-1.8,.95,.55),(1.8,.95,.55),.08); solid(3.6,.16,0,.95)
+    box((-1.0,.42,.28),(1.25,.50,.50),'plank',(.82,.66,.52)); box((-1.0,.42,.50),(1.08,.36,.03),'water',(.6,1.2,1.3)); solid(1.3,.55,-1.0,.42)
+    for k in range(5): blob((1.15+R.uniform(-.35,.35),.35+R.uniform(-.2,.2),.16+.05*k),(.42,.32,.18),'hay',1,.22,(1.15,1.0,.62))
+    solid(1.2,.8,1.15,.35); [box((a*2.1,b,1.35 if b>0 else 1.2),(.11,.11,2.7 if b>0 else 2.4),'beam') for a in(-1,1) for b in(1.35,-1.75)]; [post(.13,a*2.1,b) for a in(-1,1) for b in(1.35,-1.75)]
+    quad((-2.35,-1.95,2.38),(2.35,-1.95,2.38),(2.35,1.55,2.74),(-2.35,1.55,2.74),'stripe',(.55,.95,1.25)); quad((2.35,-1.95,2.35),(-2.35,-1.95,2.35),(-2.35,1.55,2.71),(2.35,1.55,2.71),'stripe',(.40,.70,.95))
 # --- the wall and the gate
 WL=(1.12,.94,.72)
 for i in range(64):
@@ -127,4 +156,4 @@ def far():
             for a in q: hz=np.clip((R_[a]-50)/420,0,.72); al=V(.80,.60,.38)*(.85+.3*n[a]); c.append(tuple((al*(V(.55,.60,.72)*.7+lf*V(1.2,1.02,.74)))*(1-hz)+V(.86,.84,.78)*hz))
             face(p if up else p[::-1],[(0,0)]*4,'far',c if up else c[::-1],None,True)
 SUN=(-.46,-.58,.66); far()
-finish('oasis',dict(sun=SUN,sun_k=4.6,sun_c=(1,.92,.74),soft=1.4,sky=(.52,.66,1.0),sky_k=.80,exp=2.5,vk=1.6,block=lambda X,Y:(np.hypot(X/25.4,(Y-1)/23.6)>1)&~((np.abs(X)<2.4)&(Y<-15)&(Y>-31)),extra=dict(mask=mask(EXT,1200,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],doors=DOORS,gate=[0,round(F0(0,-28),2),28])),ext=(-28,-33,28,28),cell=.25,samples=28,ground=(1000,1000),floor=H)
+finish('oasis',dict(sun=SUN,sun_k=4.6,sun_c=(1,.92,.74),soft=1.4,sky=(.52,.66,1.0),sky_k=.80,exp=2.5,vk=1.6,block=lambda X,Y:(np.hypot(X/25.4,(Y-1)/23.6)>1)&~((np.abs(X)<2.4)&(Y<-15)&(Y>-31)),extra=dict(smoke=SMOKE,mask=mask(EXT,1200,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],doors=DOORS,gate=[0,round(F0(0,-28),2),28])),ext=(-28,-33,28,28),cell=.25,samples=28,ground=(1000,1000),floor=H)

@@ -149,7 +149,7 @@ def arch(p,q,z0,z1,w=.34,t=C):      # a pointed rib from one pillar to another
     [beam(a,b,w,w*1.1,'stone',t) for a,b in zip(pt,pt[1:])]
 for s in(-1,1):
     runner(*((10,20.8,26,22.2) if s>0 else(-26,20.8,-10,22.2))); f=lambda x:s*x; F_a=180 if s>0 else 0
-    torch(f(11.6),23.48,6.1,-90); torch(f(17.2),23.48,6.1,-90); torch(f(26.98),21.5,6.1,F_a); torch(f(26.98),13,6.1,F_a); torch(f(26.98),3.2,6.1,F_a); armor(f(12.6 if s>0 else 19),23.0,4,-90); banner(f(14.4),23.48,7.4,-90); window(f(26.98),8.2,5.3,F_a,.9,2,60); window(f(26.98),17,5.3,F_a,.9,2,60); armor(f(26.4),.7,4,F_a,s<0); window(f(25),.02,5.3,90,.9,2,60)
+    torch(f(11.6),23.48,6.1,-90); torch(f(17.2),23.48,6.1,-90); torch(f(26.98),21.5 if s>0 else 23.0,6.1,F_a); torch(f(26.98),13,6.1,F_a); torch(f(26.98),3.2,6.1,F_a); armor(f(12.6 if s>0 else 19),23.0,4,-90); banner(f(14.4),23.48,7.4,-90); window(f(26.98),8.2,5.3,F_a,.9,2,60); window(f(26.98),17,5.3,F_a,.9,2,60); armor(f(26.4),.7,4,F_a,s<0); window(f(25),.02,5.3,90,.9,2,60)
 rubble(19.8,21.5,4,1.9,26,.75); [rock(19.6+a,20.2+b*.9,4,.85,'stone') for a in(0,.7) for b in range(4)]; [rock(19.9,20.4+b*.9,4.9,.62,'stone',False,False) for b in range(3)]; beam((18.4,20.0,4.1),(20.8,22.8,6.6),.28,.34)
 with at(19.9,21.5,4): solid(1.7,4)
 # library
@@ -179,7 +179,7 @@ for y in(28.0,32.2):
 with at(14.4,30.1,4,-90): box((0,0,.9),(2.9,.8,1.8),'stone'); quad((-1.0,-.41,.05),(1.0,-.41,.05),(1.0,-.41,1.4),(-1.0,-.41,1.4),'iron',(.3,.26,.26)); box((0,-.06,1.95),(3.3,1.0,.18),'beam'); box((0,.1,3.4),(2.2,.6,2.8),'stone'); solid(3,.9)
 for x in(17,23,29): window(x,35.98,5.6,-90,1.1,3,110) if x!=23 else banner(x,35.98,8.2,-90,1.4,3)
 for y in(27,33): torch(31.98,27 if y==27 else 31,6.2,180); torch(14.02,y,6.2,0)
-armor(27.0,35.3,4,-90); armor(15,35.2,4,-50); rubble(29.6,25.4,4,1.0,9,.3); barrel(15.0,24.9,4); barrel(15.9,24.8,4,.9); crate(17.0,24.8,4,.7); torch(20.5,24.12,6.2,90)
+armor(15,35.2,4,-50); rubble(29.6,25.4,4,1.0,9,.3); barrel(15.0,24.9,4); barrel(15.9,24.8,4,.9); crate(17.0,24.8,4,.7); torch(20.5,24.12,6.2,90)
 [ringlight(x,30.1,7.1,.95,9,8,90) for x in(19.2,26.2)]; ringlight(0,6.0,6.0,1.5,9.6,12,190); ringlight(16.2,13.4,6.6,.8,8,8,70); ringlight(1,51.6,6.7,.8,8.4,8,70)
 # chapel: a nave between two rows of pillars, ribs overhead, coloured glass behind the altar
 for i in range(5):

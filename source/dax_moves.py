@@ -38,6 +38,23 @@ def comet():
     q=spline([(0,DS),(7,cr),(10,up(cr,hp=(0,.04,-.285))),(14,go),(19,tk),(24,hit),(27,up(hit,hp=(.02,-.17,.26),fR=(-.04,-1.06,1.0,10,-56),fL=(.10,.02,.94,10,64))),(33,ld),(40,hd),(54,DS)],54,False)
     for i,p in enumerate(q): x=min(max((i-11)/12.,0),1); p['yaw']=V(360*(.4*x+.6*x*x*(3-2*x)))*(i<23)
     return q
+def _air():
+    cr=up(DS,hp=(0,.02,-.26),hr=(16,0,-30),sp=(8,0,0),ch=(8,0,0),hd=(-26,0,34),l=(.28,-.08,.96),r=(-.30,.10,.96),tail=(-12,0))
+    out=up(DS,hp=(0,.02,.10),hr=(-16,0,-10),sp=(-8,0,0),ch=(-8,0,0),hd=(14,0,8),l=(.52,-.06,1.52),lb=(-.2,-.5,.9),r=(-.54,.02,1.46),rb=(.2,-.5,.9),fL=(.14,-.24,.34,10,40),fR=(-.16,.16,.22,-30,50),tail=(-44,8))
+    tuck=up(DS,hp=(0,-.02,.10),hr=(26,0,-8),sp=(16,0,0),ch=(14,0,0),hd=(6,0,6),l=(.20,-.40,.98),r=(-.20,-.40,.98),fL=(.11,-.28,.62,0,52),fR=(-.11,-.24,.60,0,54),tail=(50,10))
+    ld=up(DS,hp=(0,.02,-.34),hr=(24,0,-24),sp=(8,0,0),ch=(8,0,0),hd=(-30,0,24),fL=(.14,-.32,.10,-4,0),fR=(-.17,.26,.13,-36,30),l=(.30,-.38,1.02),r=(-.38,.18,.86),tail=(-28,0))
+    return cr,out,tuck,ld
+def geyserfly():
+    """thrown up at a slant (9), knees in (17), and a flying kick, right leg straight out (hit on 30). Pushes off (40), lands (52)"""
+    cr,out,tuck,ld=_air(); ch_=up(tuck,hp=(.02,-.04,.20),hr=(-6,0,24),sp=(-2,0,4),hd=(2,0,-16),fL=(.12,.04,.72,6,60),fR=(-.10,-.42,.98,6,10),l=(.24,-.30,1.40),r=(-.34,.10,1.30),tail=(40,0))
+    k=up(ch_,hp=(.03,-.20,.24),hr=(-38,0,40),sp=(-12,0,4),ch=(-6,0,-8),hd=(30,0,-28),fL=(.12,.00,.86,14,72),fR=(-.03,-1.12,1.10,8,-62),l=(.36,.10,1.44),r=(-.42,.26,1.30),rb=(.2,-.3,.9),tail=(54,-8))
+    return spline([(0,DS),(4,cr),(9,out),(17,tuck),(23,ch_),(28,k),(34,up(k,hp=(.03,-.21,.22))),(41,tuck),(51,ld),(57,up(ld,hp=(0,.02,-.30))),(68,DS)],68,False)
+def geyserflip():
+    """thrown up (9), rolled up small while the game turns him head over heels (14 to 28), and the right heel comes down like an axe (raised on 29, hit on 35), lands (52)"""
+    cr,out,tuck,ld=_air()
+    axe=up(tuck,hp=(.03,-.12,.30),hr=(-30,0,4),sp=(-8,0,0),ch=(2,0,0),hd=(18,0,0),fL=(.10,.10,.62,4,60),fR=(-.06,-.47,2.19,4,-132),l=(.42,-.04,1.60),r=(-.44,.0,1.56),lb=(-.2,-.5,.9),rb=(.2,-.5,.9),tail=(-30,0))
+    chop=up(tuck,hp=(.02,-.18,.22),hr=(16,0,8),sp=(10,0,2),ch=(10,0,2),hd=(-12,0,-6),fL=(.11,.22,.56,4,60),fR=(-.05,-1.04,.80,4,-44),l=(.44,.14,1.42),r=(-.46,.18,1.38),lb=(-.2,-.5,.9),rb=(.2,-.5,.9),tail=(50,0))
+    return spline([(0,DS),(4,cr),(9,out),(15,tuck),(24,tuck),(30,axe),(35,chop),(39,up(chop,hp=(.02,-.18,.20))),(45,tuck),(52,ld),(58,up(ld,hp=(0,.02,-.30))),(68,DS)],68,False)
 def sweep():
     """drops onto one hand and scythes the right leg all the way round at ankle height: contact frames 14 to 22"""
     lo=up(DS,hp=(.02,.02,-.52),hr=(24,0,-30),sp=(12,0,0),ch=(14,0,0),hd=(-34,0,24),fL=(.12,-.10,.14,0,34),fR=(-.46,-.10,.115,70,0),l=(.30,-.36,.30),lb=(-1,.1,0),hw=(.6,),hL=(0,-.2,-1),fo=(.5,),pL=(1,.4,.2),r=(-.40,.16,1.02),rb=(0,-.4,.9),tail=(20,20))
@@ -168,5 +185,5 @@ def snapSword():
     oh=up(turn,r=(-.27,-.33,1.22),rb=(.72,-.35,.58),l=(.30,-.20,1.16),lb=(-.4,-.7,.6),hp=(0,.05,-.04),fR=(-.14,.16,.10,-14,0),hr=(-2,0,0),ch=(-3,0,0),hd=(-3,0,10)); floor=up(oh,hd=(27,0,14),ch=(5,0,4),hp=(0,.03,-.03)); hilt=up(floor,r=(-.12,-.34,1.32),rb=(.45,-.25,.86),l=(.24,-.06,.95),lb=(-.12,-1,.1),hd=(11,0,-2),ch=(2,0,2))
     lk=up(hilt,hd=(0,0,44),ch=(0,0,6)); rk=up(hilt,hd=(0,0,-40),ch=(0,0,-4))
     return spline([(0,s),(12,near),(20,on),(23,on),(32,lift),(44,back),(58,show),(68,turn),(76,turn),(86,wait),(92,rap),(96,off_),(102,rap),(107,oh),(114,oh),(122,floor),(134,floor),(143,hilt),(152,hilt),(158,lk),(165,lk),(172,rk),(178,rk),(188,up(lift,hd=(0,0,-6))),(196,on),(200,on),(207,near),(222,s)],222,False)
-CLIPS={'Flee':lambda:__import__('chase_moves').flee(16,.46,.26,'dax'),'Hurdle':lambda:__import__('chase_moves').hurdle(16,.46,.26,'dax'),'SnapSword':snapSword,'Drink':lambda:__import__('animate').drink(stand()[0]),'Sneak':sneak,'Crouch':duck,'VoltFist':voltfist,'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
+CLIPS={'GeyserFly':geyserfly,'GeyserFlip':geyserflip,'Slide':lambda:__import__('chase_moves').slide(16,.46,.26,'dax'),'Stumble':lambda:__import__('chase_moves').stumble(16,.46,.26,'dax'),'Flee':lambda:__import__('chase_moves').flee(16,.46,.26,'dax'),'Hurdle':lambda:__import__('chase_moves').hurdle(16,.46,.26,'dax'),'SnapSword':snapSword,'Drink':lambda:__import__('animate').drink(stand()[0]),'Sneak':sneak,'Crouch':duck,'VoltFist':voltfist,'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
 LOOPS=('Flee','Sneak','Crouch','Ready','Stand','Walk','Idle','Run','Guard','Weak')

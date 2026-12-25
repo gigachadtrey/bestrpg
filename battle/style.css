@@ -150,11 +150,15 @@ canvas.flip{transform:scaleX(-1)}
 #menu.main{width:204px;grid-template-columns:1fr 1fr;gap:2px;padding:5px;font-size:15px}#menu.main>b{grid-column:1/-1;font-size:15px;padding:1px 9px 2px}#menu.main button{min-height:32px;padding:0 9px;gap:5px}#menu.main small{font-size:12px}#menu.main #m-attack,#menu.main #m-super{grid-column:1/-1}
 @media(pointer:coarse){#menu.main button{min-height:40px}#menu.main{width:216px}}@media(max-width:640px){#menu.main{width:auto}#menu.main button{min-height:42px}}
 
-/* how close the giant is while it chases them */
-#chase{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(270px,52vw);padding:7px 14px 10px;font-size:15px;text-align:center;pointer-events:none;z-index:6}#chase[hidden]{display:none}#chase div{height:7px;margin-top:5px;background:#0006;border-radius:4px;overflow:hidden}#chase i{display:block;height:100%;background:#ffb040;transform-origin:left}#chase.near{color:#ffb3a0}#chase.near i{background:#ff4a34}
-
-#hop{position:fixed;right:18px;bottom:26px;min-height:50px;padding:0 20px;font-size:18px;font-weight:600;z-index:6}#hop[hidden]{display:none}#hop.touch{right:calc(26px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;padding:0;touch-action:none}body.fleeing #sneak,body.fleeing #act,body.fleeing #goal{display:none}
-@media (max-width:640px){#chase{left:14px;transform:none;width:min(210px,50vw)}#hop.touch{width:92px;height:92px}}
+/* the chase: how far it still is, how close the giant is, and the two moves */
+#flight[hidden]{display:none}
+#fl-top{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min(460px,64vw);padding:9px 16px;z-index:6;pointer-events:none}
+#fl-way{position:relative;flex:1;height:8px;background:#0007;border-radius:4px}#fl-way i{position:absolute;inset:0 auto 0 0;background:#e8c050;border-radius:4px}#fl-way b{position:absolute;top:50%;width:15px;height:15px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff}#fl-way .me{background:#3f8ef0}#fl-way .it{background:#d8362a}#fl-top.near #fl-way .it{box-shadow:0 0 0 4px #ff4a3488}
+#fl-hits{display:flex;gap:4px}#fl-hits s{width:11px;height:11px;border-radius:50%;background:#0007;border:1.5px solid #ffffff90;text-decoration:none}#fl-hits s.on{background:#ff4a34;border-color:#ffd0c8}#fl-coin{font-size:15px;min-width:54px;text-align:right;color:#ffe08a}
+#fl-jump,#fl-slide{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));min-height:46px;padding:0 18px;font-size:17px;font-weight:600;z-index:6;touch-action:none}#fl-jump{right:18px}#fl-slide{right:142px}
+#flight.touch button{width:96px;height:96px;padding:0;border-radius:50%}#flight.touch #fl-jump{right:calc(22px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}#flight.touch #fl-slide{right:calc(122px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
+body.fleeing #say{top:max(74px,calc(env(safe-area-inset-top) + 70px))}body.fleeing #sneak,body.fleeing #act,body.fleeing #goal{display:none}
+@media (max-width:640px){#fl-top{top:max(62px,calc(env(safe-area-inset-top) + 56px));width:calc(100vw - 28px);padding:8px 12px;gap:10px}#flight.touch button{width:88px;height:88px}}
 
 /* the page of one person: who it is on top, three tabs, then the details */
 #bag .who{display:grid;grid-template-columns:132px 1fr auto;gap:18px;align-items:center;background:linear-gradient(90deg,#4a5596,#4a559600 75%),#ffffff0d;border-radius:4px;overflow:hidden;padding-right:12px}#bag .who .pf{width:132px;align-self:end}#bag .who .inf{display:grid;gap:6px;padding:10px 0}#bag .who .nm b{font-size:26px;line-height:1.1;margin-right:12px}#bag .who .nm small{font-size:16px;opacity:.8}#bag .who .st{font-size:16px}#bag .who .bar{height:9px}

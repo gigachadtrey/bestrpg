@@ -40,19 +40,13 @@ with at(W(6,-1,-.4),6,F0(W(6,-1,-.4),6),14): box((0,0,.7),(.11,.11,1.5),'beam');
 ys=np.arange(43,78,2.4); pts=[(W(y,-1,.05),float(y)) for y in ys]
 for x,y in pts: box((x,y,F0(x,y)+.5),(.11,.11,1.15),'beam'); post(.2,x,y)
 for zz in(.95,.6): pipe([q for (a,b),(c,d) in zip(pts,pts[1:]) for q in((a,b,F0(a,b)+zz),((a+c)/2,(b+d)/2,(F0(a,b)+F0(c,d))/2+zz-.10))],.022,'hay',4)
-with at(W(52,-1,-.7),52.6,F0(W(52,-1,-.7),52.6),90): bench(0,0)
 # --- the cliff at the top. The door is a slab of the same stone, with a crown and a crystal worn almost flat
 z0=F0(CX,CY-1)
 with at(CX,CY,z0,0,1.32):
     for s in(-1,1):
-        box((s*1.45,.55,1.7),(.75,1.5,3.8),'stone',(.80,.84,.86),rz=s*2); box((s*2.6,1.0,1.8),(1.7,1.6,4.2),'rock',(.95,.95,.98),rz=s*-6); rock(s*3.9,.7,0,1.5,'rock',False); rock(s*2.2,-.35,0,.55,'rock',False); rock(s*5.8,1.0,-.1,1.9,'rock',False)
-    box((0,.6,3.55),(3.9,1.6,.85),'stone',(.80,.84,.86)); box((0,1.0,4.6),(6.8,1.8,1.5),'rock',(.95,.95,.98)); rock(-1.6,.6,4.5,1.2,'rock',False); rock(1.5,.7,4.4,1.3,'rock',False); rock(0,.9,5.0,1.4,'rock',False)
-    # behind it: a passage into the mountain, darker the further it goes, with one small cold light at the end
-    D_=3.3; K_=lambda t:tuple(np.array((.62,.66,.78))*(1-.88*t))
-    for i in range(5):
-        t0,t1=i/5,(i+1)/5; y0,y1=.35+D_*t0,.35+D_*t1; c=K_((t0+t1)/2)
-        quad((-1.1,y0,0),(-1.1,y1,0),(-1.1,y1,3.2),(-1.1,y0,3.2),'stone',c); quad((1.1,y1,0),(1.1,y0,0),(1.1,y0,3.2),(1.1,y1,3.2),'stone',c); quad((-1.1,y0,.03),(1.1,y0,.03),(1.1,y1,.03),(-1.1,y1,.03),'cobble',c); quad((-1.1,y1,3.2),(1.1,y1,3.2),(1.1,y0,3.2),(-1.1,y0,3.2),'stone',c)
-    quad((-1.1,.35+D_,0),(1.1,.35+D_,0),(1.1,.35+D_,3.2),(-1.1,.35+D_,3.2),'stone',(.03,.05,.08)); lathe([(0,0),(.07,.12),(.05,.28),(0,.42)],'glow',(-.72,2.7,.02),6,(.35,1.15,1.15),smooth=False)
+        box((s*1.45,.11,1.7),(.75,.66,3.8),'stone',(.80,.84,.86)); box((s*2.6,1.0,1.8),(1.7,1.6,4.2),'rock',(.95,.95,.98),rz=s*-6); rock(s*3.9,.7,0,1.5,'rock',False); rock(s*2.2,-.35,0,.55,'rock',False); rock(s*5.8,1.0,-.1,1.9,'rock',False)
+    box((0,.11,3.55),(3.9,.70,.85),'stone',(.80,.84,.86)); box((0,1.0,4.6),(6.8,1.8,1.5),'rock',(.95,.95,.98)); rock(-1.6,.6,4.5,1.2,'rock',False); rock(1.5,.7,4.4,1.3,'rock',False); rock(0,.9,5.0,1.4,'rock',False)
+    # behind it is the hall itself (crypt.py), which castle.js puts there
     for x_,y_,q_ in((-1.3,-.5,.26),(1.25,-.6,.32),(.7,-1.0,.15),(-.8,-1.2,.13),(1.8,-1.1,.20)): rock(x_,y_,-.05,q_,'stone',False)
     with dyn('sdoor',(0,0,0)):
         box((0,.22,1.6),(2.16,.36,3.24),'rock',(.92,.93,.98)); box((0,.02,1.7),(1.7,.08,2.5),'stone',(.78,.82,.84))
@@ -80,16 +74,41 @@ for _ in range(3600):
     y=R.uniform(-22,101); x=float(px(y))+R.choice([-1,1])*(1.3+abs(R.normal(0,4.2)))
     if abs(x)<34 and float(drop(x,y))<.3: tuft(x,y,F0(x,y),R.uniform(.18,.42))
 terrain(EXT,1.0,H)
+MH=lambda X,Y:-3.6+(2.6*fbm(X,Y,.035)-1.3)*ss(-26,-50,Y)-3.0*ss(-40,-140,Y)+30*ss(-170,-330,Y)*fbm(np.asarray(X,float)+90,Y,.011)
 def far():
     na,nr=160,30; A=np.linspace(-pi,pi,na+1); Q=np.linspace(0,1,nr+1); rr=58+(Q**1.25)*330; A_,R_=np.meshgrid(A,rr); X,Y=R_*np.sin(A_),50+R_*np.cos(A_); west=ss(-.2,-.75,np.sin(A_)); back=ss(-.3,-.8,np.cos(A_)); low=np.maximum(west,back)
     bmp=lambda cx,cy,sx,sy,h:h*np.exp(-np.abs((X-cx)/sx)**1.6-np.abs((Y-cy)/sy)**1.6); rid=lambda s,o:1-np.abs(2*fbm(X+o,Y-o,s)-1)*1.7
-    pk=np.maximum.reduce([bmp(-30,230,80,80,140),bmp(90,230,80,70,110),bmp(150,120,66,80,90),bmp(-170,200,60,70,60)]); r1,r2,r3=rid(.013,40),rid(.031,90),rid(.075,13); Z=(12+10*fbm(X,Y,.03)+12*ss(60,120,R_))*(1-low)+low*(-22+16*fbm(X,Y,.02)+20*ss(170,330,R_)*fbm(X+40,Y,.012))+pk*(.50+.34*r1+.20*r2+.09*r3); Z[:,-1]=Z[:,0]; P=np.stack([X,Y,Z],-1)
+    pk=np.maximum.reduce([bmp(-30,230,80,80,140),bmp(90,230,80,70,110),bmp(150,120,66,80,90),bmp(-170,200,60,70,60)]); r1,r2,r3=rid(.013,40),rid(.031,90),rid(.075,13); Z=(12+10*fbm(X,Y,.03)+12*ss(60,120,R_))*(1-low)+low*(-22+16*fbm(X,Y,.02)+20*ss(170,330,R_)*fbm(X+40,Y,.012))+pk*(.50+.34*r1+.20*r2+.09*r3); so=ss(-14,-30,Y)*ss(1.7,1.2,np.abs(X)/(np.abs(Y)+30)); Z=Z*(1-so)+MH(X,Y)*so; Z[:,-1]=Z[:,0]; P=np.stack([X,Y,Z],-1)
     W_=np.concatenate([P[:,-2:-1],P,P[:,1:2]],1); N=np.cross(np.gradient(P,axis=0),np.gradient(W_,axis=1)[:,1:-1]); N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9; N*=np.sign(N[...,2:3]+1e-9); s_=nz(V(*SUN)); n=fbm(X,Y,.05)
     snow=ss(40,66,Z+16*(n-.5))*ss(.40,.58,N[...,2]); rk=V(.40,.40,.45)*(.80+.45*r3[...,None]); g_=V(.24,.44,.22)*(.7+.8*n[...,None]); gr=ss(44,18,Z); al=rk*(1-gr[...,None])+g_*gr[...,None]; al=al*(1-snow[...,None])+V(.90,.94,1.04)*snow[...,None]
-    dist=np.hypot(X,Y-50); hz_=np.clip((dist-40)/520+.35*ss(30,-20,Z),0,.70)[...,None]; li=np.clip(N@s_,0,1)
+    al=al*(1-so[...,None])+V(.36,.58,.17)*(.72+.6*n[...,None])*so[...,None]; dist=np.hypot(X,Y-50); hz_=(np.clip((dist-40)/520+.35*ss(30,-20,Z),0,.70)*(1-so)+np.clip((np.hypot(X,Y+20)-60)/430,0,.55)*so)[...,None]; li=np.clip(N@s_,0,1)
     for j in range(nr):
         for i in range(na):
             q=[(j,i),(j+1,i),(j+1,i+1),(j,i+1)]; p=[P[a] for a in q]; fn=np.cross(p[1]-p[0],p[3]-p[0]); up=fn[2]>0; fn=nz(fn)*(1 if up else -1); lf=max(0,float(fn@s_)); c=[al[a]*(V(.50,.58,.78)*.72+(.35*li[a]+.65*lf)*V(1.15,1.0,.76)*1.05)*(1-hz_[a])+V(.70,.82,.92)*hz_[a] for a in q]
             face(p if up else p[::-1],[(0,0)]*4,'far',[tuple(a) for a in(c if up else c[::-1])],None,True)
-SUN=(-.62,-.46,.64); far()
+# what you see when you turn round at the foot of the trail: the road goes on through meadows with trees in them. All of it is coarse and has its light painted in
+def meadow():
+    s_=nz(V(*SUN)); haze=lambda x,y:float(np.clip((hypot(x,y+20)-60)/430,0,.55)); lit=lambda al,n,x,y:tuple((V(*al)*(V(.50,.58,.78)*.75+max(0,float(n@s_))*V(1.15,1.0,.76)*1.05))*(1-haze(x,y))+V(.70,.82,.92)*haze(x,y))
+    rx=lambda y:9*sin((y+26)*.035)+.05*(y+26); ys=np.arange(-20,-190,-4.)
+    for a,b in zip(ys,ys[1:]):
+        P=[(rx(a)-1.5,a),(rx(b)-1.5,b),(rx(b)+1.5,b),(rx(a)+1.5,a)]; face([V(x,y,float(MH(x,y))+.10) for x,y in P],[(0,0)]*4,'far',[lit((.66,.50,.32),V(0,0,1),x,y) for x,y in P],None,True)
+    def ball(x,y,z,r,al):
+        v,f=ICO[1]; w=1+.34*(fbm(v[:,0]*1.7+x,v[:,1]*1.7+y+v[:,2],1.)-.5)*2; p=v*w[:,None]*V(*r)+V(x,y,z); k=[lit(np.array(al)*(.62+.38*(q[2]*.5+.5)),nz(q*V(1,1,1.2)),x,y) for q in v]
+        for t in f: t=list(t); face(p[t],[(0,0)]*3,'far',[k[i] for i in t],None,True)
+    q=[]
+    for _ in range(4000):
+        y=-30-R.uniform(0,1)**1.4*230; x=R.uniform(-1,1)*(34+abs(y)*.75)
+        if abs(x-rx(y))<5.5 or fbm(np.array([x]),np.array([y]),.03)[0]<.47 or any(hypot(x-a,y-b)<4.2 for a,b in q): continue
+        q.append((x,y))
+        if len(q)>=210: break
+    for x,y in q:
+        z=float(MH(x,y))-.1; s=R.uniform(.85,1.45); g=R.uniform(.82,1.15)
+        if R.random()<.70:
+            for i in range(4): a,b=i*pi/2,(i+1)*pi/2; face([V(x+cos(a)*.24*s,y+sin(a)*.24*s,z),V(x+cos(b)*.24*s,y+sin(b)*.24*s,z),V(x+cos(b)*.16*s,y+sin(b)*.16*s,z+2.4*s),V(x+cos(a)*.16*s,y+sin(a)*.16*s,z+2.4*s)],[(0,0)]*4,'far',[lit((.30,.20,.14),V(cos(a+.8),sin(a+.8),0),x,y)]*4,None,True)
+            ball(x,y,z+3.6*s,(2.0*s,2.0*s,1.7*s),(.40*g,.62*g,.17)); ball(x+.9*s,y-.4*s,z+4.4*s,(1.3*s,1.3*s,1.1*s),(.46*g,.68*g,.20))
+        else:
+            for t in range(3):
+                r0,z0,z1=(1.9-.5*t)*s,z+(.5+1.4*t)*s,z+(2.9+1.45*t)*s
+                for i in range(7): a,b=i*2*pi/7+t,(i+1)*2*pi/7+t; n_=nz(V(cos((a+b)/2),sin((a+b)/2),.55)); face([V(x+cos(a)*r0,y+sin(a)*r0,z0),V(x+cos(b)*r0,y+sin(b)*r0,z0),V(x,y,z1)],[(0,0)]*3,'far',[lit((.12*g,.27*g,.13),n_,x,y)]*2+[lit((.24*g,.46*g,.20),n_,x,y)],None,True)
+SUN=(-.62,-.46,.64); far(); meadow()
 finish('peak',dict(sun=SUN,sun_k=4.4,sun_c=(1,.93,.76),soft=1.6,sky=(.50,.66,1.0),sky_k=.80,exp=2.0,vk=1.6,block=lambda X,Y:(np.abs(X-px(Y))>wd(Y)+.3)|(Y>CY-.5)|(Y<-9.5),extra=dict(mask=mask(EXT,1200,ground),ext=[EXT[0],-EXT[3],EXT[2],-EXT[1]],bush=BUSH,door=[round(CX,2),round(z0,2),-CY],spots=[[round(float(px(c)),2),round(F0(px(c),c),2),-c] for c,r in SPOT])),ext=(-24,-12,24,106),cell=.25,samples=int(__import__('os').environ.get('SPP_',28)),ground=(800,1700),floor=H)

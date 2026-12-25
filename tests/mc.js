@@ -1,0 +1,6 @@
+// the castle on the world map from the road and close by, then the real approach
+module.exports=async({E,sh,until})=>{const F={met:true,asked:true,coat:true,geared:true,done:true,back:true,told:true,mage:'away',hint:1,cs:4,ct:1,won:1,plan:1,xp:4200,xps:{hero:4200,dax:4200,sable:4200},hp:{},full:[],got:{},bag:{Tonic:4}};await E("startNew()");await until("battle.world.state.mode=='walk'&&!battle.world.state.busy",6000);
+const go=async(a,x,z,y)=>{await E(`battle.world.debug.warp('${a}',${x},${z},${y},${JSON.stringify(F)});0`);await until(`battle.world.debug.A?.name==='${a}'&&battle.world.state.mode=='walk'`,2500);await E('step(50)')};
+if(process.env.BED){const n=()=>E("battle.world.debug.S?battle.world.debug.S.children.length:battle.world.debug.X?.S?.children.length");await go('map',-1,-34,3.0);console.log('before',await n());await sh('b0');await go('castle',1,-48,0);console.log('castle',await n());await sh('b1');await go('map',-1,-34,3.0);console.log('after',await n());await sh('b2');await go('castle',1,-48,0);await sh('b3');return}
+for(const [i,p] of (process.env.P||'9,4,2.2;14.5,-.7,2.2;17.5,-3.2,2.2;22,-17.5,.4;34,-6,-1.2').split(';').entries()){const a=p.split(',');await go('map',...a);await sh('m'+i)}
+if(process.env.C){await go('court',8,56,3.14);await sh('c0');await go('court',0,24,3.14);await sh('c1');await go('court',0,8,3.14);await sh('c2')}}
