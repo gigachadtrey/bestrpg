@@ -51,7 +51,7 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - The king is solid (world.js `walk`), except while he walks with them.
 - Fernwick (home village) stands on the world map (`battle/hamlet.js`, west of the forest road). Walk in: town west street. Out: town x < -30.6 near z 16.
 
-## Draft 20 (parent 19, rev 01a2af80-a90c-7651-9edd-d1a757f1fc53, site nKh0qUrObsNIb94qM). NOT published; wait for the user to ask
+## Draft 20 (parent 19, rev 01a2af80-a90c-7651-9edd-d1a757f1fc53, site nKh0qUrObsNIb94qM). PUBLISHED 2026-12-26
 - Preview https://websim.com/p/a8m33siz63ella1553o6/20
 - Home village is off the world map again (`hamlet.js` deleted). It is reached from the crystal dungeon: `F.home`. The king is escorted to Sunwell (`royal.js`).
 - `cave` = crystal dungeon (`source/cave.py`, `battle/cavern.js`): goblin bands `F.gk`, golem (`battle/golem.js`: spikes, shards, unparryable fist, 10 s of lasers), `F.golem`, `F.prism` = who learned Prism (magic hits do 25% for 3 turns), floating crystal -> shrine on `trail` -> village.
