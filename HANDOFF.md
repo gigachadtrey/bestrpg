@@ -85,3 +85,13 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Zaria's stalking (spy.js rewritten): never on walkable ground, 10 m or more away, 60% behind/beside the player and 40% at the edge of the picture; she slides round her cover as they move (`look()`: head visible, shoulder covered). `tests/stalker.js` (on = frames on the path, min = nearest distance, bare = frames without cover).
 - Quest after the king: lever -> noise -> mountain -> end of the hall -> locked door -> ask around the desert village -> elder. `start()` in world.js repairs saves with `sdoor` but no pulled lever; `tell()` resets those flags. `tests/quest.js`.
 - King's door: `kswing()` in castle.js moves the hinge forward as it opens, so the leaf clears the frame. `tests/kingdoor.js`.
+
+## Added in version 22
+- `battle/wear.js`: armor drawn on the characters (`a.wear(index)`, one look per ARMOR index). Items with `old:1` in `goods.js` still work in saves but are not sold.
+- `battle/portal.js`: small previews of the rooms behind town doors, both ways. `nextroom.js` does the same for the chase.
+- `battle/castle.js`: antlion pit on the world map (`gather, struggle, antUp, caught, carry, jump_, leap_`), forge close-up, king's room scene, warning before the calm walk, rematch (`FIGHTS.giantF`), walk home (`homeward`).
+- `battle/flight.js`: pause, slipping past the giant, friends dodging, maze hints (right 75% of the time), calm mode.
+- `source/deaths.py`: defeat sounds `d_<enemy>.mp3`. `source/smithy.py`: the forge.
+- An actor on the world map is pulled to the ground every frame unless `a.lift` is set.
+- After any change in `battle/`: bundle `old.js`, lint, then `source/offline.py` last.
+- Tests: `ca3.js` calm walk and rematch, `it.js` items, `hn.js` hornets, `pc.js` chase pause, `sh2.js` shop and talks, `pi.js` map pit, `an.js`/`ank.js` antlion fight, `fo.js` forge, `ar.js` armor.
