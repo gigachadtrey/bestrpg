@@ -162,10 +162,19 @@ def voltfist():
     cr=up(DS,hp=(-.01,.10,-.31),hr=(20,0,-66),sp=(8,0,-10),ch=(8,0,-14),hd=(-26,0,82),l=(.10,-.46,1.10),r=(-.36,.40,.86),rb=(.3,.6,.7),fL=(.14,-.32,.10,-6,0),fR=(-.18,.34,.14,-44,34),tail=(-14,0))
     go=up(DS,hp=(0,-.04,.20),hr=(-2,0,-52),sp=(-6,0,-8),ch=(-6,0,-12),hd=(0,0,62),l=(.14,-.56,1.62),r=(-.40,.34,1.62),rb=(.1,.7,.6),fL=(.10,-.24,.46,0,44),fR=(-.12,.30,.40,-20,66),tail=(-34,0))
     top=up(go,hp=(0,-.08,.52),hr=(-10,0,-62),sp=(-10,0,-12),ch=(-10,0,-16),hd=(14,0,80),l=(.12,-.60,1.86),r=(-.44,.36,2.06),fL=(.11,-.34,.96,0,40),fR=(-.13,.34,.78,-10,84),tail=(10,20))
-    hit=up(DS,hp=(.03,-.30,-.20),hr=(26,0,26),sp=(12,0,14),ch=(12,0,20),hd=(-30,0,-50),r=(-.02,-1.00,.98),rb=(1,.1,.5),pR=(-.8,.1,-.6),l=(.40,.10,1.16),lb=(.2,-.4,.8),fL=(.14,-.52,.10,-4,0),fR=(-.18,.34,.15,-20,52),tail=(44,16))
+    hit=up(DS,hp=(.03,-.30,-.20),hr=(26,0,26),sp=(12,0,14),ch=(12,0,20),hd=(-30,0,-50),r=(-.02,-1.00,.98),rb=(1,.1,.5),pR=(-.8,.1,-.6),l=(.30,-.40,1.02),lb=(-.5,-.2,.8),pL=(.5,.8,-.5),fL=(.14,-.52,.10,-4,0),fR=(-.18,.34,.15,-20,52),tail=(44,16))
     dn=up(hit,hp=(.03,-.32,-.27),r=(-.02,-1.00,.88),tail=(18,10))
     q=spline([(0,DS),(6,cr),(9,up(cr,hp=(-.01,.10,-.33))),(13,go),(18,top),(22,hit),(25,dn),(36,up(dn,hp=(.03,-.31,-.25),tail=(4,0))),(43,up(DS,hp=(.01,-.10,-.15),fL=(.12,-.34,.10,-6,0),r=(-.16,-.40,1.18),tail=(-8,0))),(52,DS)],52,False)
     return q
+def haymaker():
+    """his finisher: eight quick ones to the body, a breath, and a right hand from the floor. Flurry on frames 6..34, the big one lands on 58"""
+    B_=up(DS,hp=(.01,-.06,-.20),hr=(14,0,-20),sp=(6,0,2),ch=(8,0,2),hd=(-22,0,18),fL=(.13,-.34,.10,-8,0),fR=(-.16,.26,.13,-36,20),l=(.13,-.44,1.17),r=(-.12,-.40,1.17))
+    lp=lambda i:up(B_,hp=(.02,-.10,-.21),hr=(15,0,-34),ch=(8,0,-8),hd=(-22,0,42),l=(.04+.03*(i%4>1),-.86,1.00+.08*(i%4>1)),lb=(-1,0,.15),pL=(.8,.1,-.6),r=(-.14,-.34,1.18),tail=(16,8)); rp=lambda i:up(B_,hp=(.00,-.12,-.21),hr=(15,0,2),ch=(8,0,12),hd=(-22,0,-16),r=(-.03-.03*(i%4>1),-.86,1.08-.09*(i%4>1)),rb=(1,0,.15),pR=(-.8,.1,-.6),l=(.15,-.36,1.18),tail=(16,-8))
+    K_=[(0,DS)]+[(6+4*i,(rp if i%2 else lp)(i)) for i in range(8)]
+    w=up(B_,hp=(-.04,.06,-.31),hr=(16,0,-58),sp=(8,-6,-8),ch=(8,-4,-12),hd=(-24,6,76),l=(.13,-.46,.98),pL=(.5,.3,-1),r=(-.34,.02,.80),rb=(-.2,-.8,.4),pR=(-.5,.9,-.4),fL=(.13,-.36,.10,-4,0),fR=(-.17,.24,.12,-40,18),tail=(-6,8))
+    h=up(DS,hp=(.04,-.24,-.06),hr=(4,0,18),sp=(0,0,10),ch=(-4,0,16),hd=(-6,0,-36),r=(-.02,-.80,1.40),rb=(-.4,.9,.3),pR=(-.5,.4,-1),l=(.17,-.34,1.16),fL=(.13,-.42,.10,-4,0),fR=(-.14,.14,.17,-10,56),tail=(34,14))
+    e=up(h,hp=(.04,-.25,-.02),hr=(0,0,24),ch=(-8,0,18),r=(.0,-.66,1.60),tail=(20,10))
+    return spline(K_+[(42,up(w,hp=(-.03,.02,-.26))),(48,w),(52,up(w,hp=(-.04,.07,-.325))),(58,h),(62,e),(74,up(e,hp=(.04,-.24,-.04),tail=(4,0))),(86,up(DS,hp=(.02,-.10,-.10),fL=(.12,-.30,.10,-6,0),r=(-.13,-.36,1.30))),(94,DS)],94,False)
 def sneak():
     from animate import low
     o=low(gait(36,.25,.12,False,True),.29,24)
@@ -185,5 +194,14 @@ def snapSword():
     oh=up(turn,r=(-.27,-.33,1.22),rb=(.72,-.35,.58),l=(.30,-.20,1.16),lb=(-.4,-.7,.6),hp=(0,.05,-.04),fR=(-.14,.16,.10,-14,0),hr=(-2,0,0),ch=(-3,0,0),hd=(-3,0,10)); floor=up(oh,hd=(27,0,14),ch=(5,0,4),hp=(0,.03,-.03)); hilt=up(floor,r=(-.12,-.34,1.32),rb=(.45,-.25,.86),l=(.24,-.06,.95),lb=(-.12,-1,.1),hd=(11,0,-2),ch=(2,0,2))
     lk=up(hilt,hd=(0,0,44),ch=(0,0,6)); rk=up(hilt,hd=(0,0,-40),ch=(0,0,-4))
     return spline([(0,s),(12,near),(20,on),(23,on),(32,lift),(44,back),(58,show),(68,turn),(76,turn),(86,wait),(92,rap),(96,off_),(102,rap),(107,oh),(114,oh),(122,floor),(134,floor),(143,hilt),(152,hilt),(158,lk),(165,lk),(172,rk),(178,rk),(188,up(lift,hd=(0,0,-6))),(196,on),(200,on),(207,near),(222,s)],222,False)
-CLIPS={'GeyserFly':geyserfly,'GeyserFlip':geyserflip,'Slide':lambda:__import__('chase_moves').slide(16,.46,.26,'dax'),'Stumble':lambda:__import__('chase_moves').stumble(16,.46,.26,'dax'),'Flee':lambda:__import__('chase_moves').flee(16,.46,.26,'dax'),'Hurdle':lambda:__import__('chase_moves').hurdle(16,.46,.26,'dax'),'SnapSword':snapSword,'Drink':lambda:__import__('animate').drink(stand()[0]),'Sneak':sneak,'Crouch':duck,'VoltFist':voltfist,'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
+CLIPS={'Haymaker':haymaker,'GeyserFly':geyserfly,'GeyserFlip':geyserflip,'Slide':lambda:__import__('chase_moves').slide(16,.46,.26,'dax'),'Stumble':lambda:__import__('chase_moves').stumble(16,.46,.26,'dax'),'Flee':lambda:__import__('chase_moves').flee(16,.46,.26,'dax'),'Hurdle':lambda:__import__('chase_moves').hurdle(16,.46,.26,'dax'),'SnapSword':snapSword,'Drink':lambda:__import__('animate').drink(stand()[0]),'Sneak':sneak,'Crouch':duck,'VoltFist':voltfist,'Ready':ready,'Counter':counter,'Cast':cast,'GetUp':lambda:getUp({k:v for k,v in DST.items()},{},-1),'Stand':stand,'Walk':walk,'Talk':talk,'Talk2':shrug,'Talk3':neck,'Talk4':there,'Talk5':big,'Talk6':smack,'Talk7':lean,'Knock':knock,'Idle':idle,'Run':run,'Combo':combo,'Comet':comet,'Sweep':sweep,'Waltz':waltz,'Guard':guard,'Hurt':hurt,'Weak':weak,'KO':ko,'Victory':victory}
 LOOPS=('Flee','Sneak','Crouch','Ready','Stand','Walk','Idle','Run','Guard','Weak')
+# these obey the limits of a real shoulder and wrist (animate.natural). The others hold something or touch their own face, and are placed by hand
+def _real(f):
+    def g():
+        o=f()
+        for q in o: q['lim']=np.array((1.,))
+        return o
+    return g
+LIMB=('Haymaker','VoltFist','Combo','Comet','Sweep','Waltz','GeyserFly','GeyserFlip','Counter','Hurdle','Hurt')
+for k in LIMB: CLIPS[k]=_real(CLIPS[k])

@@ -16,7 +16,7 @@ def ik(A,T,l1,l2,pole):
     x=(l1*l1-l2*l2+L*L)/(2*L); h=np.sqrt(max(l1*l1-x*x,0)); p=nz(pole-u*np.dot(pole,u)); return A+u*x+p*h,T
 D=dict(hp=(0,0,0),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(.13,0,.10,8,0),fR=(-.13,0,.10,-8,0),
        g=(-.30,-.10,.95),b=(0,-1,0),pR=(-.6,.6,-.5),l=(.32,-.05,.92),lb=(0,-1,0),pL=(.6,.6,-.5),two=(0,),op=(0,),tail=(0,0),coat=(0,0),floor=(0,),
-       r=(-.32,-.05,.92),rb=(0,-1,0),hold=(1,),opR=(0,),gs=(0,),st=(0,),ftw=(.6,),cf=(0,),yaw=(0,),fo=(0,),hw=(0,),hR=(0,0,1),hL=(0,0,1),kp=(0,0,0),wr=(0,),wo=(0,))   # wr: turns the sword round the way the hand points (it rolls through the fingers, the arm stays still), wo: opens the fingers for it. cf: grip target rides with the chest (for drawing on the move); yaw: turns the finished pose, for spins
+       r=(-.32,-.05,.92),rb=(0,-1,0),hold=(1,),opR=(0,),gs=(0,),st=(0,),ftw=(.6,),cf=(0,),yaw=(0,),fo=(0,),hw=(0,),hR=(0,0,1),hL=(0,0,1),kp=(0,0,0),wr=(0,),wo=(0,),lim=(0,))   # wr: turns the sword round the way the hand points (it rolls through the fingers, the arm stays still), wo: opens the fingers for it. cf: grip target rides with the chest (for drawing on the move); yaw: turns the finished pose, for spins
 # fo: free hands open flat; hw: how far the free hands follow hR/hL (way the hand points) and rb/lb (thumb side) exactly
 # r/rb: free right hand; hold: hand on the grip; gs: grip pulled to its place on his back; st: sword clipped to the back
 STOW=np.stack([K.STOW_D,K.STOW_E,np.cross(K.STOW_D,K.STOW_E)],1)@np.stack([K.f0,K.h0,np.cross(K.f0,K.h0)],1).T
@@ -34,6 +34,24 @@ def aim(prev,tgt,lim):
     c=np.cross(prev,tgt); n=np.linalg.norm(c); an=np.arctan2(n,np.dot(prev,tgt))
     if an<=radians(lim) or n<1e-6: return nz(tgt)
     return prev*cos(radians(lim))+np.cross(c/n,prev)*sin(radians(lim))
+def smin(a,b,k=.04): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)      # the smaller of two, without a corner
+SW=[(np.cos(t),np.sin(t)) for t in np.radians(np.arange(-180,180,4))]
+def natural(sj,G,l1,l2,pole,Rc,s,prev):
+    """lim=1: only what a shoulder can do. A hand behind the back stays low and near, and the elbow is turned round the line from shoulder to hand
+    until the upper arm is not rolled past its stop (about 80 inward, 70 outward). Everything in the frame of the chest, mirrored for the right arm"""
+    M=np.diag([s,1.,1.]); v=M@(Rc.T@(G-sj)); low=np.clip((-.08-v[2])/.30,0,1); v[1]=smin(v[1],.09+.21*low+.30*max(v[0],0)); 
+    if v[1]>0: v[0]=-smin(-v[0],.02+.10*low)
+    L=np.linalg.norm(v)
+    if L<.22: v=v/(L+1e-9)*.22; L=.22
+    G=sj+Rc@(M@v); u=v/L; Lc=min(L,(l1+l2)*.998); x=(l1*l1-l2*l2+Lc*Lc)/(2*Lc); h=np.sqrt(max(l1*l1-x*x,0)); pw=M@(Rc.T@pole); pw=nz(pw-u*np.dot(pw,u)); q2=np.cross(u,pw); pv=None
+    if prev is not None: pv=M@(Rc.T@prev); pv=nz(pv-u*np.dot(pv,u))
+    P=np.array([pw*c+q2*n for c,n in SW]); El=u*x+P*h; U=El/np.linalg.norm(El,axis=1)[:,None]; D_=u*Lc-El; D_/=np.linalg.norm(D_,axis=1)[:,None]
+    # where the elbow points when the arm just falls: backwards, carried along by the swing of the upper arm
+    down=np.array([0,0,-1.]); c=np.cross(down,U); d=U@down; b=np.array([0,1.,0]); nt=b+np.cross(c,b)+np.cross(c,np.cross(c,b))/(1+d+.02)[:,None]; ap=-(D_-U*np.sum(D_*U,1)[:,None]); nt-=U*np.sum(nt*U,1)[:,None]
+    roll=np.degrees(np.arctan2(np.sum(U*np.cross(nt,ap),1),np.sum(nt*ap,1))); w=np.clip((.75-U[:,2])/.35,0,1)*np.clip((.985-np.sum(D_*U,1))/.02,0,1)
+    cost=np.abs(np.arctan2([n for _,n in SW],[c for c,_ in SW]))**2*.5+w*(np.clip(roll-66,0,None)**2+np.clip(-66-roll,0,None)**2)/250+900*np.clip(-.02-El[:,0],0,None)**2*np.clip((El[:,1]+.14)/.10,0,1)+8*np.clip(U[:,1]-.55,0,None)*np.clip(U[:,2]+.25,0,1)
+    if pv is not None: cost=cost+.35*(1-P@pv)
+    i=int(np.argmin(cost)); a,b_,c_=cost[i-1],cost[i],cost[(i+1)%len(SW)]; f=np.clip(.5*(a-c_)/(a-2*b_+c_+1e-9),-.5,.5); t=radians(-180+4*(i+f)); return G,Rc@(M@(pw*cos(t)+q2*sin(t)))
 DROP=float(os.environ.get('DROP','11'))      # relaxed shoulders: collarbones hang this many degrees, less as the arm goes up
 def solve(q,mem=None):
     mem={} if mem is None else mem
@@ -69,14 +87,18 @@ def solve(q,mem=None):
         child(f'shoulder.{n}','chest',Rz(np.clip(-dz[1]*s*-32*-1,-14,14))@Ry(np.clip(-s*(dz[2]+.25)*28,-16,16)+s*DROP*float(np.clip(1-(dz[2]-.02)/.30,0,1))))
         sj=H[f'shoulder.{n}']+Rr[f'shoulder.{n}']@(B[f'upperarm.{n}'][0]-B[f'shoulder.{n}'][0])
         e0,w_0,s0=B[f'forearm.{n}'][0],B[f'hand.{n}'][0],B[f'upperarm.{n}'][0]; l1=np.linalg.norm(e0-s0);l2=np.linalg.norm(w_0-e0)
-        pole=Rr['chest']@q['p'+n]; W=G.copy(); LL_=np.linalg.norm(W-sj); W=sj+(W-sj)/LL_*max(LL_,LL_+(.984*(l1+l2)+.080-LL_)*HANG[n]); G=W.copy(); hk=hold if n=='R' else two; m=mem.setdefault(n,{}); hw=q['hw'][0]*(1-hk); hdr=nz(q['h'+n]); U=nz(q['rb'] if n=='R' else q['lb'])
+        pole=Rr['chest']@q['p'+n]; W=G.copy(); LL_=np.linalg.norm(W-sj); W=sj+(W-sj)/LL_*max(LL_,LL_+(.984*(l1+l2)+.080-LL_)*HANG[n]); G=W.copy(); hk=hold if n=='R' else two; m=mem.setdefault(n,{});
+        if q['lim'][0]>0 and hk<.5: o_=m['h']*.082 if 'h' in m else 0; G,pole=natural(sj,G-o_,l1,l2,pole,Rr['chest'],s,m.get('p')); W=G.copy(); G=G+o_
+        hw=q['hw'][0]*(1-hk); hdr=nz(q['h'+n]); U=nz(q['rb'] if n=='R' else q['lb'])
         for _ in range(10):
             u=nz(W-sj); p=turn(m.get('p'),pole,u,24); el,wr=ik(sj,W,l1,l2,p); d=nz(wr-el)
             if hk<1:      # free hand: thumb follows the wish, eased toward the arm's natural neutral grip
                 fN=(sj-el)-d*np.dot(sj-el,d); fN=fN/(np.linalg.norm(fN)+1e-6); Ff=nz(U-d*np.dot(U,d)+.55*fN); F=nz(bl*hk+(Ff*(1-hw)+U*hw)*(1-hk)+1e-4*fN)
             else: F=bl
             if hk<1 or (n=='R' and q['st'][0]>0): F=aim(m.get('F'),F,24)
-            hd=turn(m.get('h'),nz(d*(1-hw)+hdr*hw),F,24,.6); nn2=np.cross(hd,F)*sg; W=G-hd*.082-nn2*.034
+            hd=nz(d*(1-hw)+hdr*hw)
+            if q['lim'][0]>0: hd=aim(d,hd,55); F=nz(F-hd*np.dot(F,hd))      # a wrist bends so far and no further
+            hd=turn(m.get('h'),hd,F,24,.6); nn2=np.cross(hd,F)*sg; W=G-hd*.082-nn2*.034
         u=nz(W-sj); p=turn(m.get('p'),pole,u,24); el,wr=ik(sj,W,l1,l2,p); d=nz(wr-el); hn=-np.cross(u,p); hn0=-np.cross(nz(w_0-s0),V(0,1,0))
         put(f'upperarm.{n}',frame(el-sj,hn)@frame(e0-s0,hn0).T,sj)      # rolled by the elbow hinge, which never degenerates
         Rh=np.stack([hd,F,np.cross(hd,F)],1)@np.stack([h,f,np.cross(h,f)],1).T

@@ -199,7 +199,7 @@ export const LINES={
  catch2:['Sable',"It cut us off! Turn around and fight!"],
  catch3:['Dax',"Again? Fine! One more time!"],
  laby0:['Sable',"Look for the red flags! I think they mark the way out!"],
- laby1:['Hero',"Dead end! They've got us cornered!"],
+ laby1:['Hero',"Dead end! It's got us cornered! We have to fight!"],
  laby2:['Hero',"I can see the way out!"],
  laby3:['Sable',"Behind you!"],
  laby4:['Dax',"That ghost lost its armor and it's STILL chasing us!"],

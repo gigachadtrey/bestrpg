@@ -59,7 +59,7 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Old computers: index.html picks `old.js` (three r162, WebGL 1, ES2017) when WebGL 2, import maps or newer JavaScript are missing, and `oldcss.js` when `:has`/`translate` are. `?forcegl=1` = no WebGL 2, `?old=1` = old build. After ANY change to battle/*.js: `MODULES=<node_modules with esbuild, three@0.162.0, fflate> node source/old/build.mjs`, THEN `source/offline.py`, then upload.
 - Tested in real Firefox 78 (`tests/firefox78/drive.py`), with and without WebGL 2. Never on a real 2009 iMac.
 - Cloud saves load ahead (`ahead()` in cloud.js: title screen, opening the menu), Refresh button in `cloudNote`.
-- Maze (chase n=2, area `laby`) is now a high-speed run in battle/flight.js (`run.n===4`, `MAZE` = what lies in the way, `grow(id)` adds the chosen piece, `fork()`, `trap()`). battle/laby.js is gone. The pieces and forks (`EDGES`: way, l, r, ok) come from source/laby.py. Red flag = right way, blue = wrong. Dead ends: fight `mazeK`, then back to that fork (`F.chase.e`, `dk`). Piece 5 is a loop back to the same fork.
+- Maze (chase n=2, area `laby`) is now a high-speed run in battle/flight.js (`run.n===4`, `MAZE` = what lies in the way, `grow(id)` adds the chosen piece, `fork()`, `trap()`). battle/laby.js is gone. The pieces and forks (`EDGES`: way, l, r, ok) come from source/laby.py. Red flag = right way, blue = wrong. Dead ends (since draft 22): the giant alone (`giantR`, `cornered` in castle.js), no running; win ends the chase, lose is game over. Piece 5 is a loop back to the same fork.
 - Enemy MP is never shown (target menu had it). Siphon is a guess.
 - Finishers: `doom()` slows the attack clip of whoever did it (`held`), `rest()` does nothing while somebody is `slain`, `letGo_()` ends that.
 - Glacier Lances: three lances orbit over Zaria and launch 0.3 s apart, three rings at once.
@@ -76,3 +76,8 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 
 ## Draft 21 (parent 20, rev 01a2afb1-1705-7faf-801f-b809bcaebd61, site Ppv3h020T2U4B14do). PUBLISHED 2026-12-26
 - "Delete game files" (I don't want to play offline) on the title screen's Options page and in the in-game options (`o-off`), only on the game's own page. `wipe()` / `want()` in offline.js, `filesBox` in settings.js, flag `fb-nooff`. sw.js keeps nothing once its cache is gone. Saves stay. Test: tests/delfiles.js.
+
+## Draft 22 (parent 21, rev 01a2afc0-76d5-725e-a13c-c2750c253a14, site djF61PWyyt3WfYELs)
+- Giant fights: `lift()` in game.js raises and pulls back the camera in the big rooms (`ways_()`) until every ring, and the chest of a giant close by, is inside the picture. `tests/rings.js` measures it (MV=who:Move,.. or DEF=n; off = rings off screen). Low hall views raised.
+- Maze dead ends: the giant alone (`giantR`, `cornered()` in castle.js), no Run command. Win = it is beaten and the chase ends; lose = game over. The old two-knight trap (`mazeK`, `chase.dk`) is no longer used. `tests/deadend.js`.
+- Max's arms: `natural()` in animate.py gives shoulder and wrist limits to clips with `lim=1` (`LIMB` in dax_moves.py). New clip `Haymaker` = his attack finisher (finish.js Attack_dax). `source/clips.py` rebuilds single clips: `WHO=dax ONLY=Haymaker python3 source/clips.py`, then `python3 source/pack_models.py dax`. `tests/finisher.js`, `tests/clips.js` photograph them.
