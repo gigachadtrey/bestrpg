@@ -98,3 +98,6 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 
 ## Added in version 23
 - `battle/index.html` opens the real drawing context (WebGL 2, then 1, each with simpler and simpler settings, four rounds) and passes it to three as `window.GLX`. No throwaway test contexts. Old chips (`weak`) always get `old.js`. A crash or lost context before the title reloads once or twice in a simpler mode (`sessionStorage fb-glold`). If all fails, the details are shown on screen. Tests: `tests/webgl.js` (P=0..2), `?badgl=1|2`, `?forcegl=1`.
+
+## Added in version 24
+- Old chips (`OLD_PC===2`: WebGL 1, a chip name in `weak`, or macOS 10.13 and older) misread the bone texture, bodies came out stretched. `window.SKIN_CPU` makes `old.js` pose the characters on the processor (`cpuSkin` in `source/old/build.mjs`). `?skin=0|1` compares.

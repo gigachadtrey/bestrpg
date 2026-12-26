@@ -31,14 +31,14 @@ var start=function(){var T=['webgl2','webgl','experimental-webgl'],A=[{alpha:tru
 for(i=0;i<3&&!g;i++)if(i||!no2&&!(again>1))for(j=0;j<4&&!g;j++)g=open(T[i],A[j]);
 if(!g){if(n++<3){setTimeout(start,[300,1000,2500][n-1]);return}return fail()}
 var two=i===1;try{var x=g.getExtension('WEBGL_debug_renderer_info');name=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch(e){}
-var weak=/GeForce (8\d\d\d|9\d\d\d|G ?1\d\d|GT ?1[0-4]\d|3[12]0M)|Radeon (HD )?[X2-4]\d{3}\b|Radeon X|GMA |HD Graphics [23]000/i.test(name);
+var weak=/GeForce (8\d\d\d|9\d\d\d|G ?1\d\d|GT ?1[0-4]\d|3[12]0M)|Radeon (HD )?[X2-4]\d{3}\b|Radeon X|GMA |HD Graphics [23]000/i.test(name)||/Mac OS X 10[._]([4-9]|1[0-3])\b/.test(navigator.userAgent);
 w.GLX=g;w.GLNAME=name;
 /* the picture or the code broke before the title was up: once more, simpler each time */
 var down=function(m){if(w.battle||w.GLOFF)return;w.GLOFF=1;why=m;var k=(again|0)+1;if(k>2){fail();return}put('glold',k);if(get('sessionStorage','glold')!=k){fail();return}setTimeout(function(){location.reload()},400)};
 g.canvas.addEventListener('webglcontextlost',function(){down('the graphics stopped')});
 w.addEventListener('error',function(e){if(e.message&&/\/(old|game|area|world|castle|quality|ui|three\.module|GLTFLoader)\.js/.test(e.filename||''))down(e.message)});
 /* old computers and browsers get one file made for them, see source/old/build.mjs */
-if(!two||!ok||weak){w.OLD_PC=two&&!weak?1:2;add('old.js')}else add('./game.js',1)};
+if(!two||!ok||weak){w.OLD_PC=two&&!weak?1:2;/* the processor poses the characters, those chips can't. ?skin=0 or 1 to compare */w.SKIN_CPU=/[?&]skin=\d/.test(q)?/[?&]skin=1/.test(q):w.OLD_PC===2;add('old.js')}else add('./game.js',1)};
 var fail=function(){var p=d.getElementById('load');if(!p)return;p.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:620px;max-height:88%;overflow:auto;box-sizing:border-box;padding:18px 22px;background:#10142a;border:1px solid #8a93b8;font-size:17px;line-height:1.4;text-align:left;opacity:1;animation:none;z-index:9';p.textContent="The game couldn't start 3D graphics on this computer. Close the other tabs and reload. In Firefox or Momiji: open about:config, set webgl.force-enabled to true and webgl.disabled to false, then restart the browser.";
 var t=d.createElement('small');t.style.cssText='display:block;margin-top:1em;opacity:.8;word-break:break-word;user-select:text;-moz-user-select:text';t.textContent='Details: '+(why||'no reason given')+' / '+(w.GLNAME?log[log.length-1]:'webgl2 and webgl refused, '+log.length+' tries')+(w.GLNAME?' / '+w.GLNAME:'')+' / '+navigator.userAgent;p.appendChild(t)};
 start()})()</script></body></html>
