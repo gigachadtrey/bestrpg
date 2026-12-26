@@ -34,9 +34,20 @@ def curtain(p,q,h,gap=()):
             else: [box((a*.5*L/n,-.38,k+.38),(.62,.36,.8),'stone',C) for a in(-.5,.5) if R.random()<.8]; box((0,-.66,k-.12),(L/n+.01,.16,.24),'stone',DK)
 # gatehouse
 G=10.
+# the end of the wall walk, right beside the gate: high, wide enough for somebody very big, and with a gap in the teeth where they jump down into the hay
+BX,BW,BT=10.4,6.6,9.0
+def bastion():
+    y0,y1=G-.3,G+4.1; z=min(F0(BX-3,y0),F0(BX+3,y0))-.4
+    box((BX,(y0+y1)/2,(BT+z)/2),(BW,y1-y0,BT-z),'stone',C); box((BX,y0-.06,z+.75),(BW+.12,.22,1.5),'stone',DK); box((BX,y0-.07,BT-.45),(BW+.10,.20,.26),'stone',DK)
+    for s in(-1,1): box((BX+s*(BW/2+.05),(y0+y1)/2,BT-.45),(.16,y1-y0+.1,.26),'stone',DK)
+    for x in(-2.95,-2.05,2.05,2.95): box((BX+x,y0+.22,BT+.42),(.62,.44,.88),'stone',C); box((BX+x,y0+.22,BT+.90),(.74,.56,.12),'stone',DK)
+    for s in(-1,1): [box((BX+s*(BW/2-.22),y,BT+.42),(.44,.62,.88),'stone',C) for y in(G+.9,G+2.0,G+3.1)]
+    for x in(-1.9,1.9):
+        with at(BX+x,y0-.02,5.0): gwin(.50,1.5,int(x>0))
 for s in(-1,1): tower(s*4.1,G,2.0,9.2,0,s>0,0 if s>0 else 1.6)
 box((0,G+.5,7.0),(4.6,2.6,5.2),'stone',C); [box((x,G-.9,9.9),(.62,.40,.7),'stone',C) for x in(-1.6,-.5,1.7)]; box((0,G-.85,9.45),(4.6,.3,.25),'stone',DK)
 for s in(-1,1): box((s*1.95,G+.2,1.7),(.9,2.0,5.4),'stone',(.92,.94,1.05)); solid_=None
+bastion()
 for i in range(7):       # arch stones
     a=pi*(i+.5)/7; box((cos(a)*1.62,G-.86,3.0+sin(a)*1.35),(.62,.26,.72),'stone',(1,1.02,1.14),rz=0)
 [beam((x,G-.55,3.55),(x,G-.55,4.5),.07,mat='iron') for x in(-1.2,-.72,-.24,.24,.72,1.2)]

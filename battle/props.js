@@ -67,3 +67,12 @@ export function bed(){const g=new T.Group(),W=L(0x8a5230,{map:tex('beam')}),WD=L
  // cloth behind the headboard, up to the canopy
  add(g,sheet(60,8,(u,v)=>[-PX-.045+.018*Math.sin(u*Math.PI*22),H-.2-v*(H-.75),(u-.5)*1.78],3,3),RD);
  g.traverse(o=>{if(o.isMesh)o.matrixAutoUpdate=false,o.updateMatrix()});return g}
+
+// what is in somebody's hand when they use an item: bottles, a jar, bread, fruit, a flower. It stands upright on its own origin
+export function itemProp(k){const g=new T.Group(),lat=(P,m)=>add(g,new T.LatheGeometry(P.map(q=>new T.Vector2(...q)),18),m);
+ if(k==='Tonic'||k==='Ether'){const c=k==='Tonic'?0xe0403c:0x3f7cf0;lat([[0,-.055],[.040,-.055],[.050,-.045],[.052,.0],[.046,.022],[.020,.044],[.017,.075],[.021,.078],[0,.079]],L(c,{emissive:k==='Tonic'?0x5a100c:0x0c2a6a}));lat([[.0535,-.030],[.0545,-.028],[.0545,.004],[.0535,.006]],L(0xf3e6c4,{side:T.DoubleSide,emissive:0x2a2414}));add(g,new T.CylinderGeometry(.015,.013,.030,12),L(0xb98a58),0,.090)}
+ else if(k==="Mom's stew"){lat([[0,-.055],[.048,-.055],[.058,-.040],[.060,.020],[.048,.040],[.050,.052],[0,.053]],L(0xb5673a,{emissive:0x2a1206}));lat([[0,.050],[.054,.050],[.056,.058],[.020,.068],[0,.069]],L(0xf0e2c0,{emissive:0x2a2414}))}
+ else if(k==="Mom's bread"){const m=add(g,new T.SphereGeometry(.060,18,12),L(0xd59a4c,{emissive:0x301a04}));m.scale.set(1.5,.75,.9);for(const x of[-.04,0,.04]){const c=add(g,new T.TorusGeometry(.040,.006,6,12,Math.PI),L(0xf2d28e),x,.008,0);c.rotation.y=Math.PI/2+.4}}
+ else if(k==='Sunpetal'){add(g,new T.CylinderGeometry(.005,.006,.13,6),L(0x4f9a3c),0,-.02);add(g,new T.SphereGeometry(.022,12,8),L(0xf08a24,{emissive:0x6a3000}),0,.055);for(let i=0;i<9;i++){const p=add(g,new T.SphereGeometry(.026,10,6),L(0xffd83e,{emissive:0x7a5600}));p.scale.set(1.5,.25,.7);p.position.set(Math.cos(i*.698)*.045,.052,Math.sin(i*.698)*.045);p.rotation.y=-i*.698}}
+ else{const c={Apple:0xd8322e,Orange:0xf28a1c,Pear:0xb4c83c}[k]??0xe0c070;if(k==='Pear')lat([[0,-.050],[.034,-.046],[.044,-.018],[.034,.014],[.020,.042],[0,.052]],L(c,{emissive:0x1c2404}));else add(g,new T.SphereGeometry(.046,18,14),L(c,{emissive:k==='Apple'?0x380804:0x401c00}));add(g,new T.CylinderGeometry(.003,.004,.03,6),L(0x6a4a28),0,.060);const l=add(g,new T.SphereGeometry(.018,8,6),L(0x4f9a3c),.016,.060);l.scale.set(1.2,.2,.6)}
+ return g}

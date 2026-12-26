@@ -11,19 +11,36 @@ def ground(X,Y):
     p=np.hypot((X-PO[0])/PR[0],(Y-PO[1])/PR[1])+n*.35; return np.clip(d,0,1)*(.65+.8*n).clip(0,1),0*n,ss(1.75,1.35,p)*ss(.78,.95,p)
 terrain(EXT,1.0,H)
 CLAY=[(1.16,.98,.76),(1.10,.86,.64),(1.24,1.10,.92),(1.04,.80,.60)]; DOOR=dict(b=(.40,.78,1.10),r=(1.05,.42,.30),g=(.46,.86,.62),y=(1.2,.92,.40)); DOORS=[]
-def win(x,y,z,w=.62,h=.86,c=(.40,.78,1.10)):
-    quad((x-w/2,y+.10,z),(x+w/2,y+.10,z),(x+w/2,y+.10,z+h),(x-w/2,y+.10,z+h),'iron',(.16,.13,.15)); box((x,y-.03,z-.04),(w+.24,.22,.09),'stone',(1.2,1.1,.9)); [box((x+s*(w/2+.15),y-.05,z+h/2),(.28,.05,h+.04),'plank',c) for s in(-1,1)]; [box((x+q*w*.25,y+.02,z+h/2),(.03,.03,h),'beam') for q in(-1,0,1)]; box((x,y+.02,z+h*.52),(w,.03,.03),'beam')
+def win(x,y,z,w=.62,h=.86,c=(.40,.78,1.10),t=(1.1,.92,.70)):
+    # y is the face of the wall. A raised clay frame closes on to it, the dark pane sits inside that, then bars and shutters
+    t=tuple(np.array(t)*1.05); quad((x-w/2-.04,y-.035,z-.04),(x+w/2+.04,y-.035,z-.04),(x+w/2+.04,y-.035,z+h+.04),(x-w/2-.04,y-.035,z+h+.04),'iron',(.10,.08,.09))
+    [box((x+s*(w/2+.06),y+.02,z+h/2),(.13,.24,h+.26),'plaster',t) for s in(-1,1)]; box((x,y+.02,z+h+.065),(w+.02,.24,.13),'plaster',t); box((x,y-.03,z-.06),(w+.40,.34,.11),'stone',(1.2,1.1,.9))
+    [box((x+q*w*.25,y-.065,z+h/2),(.032,.032,h),'beam') for q in(-1,0,1)]; box((x,y-.065,z+h*.52),(w,.032,.032),'beam')
+    for s in(-1,1): box((x+s*(w/2+.27),y-.045,z+h/2),(.30,.13,h+.10),'plank',c); [box((x+s*(w/2+.27),y-.125,z+h*q),(.27,.035,.07),'plank',tuple(np.array(c)*.74)) for q in(.16,.84)]
 def adobe(x,y,rz,w,d,h,c=0,col='b',up=None,dome=False,awn=None,dx=0,stairs=False):
     t=CLAY[c]; k=DOOR[col]
     with at(x,y,min(0,F0(x,y))-.0,rz):
         # walls lean in a little and have a soft edge at the top
-        W=lambda z:1-.018*z
+        W=lambda z:1-.004*z
         def shell(w,d,h,z0=0):
             for i,(a,b) in enumerate((((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1)),((-1,1),(-1,-1)))):
-                P=lambda q,z:(q[0]*w/2*W(z),q[1]*d/2*W(z),z0+z); quad(P(a,-.3),P(b,-.3),P(b,h+.34),P(a,h+.34),'plaster',t,div=1.6); o=lambda q,z,e:(q[0]*(w/2*W(z)-e),q[1]*(d/2*W(z)-e),z0+z); quad(P(a,h+.34),P(b,h+.34),o(b,h+.34,.24),o(a,h+.34,.24),'plaster',tuple(np.array(t)*1.06)); quad(o(b,h,.24),o(a,h,.24),o(a,h+.34,.24),o(b,h+.34,.24),'plaster',t)
+                P=lambda q,z:(q[0]*w/2*W(z),q[1]*d/2*W(z),z0+z); lo=-1.3 if z0==0 else -.3; quad(P(a,lo),P(b,lo),P(b,h+.34),P(a,h+.34),'plaster',t,div=1.6); o=lambda q,z,e:(q[0]*(w/2*W(z)-e),q[1]*(d/2*W(z)-e),z0+z); quad(P(a,h+.34),P(b,h+.34),o(b,h+.34,.24),o(a,h+.34,.24),'plaster',tuple(np.array(t)*1.06)); quad(o(b,h,.24),o(a,h,.24),o(a,h+.34,.24),o(b,h+.34,.24),'plaster',t)
+                c_=(a[0]*(w/2-.07),a[1]*(d/2-.07)); pipe([(c_[0],c_[1],z0+lo),(c_[0],c_[1],z0+h+.30)],.15,'plaster',10,t)      # a round corner, the way clay is smoothed by hand
+                m_=((a[0]+b[0])/2*(w/2-.10),(a[1]+b[1])/2*(d/2-.10)); L_=(w if i%2==0 else d)+.02; box((m_[0],m_[1],z0+h+.36),(L_,.36,.13) if i%2==0 else (.36,L_,.13),'plaster',tuple(np.array(t)*1.08),rot=False)
+                if z0==0: n2_=((a[0]+b[0])/2*(w/2),(a[1]+b[1])/2*(d/2)); box((n2_[0],n2_[1],-.42),(L_+.10,.16,1.32) if i%2==0 else (.16,L_+.10,1.32),'plaster',tuple(np.array(t)*.80))
             quad((-w/2+.2,-d/2+.2,z0+h),(w/2-.2,-d/2+.2,z0+h),(w/2-.2,d/2-.2,z0+h),(-w/2+.2,d/2-.2,z0+h),'dirt',(1.3,1.2,1.05))
         shell(w,d,h); solid(w,d); f=-d/2+.02
-        [beam((q,f+.3,h-.32),(q,f-.38,h-.32),.13,mat='beam') for q in np.arange(-w/2+.5,w/2-.2,.85)]
+        [beam((q,f+.3,h-.32),(q,f-.38,h-.32),.13,mat='beam') for q in np.arange(-w/2+.5,w/2-.2,.85)]; [beam((q,-f-.3,h-.32),(q,-f+.34,h-.32),.13,mat='beam') for q in np.arange(-w/2+.5,w/2-.2,.85)]
+        for bx in(-w*.24,w*.24): 
+            with at(bx,d/2,0,180): win(0,.0,1.12,c=k,t=t)
+        q_=np.random.default_rng(int(abs(x*31+y*17)))
+        for a_,L_,D_ in((0,w,d/2),(90,d,w/2),(180,w,d/2),(-90,d,w/2)):      # where the plaster has come off, the clay bricks show
+            with at(0,0,0,a_):
+                for _ in range(2):
+                    sx=q_.uniform(-L_/2+.5,L_/2-.5); sz=q_.choice([.42,h-.02]); r_=q_.uniform(.20,.34)
+                    if a_==0 and abs(sx-dx)<1.1: continue
+                    A_=np.arange(11)*2*pi/11; O_=[(sx+cos(u)*r_*1.5*q_.uniform(.75,1.1),sz-.0+sin(u)*r_*q_.uniform(.7,1.05)*(.6 if sz>1 else 1)) for u in A_]
+                    [tri((sx,-D_-.012,sz),(O_[m][0],-D_-.006,O_[m][1]),(O_[(m+1)%11][0],-D_-.006,O_[(m+1)%11][1]),'stone',(1.02,.70,.48)) for m in range(11)]
         i_=len(DOORS); leaf_={0:'inn',2:'old',4:'smith'}.get(i_)
         if leaf_:      # these two open: a real leaf on hinges, and a dark room behind it
             quad((dx-.52,f-.03,0),(dx+.52,f-.03,0),(dx+.52,f-.03,2.1),(dx-.52,f-.03,2.1),'iron',(.05,.035,.03))
@@ -33,16 +50,16 @@ def adobe(x,y,rz,w,d,h,c=0,col='b',up=None,dome=False,awn=None,dx=0,stairs=False
         a=M[0]@V(dx,f-1.2,0)+M[1]; n_=M[0]@V(0,-1,0); DOORS.append([round(float(a[0]),2),round(float(-a[1]),2),round(float(n_[0]),3),round(float(-n_[1]),3)])
         for q in(-1,1):
             xx=q*w*.32 if abs(q*w*.32-dx)>1.25 else None
-            if xx is not None: win(xx,f-.02,1.05,c=k)
+            if xx is not None and not (i_==4 and q<0): win(xx,f-.02,1.05,c=k,t=t)
         for s in(-1,1):
             if stairs and s>0: continue
-            with at(s*w/2,0,0,90*s): win(R.uniform(-.8,.8),-.04,1.15,c=k)
+            with at(s*w/2,0,0,90*s): win(R.uniform(-.8,.8),0,1.15,c=k,t=t)
         if up:
             uw,ud,uh,ux,uy=up
-            with at(ux,uy,h): shell(uw,ud,uh); win(0,-ud/2,.75,c=k)
+            with at(ux,uy,h): shell(uw,ud,uh); win(0,-ud/2,.75,c=k,t=t)
         if dome: lathe([(1.55,0),(1.55,.35),(1.42,.8),(1.08,1.28),(.55,1.60),(0,1.72)],'plaster',(dome,.2,h),18,(.44,.80,1.02)); lathe([(.05,0),(.05,.3),(.12,.42),(.05,.55),(0,.8)],'brass',(dome,.2,h+1.68),8)
         if awn:
-            ax,aw=awn; quad((ax-aw/2,f-1.7,2.05),(ax+aw/2,f-1.7,2.05),(ax+aw/2,f,2.62),(ax-aw/2,f,2.62),'stripe',(1.1,.8,.5) if col!='r' else (.8,.95,1.3)); quad((ax+aw/2,f-1.7,2.03),(ax-aw/2,f-1.7,2.03),(ax-aw/2,f,2.60),(ax+aw/2,f,2.60),'stripe',(.8,.6,.4))
+            ax,aw=awn; quad((ax-aw/2,f-1.7,2.05),(ax+aw/2,f-1.7,2.05),(ax+aw/2,f+.06,2.62),(ax-aw/2,f+.06,2.62),'stripe',(1.1,.8,.5) if col!='r' else (.8,.95,1.3)); quad((ax+aw/2,f-1.7,2.03),(ax-aw/2,f-1.7,2.03),(ax-aw/2,f+.06,2.60),(ax+aw/2,f+.06,2.60),'stripe',(.8,.6,.4)); beam((ax-aw/2-.05,f-.02,2.60),(ax+aw/2+.05,f-.02,2.60),.09); beam((ax-aw/2-.05,f-1.64,2.04),(ax+aw/2+.05,f-1.64,2.04),.07)
             for s in(-1,1): beam((ax+s*(aw/2-.1),f-1.62,0),(ax+s*(aw/2-.1),f-1.62,2.08),.09); post(.14,ax+s*(aw/2-.1),f-1.62)
         if stairs:
             n=9

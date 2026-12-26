@@ -27,16 +27,18 @@ export function makeSpy(T,env){
  const play=(n,s=1)=>{if(clip_!==n){clip_=n;env.clip(n,s)}},go=(P,s,n,g)=>{to=P;sp=s;then=g;play(n,n==='Run'?1.1:.85)},end=()=>{st='off';env.show(false);env.look(false);o.done?.(hid)};
  const vis=()=>inView(x,z)&&see(env.cam.position,x,env.ground(x,z)+1.4,z);
  // away from them, never across the path, best to where something hides her again
- function flee(){const p=env.me(),dx=x-p.x,dz=z-p.z,D=hyp(dx,dz)||1;let b=null;for(let k=0;k<140;k++){const a=Math.atan2(dx,dz)+rnd(-1.35,1.35),r=rnd(3,o.run??10),X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(!stand(X,Z))continue;const n=Math.ceil(r/.3);let ok=true,g=env.ground(x,z);for(let i=1;i<=n&&ok;i++){const A=x+(X-x)*i/n,B=z+(Z-z)*i/n,h=env.ground(A,B);ok=env.room(A,B)<.6&&env.top(A,B)<h+.35&&Math.abs(h-g)<.35;g=h}if(!ok)continue;const s=(hyp(X-p.x,Z-p.z)-D)-r*.3+rnd(0,2);if(!b||s>b[0])b=[s,X,Z]}return b&&b[1]!==undefined?[b[1],b[2]]:null}
- const run=()=>{const R=flee();if(!R||runs++>5)return duck();st='run';if(runs===1)o.start?.();go(R,o.fast??5.6,'Run',()=>vis()?run():end())};
+ function flee(any){const p=env.me(),dx=x-p.x,dz=z-p.z,D=hyp(dx,dz)||1;let b=null;for(let k=0;k<140;k++){const a=Math.atan2(dx,dz)+rnd(-1.35,1.35)*(any?1.25:1),r=rnd(3,o.run??10),X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(any?env.room(X,Z)>.6||!Number.isFinite(env.ground(X,Z)):!stand(X,Z))continue;const n=Math.ceil(r/.3);let ok=true,g=env.ground(x,z);for(let i=1;i<=n&&ok;i++){const A=x+(X-x)*i/n,B=z+(Z-z)*i/n,h=env.ground(A,B);ok=env.room(A,B)<.6&&env.top(A,B)<h+(any?.6:.35)&&Math.abs(h-g)<(any?.75:.35);g=h}if(!ok)continue;const s=(hyp(X-p.x,Z-p.z)-D)-r*.3+rnd(0,2);if(!b||s>b[0])b=[s,X,Z]}return b&&b[1]!==undefined?[b[1],b[2]]:null}
+ // nowhere left to go and somebody right in front of her: a puff of violet smoke, and she is not there any more
+ const poof=()=>{env.poof?.(x,z);end()};
+ const run=()=>{const R=flee()??flee(true);if(!R||runs++>7)return near()?poof():duck();st='run';if(runs===1)o.start?.();go(R,o.fast??5.6,'Run',()=>vis()?run():end())};
  const duck=()=>{st='duck';T0=0;const P=place(eye(x,z),0);go(stand(...P)?P:[x,z],2.2,'Walk',()=>play('Idle'))};
- const leave=()=>{hid=seen>.5?1:0;env.look(false);runs=0;vis()&&(near()||Math.random()<.35)?run():duck()},near=()=>{const p=env.me();return hyp(p.x-x,p.z-z)<(o.near??9)};
+ const leave=()=>{hid=seen>.5?1:0;env.look(false);runs=0;vis()&&(near()||Math.random()<.35)?run():duck()},near=()=>{const p=env.me();return hyp(p.x-x,p.z-z)<(o.near??9)},close=()=>{const p=env.me();return hyp(p.x-x,p.z-z)<5};
  return{get st(){return st},get at(){return[x,z]},get seen(){return seen},get bare(){return bare},get head(){return head},get w(){return w},
   start(q){o=q;const P=find();if(!P)return false;const c=eye(...P),H=place(c,0);[x,z]=stand(...H)?H:P;const p=env.me();yaw=Math.atan2(p.x-x,p.z-z);seen=hid=out=tick_=0;head=bare=false;clip_='';env.put(x,z,yaw,true);env.show(true);env.look(true);T0=0;st='peek';go(P,.85,'Walk',()=>play('Idle'));return true},
   off(){if(st!=='off'){st='off';env.show(false);env.look(false)}},
   tick(d){if(st==='off')return;T0+=d;tick_-=d;const p=env.me();
    if(st==='peek'){if(tick_<=0){tick_=.22;const c=eye(x,z);[head,bare]=look(c,x,z);if(bare)w=Math.max(0,w-.16);else if(!head)w=Math.min(1.8,w+.10);out=bare?out+.22:Math.max(0,out-.08);const P=place(c,w);if(hyp(P[0]-x,P[1]-z)>.05&&stand(...P))go(P,bare?1.5:.9,'Walk',()=>play('Idle'))}
     if(head&&inView(x,z))seen+=d;if(near()||seen>(o.hold??2)||out>.8||T0>(o.wait??14))leave()}
-   else if(st==='duck'&&T0>.5&&tick_<=0){tick_=.2;if(!vis())return end();if(T0>1.6)run()}
+   else if(st==='duck'&&T0>.5&&tick_<=0){tick_=.2;if(!vis())return end();if(T0>1.6||close())run()}
    if(to){const L=hyp(to[0]-x,to[1]-z),s=sp*d;if(L<=s){[x,z]=to;to=null;then?.()}else{x+=(to[0]-x)/L*s;z+=(to[1]-z)/L*s}if(st==='off')return}
    const W=st==='run'&&to?Math.atan2(to[0]-x,to[1]-z):Math.atan2(p.x-x,p.z-z);yaw+=Math.atan2(Math.sin(W-yaw),Math.cos(W-yaw))*(1-Math.exp(-d*12));env.put(x,z,yaw)}}}
