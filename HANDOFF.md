@@ -68,3 +68,8 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Voices play in fights only for real dialogue (`world.chatting`), random shouts stay off.
 - Fixed: Geyser Kick and Thunderstorm froze the fight against enemies without a weapon (`topOf`), and two undefined names in Geyser Kick. `oops()` in act(): a broken move no longer stops a fight. Lint for undefined names: eslint `no-undef`.
 - tests/moves.js (every move, MV="who:Move"), tests/maze.js and maze2.js (automatic runner).
+- Title screen: Options is a page of its own (`PAGE()` in game.js, drawn by battle/settings.js): quality, resolution (`fb-res`), retro look, frame rate (`#fps`), full screen, volumes (`fb-vol-mus|vox|snd`), tap to move, wait mode. The pause panel keeps its short list.
+- No "Play offline" button. On the game's own page the download runs by itself; after it is complete, the first change of place shows `savedBox` once (`fb-offtold`, `entered` / `saved_` in game.js). Tests: tests/options.js, offpop.js, offt.js.
+- Sign-in window has "Copy code". The "sideways" hint goes after 5 s (`#title.told`).
+- Door knocks: source/knock.py cuts them from raw/knock/door-s0015.mp3 (BigSoundBank #0015, Joseph Sardin, CC0): doorknock, rattle, bang. `hits_` in world.js jolts the door on each hit. `knock` is still the plain wooden bump.
+- A draft can be opened on the full-screen address with ?app=1&v=N, in a private window (otherwise the live copy on the device is shown).

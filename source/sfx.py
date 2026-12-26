@@ -109,8 +109,8 @@ tick=lambda f,d,g=.3:lay((modes((f,f*2.01,f*3.2),(d,d*.5,d*.25),(1,.3,.12),.25),
 out('move',tick(1240,.018),.22); out('pick',lay((tick(988,.03),0,.8),(tick(1480,.06),.045,1)),.38); out('back',lay((tick(880,.03),0,1),(tick(620,.05),.045,.8)),.34); out('ready',room(lay((tick(1175,.05),0,.8),(tick(1760,.12),.08,1)),.4,.2),.42); out('talk',tick(520,.016,.15),.20)
 # --- the house and the road
 wood=lambda f,g=1.:lay((modes((f,f*1.72,f*2.61,f*4.1),(.050,.035,.022,.012),(1,.7,.45,.25),.3),0,g),(body(.05,2400,.010),0,.9*g),(thump(f*.9,f*.5,.12,.03),0,.8*g))
-out('knock',room(lay((wood(215),0,1),(wood(222),.17,.92),(wood(210),.34,1.05)),.45,.30,150,4000),.9); out('bang',room(lay((wood(150),0,1.2),(wood(158),.14,1.1),(wood(148),.28,1.25),(modes((92,143,231),(.12,.09,.07),(1,.7,.5),.5),.28,.6)),.6,.35,100,3500),.95)
-out('rattle',room(lay(*[(wood(260+rg.uniform(-40,60),rg.uniform(.4,1)),i*.052,1) for i in range(7)],*[(modes((2100,3300),(.02,.015),(1,.6),.08),i*.052+.02,.22) for i in range(7)]),.3,.2),.5)
+out('knock',room(lay((wood(215),0,1),(wood(222),.17,.92),(wood(210),.34,1.05)),.45,.30,150,4000),.9); 0 and out('bang',room(lay((wood(150),0,1.2),(wood(158),.14,1.1),(wood(148),.28,1.25),(modes((92,143,231),(.12,.09,.07),(1,.7,.5),.5),.28,.6)),.6,.35,100,3500),.95)
+if 0: out('rattle',room(lay(*[(wood(260+rg.uniform(-40,60),rg.uniform(.4,1)),i*.052,1) for i in range(7)],*[(modes((2100,3300),(.02,.015),(1,.6),.08),i*.052+.02,.22) for i in range(7)]),.3,.2),.5)
 # the castle: a step in empty armor, a breath with nobody behind it, a suit of armor coming apart, and water
 _pl=lambda f,s=.5:modes((f,f*1.48,f*2.09,f*2.93,f*4.1),(.16,.11,.08,.05,.03),(1,.7,.55,.4,.25),s)
 for i in range(3): out(f'boot{i}',room(lay((thump(105-6*i,48,.13,.035),0,1.0),(body(.08,1500+260*i,.014),0,.75),(_pl(640+90*i,.45),.004,.30),(_pl(1180-130*i,.4),.038+.007*i,.16),(modes((3100+300*i,4300,5600),(.03,.022,.015),(1,.6,.4),.2),.045+.01*i,.10)),.22,.16,120,6500),.42)

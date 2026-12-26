@@ -9,10 +9,9 @@ Q.level=Q.mode==='auto'?clip(get('lvl',old)):FIX[Q.mode];
 const mats=new Set(),subs=new Set(),paint=m=>{const y=Q.level>1;if(y===!!m.defines.LOW)return;if(y)m.defines.LOW=1;else delete m.defines.LOW;m.needsUpdate=true};
 // materials with a simple version of their own (#ifdef LOW), see area.js
 export const simple=m=>{m.defines??={};if(Q.level>1)m.defines.LOW=1;mats.add(m);m.addEventListener('dispose',()=>mats.delete(m));return m};
-export const onLevel=f=>subs.add(f);
+export const onLevel=f=>{subs.add(f);return()=>subs.delete(f)};
 export function setLevel(n){n=clip(n);if(n===Q.level)return;Q.level=n;if(Q.mode==='auto')put('lvl',n);mats.forEach(paint);subs.forEach(f=>f(n))}
 export function setMode(m){Q.mode=m;put('gfx',m);setLevel(m==='auto'?clip(get('lvl',old)):FIX[m])}
-export const nextMode=()=>setMode(MODES[(MODES.indexOf(Q.mode)+1)%MODES.length]);
 // people far from the camera move their limbs less often. Gives the time since their last turn, or -1 to skip this one
 let n_=0;export const beat=()=>{n_++};
 export function due(a,d,d2){a.dt_=(a.dt_??0)+d;const L=Q.level;if(L&&d2>[0,200,80,40][L]){a.no_??=Math.random()*6|0;if((n_+a.no_)%(L>2?3:2))return-1}const t=a.dt_;a.dt_=0;return t}
