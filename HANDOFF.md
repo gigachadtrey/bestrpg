@@ -74,5 +74,5 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - Door knocks: source/knock.py cuts them from raw/knock/door-s0015.mp3 (BigSoundBank #0015, Joseph Sardin, CC0): doorknock, rattle, bang. `hits_` in world.js jolts the door on each hit. `knock` is still the plain wooden bump.
 - A draft can be opened on the full-screen address with ?app=1&v=N, in a private window (otherwise the live copy on the device is shown).
 
-## Draft 21 (parent 20, rev 01a2afb1-1705-7faf-801f-b809bcaebd61, site Ppv3h020T2U4B14do). NOT published; wait for the user to ask
+## Draft 21 (parent 20, rev 01a2afb1-1705-7faf-801f-b809bcaebd61, site Ppv3h020T2U4B14do). PUBLISHED 2026-12-26
 - "Delete game files" (I don't want to play offline) on the title screen's Options page and in the in-game options (`o-off`), only on the game's own page. `wipe()` / `want()` in offline.js, `filesBox` in settings.js, flag `fb-nooff`. sw.js keeps nothing once its cache is gone. Saves stay. Test: tests/delfiles.js.
