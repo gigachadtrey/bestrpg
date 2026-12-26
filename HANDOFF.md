@@ -101,3 +101,9 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 
 ## Added in version 24
 - Old chips (`OLD_PC===2`: WebGL 1, a chip name in `weak`, or macOS 10.13 and older) misread the bone texture, bodies came out stretched. `window.SKIN_CPU` makes `old.js` pose the characters on the processor (`cpuSkin` in `source/old/build.mjs`). `?skin=0|1` compares.
+
+## Added in version 25
+- Tap to move (world.js `tapAt`, `goTo`, `arrive`): a tap that is not on floor goes to the closest free floor. `nearFloor()` handles sky and ceiling. From a room in the house, a tap at the bottom edge or the `#hall` button goes out (`leaveRoom`). A tap on a thing or person walks there and uses it (`pend`, blue ring). White arrows along the way: `trailTo`, `trailStep`.
+- Volume rows for music, voices, effects in the pause box and the in-game options (`VOLS`, `volRow` in game.js). Music base .36, voices 1.9 through a limiter, music drops to .30 while somebody speaks.
+- `sitDown('chair'|'desk')`: the green armchair (ask Mom if she is in it) and the chair in his room.
+- Tests: `tm.js` taps, `st.js` sitting and volumes.

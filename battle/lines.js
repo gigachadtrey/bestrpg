@@ -13,6 +13,7 @@ export const LINES={
  shouts:[['Dax!',"I know you're in there!"],['Dax!','Any day now!'],['Dax!',"I'm not leaving, you know!"],['Dax!','Ow. My hand hurts!']],
  bed:{neat:"Your bed looks very neat. You decide not to ruin it.",made:"You make your bed. It actually looks pretty good.",mom:[['Mom',"You made your bed? Are you feeling okay?"],['Hero',"I'm trying something new."]]},
  mom:{
+  chair:[['Mom',"Did you want something else?",[["Can I sit there for a bit?",[['Hero',"Can I sit there for a bit?"],['Mom',"Of course, honey. I need to stretch my legs anyway."]]],["No, I'm fine.",[]]]]],
   bye:[['Mom',"Don't forget to save the game!"]],
   food:[['Mom',"There's a big pot of stew on the stove. You're not going anywhere on an empty stomach. Do you want some to take with you?",[
     ["Yes, please!",[['Hero',"Yes, please! It smells amazing."],['Mom',"Three jars. One for you, one for Dax, and one for when you get lost."],['Hero',"We're not going to get lost."],['Mom',"One for when you get lost."]]],
