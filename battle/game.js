@@ -49,7 +49,7 @@ for(const f of new Set([...FIGHTS,...Object.values(FIGHTS)]))f.xp=Math.round(f.x
 FIGHTS.hall.foes=FIGHTS.hall.foes.map((o,i)=>i===3?{...o,...FIRE,n:'Fire knight'}:o);
 
 // ---------------------------------------------------------------- scene: the mountain road itself, moved so that the clearing of each fight sits at the origin
-const R=new T.WebGLRenderer({canvas:cv,antialias:Q.level<1,powerPreference:'high-performance'}),S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,900);Q.gl1=R.capabilities.isWebGL2===false;Q.lod=Q.gl1&&!!R.extensions.get('EXT_shader_texture_lod');S.fog=new T.Fog(0xbfcbe4,26,190);S.background=new T.Color(0x9fb0d8);
+const R=new T.WebGLRenderer({canvas:cv,context:window.GLX,antialias:Q.level<1,powerPreference:'high-performance'}),S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,900);R.setClearAlpha(1);Q.gl1=R.capabilities.isWebGL2===false;Q.lod=Q.gl1&&!!R.extensions.get('EXT_shader_texture_lod');S.fog=new T.Fog(0xbfcbe4,26,190);S.background=new T.Color(0x9fb0d8);
 const hemi=new T.HemisphereLight(0xe2e6ff,0xaab0d8,2.3);S.add(hemi);const sun=new T.DirectionalLight(0xffc69a,2.0);sun.position.set(-8,4.2,3.4);S.add(sun);
 const paint=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;

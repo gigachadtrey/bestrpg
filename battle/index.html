@@ -14,10 +14,31 @@
 <div id="title"><img class="lay far" src="title/far.webp" alt=""><img class="lay near" src="title/near.webp" alt=""><canvas aria-hidden="true"></canvas><header><h1><img src="title/logo.svg" alt="Unnamed"></h1></header><p class="turn">Best played with your phone sideways</p><nav aria-label="Main menu"><p id="load" role="status">Loading…</p></nav></div>
 
 <script>window.SONG=fetch("audio/title.mp3"+(/[?&]v=(\d+)/.test(location.search)?"?v="+RegExp.$1:""),{priority:"high"}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)</script><script src="nologo.js"></script><script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
-<script>(function(){var w=window,q=location.search,P=HTMLCanvasElement.prototype,G=P.getContext,g2=0,g1=0,x,ok=0,v=/[?&]v=(\d+)/.exec(q),add=function(u,m){var s=document.createElement('script');if(m)s.type='module';s.async=false;s.src=u+(v&&!m?'?v='+v[1]:'');document.body.appendChild(s)};
-/* ?forcegl=1 plays as if this computer had no WebGL 2 */if(/[?&]forcegl=1/.test(q))P.getContext=function(t,o){return t==='webgl2'?null:G.call(this,t,o)};
-var can=function(t){try{x=document.createElement('canvas').getContext(t);if(!x)return 0;var l=x.getExtension('WEBGL_lose_context');l&&l.loseContext();return 1}catch(e){return 0}};g2=can('webgl2');g1=g2||can('webgl')||can('experimental-webgl');
-if(!g1){document.getElementById('load').textContent="This browser can't draw 3D pictures (WebGL is off). Try Firefox, or turn on hardware acceleration in the settings.";return}
-try{new Function('a','a??=1;return a?.b');ok=HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')&&w.DecompressionStream&&w.structuredClone&&[].at&&!/[?&]old=1/.test(q)}catch(e){}
+<script>(function(){var w=window,d=document,q=location.search,n=0,log=[],why='',v=/[?&]v=(\d+)/.exec(q),
+get=function(s,k){try{return w[s].getItem('fb-'+k)}catch(e){return null}},put=function(k,x){try{w.sessionStorage.setItem('fb-'+k,x)}catch(e){}},
+add=function(u,m){var s=d.createElement('script');if(m)s.type='module';s.async=false;s.src=u+(v&&!m?'?v='+v[1]:'');d.body.appendChild(s)};
+/* ?forcegl=1 plays as if this computer had no WebGL 2. ?badgl=1 refuses every picture that asks for more than the plain minimum, badgl=2 refuses all */
+var no2=/[?&]forcegl=1/.test(q),bad=(/[?&]badgl=(\d)/.exec(q)||[])[1]|0,again=get('sessionStorage','glold'),ok=0;
+try{new Function('a','a??=1;return a?.b');ok=HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')&&w.DecompressionStream&&w.structuredClone&&[].at&&!/[?&]old=1/.test(q)&&!again}catch(e){}
 var has=0;try{has=CSS.supports('selector(:has(a))')&&CSS.supports('translate','1px')}catch(e){}if(!has)add('oldcss.js');
-/* old computers and browsers get one file made for them, see source/old/build.mjs */if(!g2||!ok){w.OLD_PC=g2?1:2;add('old.js')}else add('./game.js',1)})()</script></body></html>
+/* The game draws with the very context opened here. Nothing is opened just to try it: old graphics chips may allow the first and refuse the second */
+var gfx=get('localStorage','gfx'),aa=ok&&(gfx==='high'||(!gfx||gfx==='auto')&&!(get('localStorage','lvl')|0)),
+open=function(t,o){var c=d.getElementById('c'),f=c.cloneNode(false),g=null;c.parentNode.replaceChild(f,c);
+f.addEventListener('webglcontextcreationerror',function(e){why=e.statusMessage||why});
+try{if(!(bad>1||bad&&o))g=o?f.getContext(t,o):f.getContext(t)}catch(e){why=String(e.message||e)}
+if(g&&g.isContextLost()){g=null;why='lost at once'}log.push(t+(g?' ok':' no'));return g};
+var start=function(){var T=['webgl2','webgl','experimental-webgl'],A=[{alpha:true,antialias:aa,powerPreference:'high-performance'},{alpha:true,antialias:false},{alpha:true,antialias:false,depth:true,stencil:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false},null],g=null,i,j,name='';log=[];
+for(i=0;i<3&&!g;i++)if(i||!no2&&!(again>1))for(j=0;j<4&&!g;j++)g=open(T[i],A[j]);
+if(!g){if(n++<3){setTimeout(start,[300,1000,2500][n-1]);return}return fail()}
+var two=i===1;try{var x=g.getExtension('WEBGL_debug_renderer_info');name=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch(e){}
+var weak=/GeForce (8\d\d\d|9\d\d\d|G ?1\d\d|GT ?1[0-4]\d|3[12]0M)|Radeon (HD )?[X2-4]\d{3}\b|Radeon X|GMA |HD Graphics [23]000/i.test(name);
+w.GLX=g;w.GLNAME=name;
+/* the picture or the code broke before the title was up: once more, simpler each time */
+var down=function(m){if(w.battle||w.GLOFF)return;w.GLOFF=1;why=m;var k=(again|0)+1;if(k>2){fail();return}put('glold',k);if(get('sessionStorage','glold')!=k){fail();return}setTimeout(function(){location.reload()},400)};
+g.canvas.addEventListener('webglcontextlost',function(){down('the graphics stopped')});
+w.addEventListener('error',function(e){if(e.message&&/\/(old|game|area|world|castle|quality|ui|three\.module|GLTFLoader)\.js/.test(e.filename||''))down(e.message)});
+/* old computers and browsers get one file made for them, see source/old/build.mjs */
+if(!two||!ok||weak){w.OLD_PC=two&&!weak?1:2;add('old.js')}else add('./game.js',1)};
+var fail=function(){var p=d.getElementById('load');if(!p)return;p.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:620px;max-height:88%;overflow:auto;box-sizing:border-box;padding:18px 22px;background:#10142a;border:1px solid #8a93b8;font-size:17px;line-height:1.4;text-align:left;opacity:1;animation:none;z-index:9';p.textContent="The game couldn't start 3D graphics on this computer. Close the other tabs and reload. In Firefox or Momiji: open about:config, set webgl.force-enabled to true and webgl.disabled to false, then restart the browser.";
+var t=d.createElement('small');t.style.cssText='display:block;margin-top:1em;opacity:.8;word-break:break-word;user-select:text;-moz-user-select:text';t.textContent='Details: '+(why||'no reason given')+' / '+(w.GLNAME?log[log.length-1]:'webgl2 and webgl refused, '+log.length+' tries')+(w.GLNAME?' / '+w.GLNAME:'')+' / '+navigator.userAgent;p.appendChild(t)};
+start()})()</script></body></html>

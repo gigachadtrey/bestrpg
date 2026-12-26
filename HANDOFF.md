@@ -95,3 +95,6 @@ Chase, geyser kick, victory poses, ghosts, finishers, bush lever, mountain door 
 - An actor on the world map is pulled to the ground every frame unless `a.lift` is set.
 - After any change in `battle/`: bundle `old.js`, lint, then `source/offline.py` last.
 - Tests: `ca3.js` calm walk and rematch, `it.js` items, `hn.js` hornets, `pc.js` chase pause, `sh2.js` shop and talks, `pi.js` map pit, `an.js`/`ank.js` antlion fight, `fo.js` forge, `ar.js` armor.
+
+## Added in version 23
+- `battle/index.html` opens the real drawing context (WebGL 2, then 1, each with simpler and simpler settings, four rounds) and passes it to three as `window.GLX`. No throwaway test contexts. Old chips (`weak`) always get `old.js`. A crash or lost context before the title reloads once or twice in a simpler mode (`sessionStorage fb-glold`). If all fails, the details are shown on screen. Tests: `tests/webgl.js` (P=0..2), `?badgl=1|2`, `?forcegl=1`.
